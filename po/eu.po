@@ -8,8 +8,9 @@ msgstr ""
 "Project-Id-Version: Parlatype 3.1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-03 21:12+0100\n"
-"PO-Revision-Date: 2024-07-09 21:09+0000\n"
-"Last-Translator: Alexander Gabilondo <alexgabi@openmailbox.org>\n"
+"PO-Revision-Date: 2026-11-09 21:45+0000\n"
+"Last-Translator: Alexander Gabilondo "
+"<alexgab@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Basque <https://hosted.weblate.org/projects/parlatype/"
 "parlatype/eu/>\n"
 "Language: eu\n"
@@ -17,7 +18,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.7-dev\n"
+"X-Generator: Weblate 2026.11.2.dev0\n"
 
 #: data/parlatype.desktop.in:3 src/libparlatype/pt-app.c:341
 #: src/libparlatype/pt-window.c:682
@@ -290,12 +291,12 @@ msgstr "Aukeratu karpeta"
 #. This plugin is not configurable, it has no options
 #: src/libparlatype/resources/transcription-bar.ui:31
 msgid "No options available"
-msgstr ""
+msgstr "Ez dago aukerarik"
 
 #. Tooltip for a button which toggles a sidebar
 #: src/libparlatype/resources/window.ui:21
 msgid "Toggle Sidebar"
-msgstr ""
+msgstr "Aldatu alboko barra"
 
 #. Tooltip for a button showing the main menu
 #: src/libparlatype/resources/window.ui:62
@@ -309,7 +310,7 @@ msgstr "Audio fitxategiak"
 
 #: src/libparlatype/resources/window.ui:91
 msgid "Drag in or open an audio file."
-msgstr ""
+msgstr "Arrastatu edo ireki audio fitxategi bat."
 
 #: src/libparlatype/resources/window.ui:94
 msgid "_Open"
@@ -326,23 +327,23 @@ msgstr "Denbora-markak"
 
 #: src/libparlatype/resources/window.ui:209
 msgid "Open Document"
-msgstr ""
+msgstr "Dokumentu irekia"
 
 #: src/libparlatype/resources/window.ui:213
 msgid "Associate Audio"
-msgstr ""
+msgstr "Audio elkartua"
 
 #: src/libparlatype/resources/window.ui:219
 msgid "Save"
-msgstr ""
+msgstr "Gorde"
 
 #: src/libparlatype/resources/window.ui:223
 msgid "Save as…"
-msgstr ""
+msgstr "Gorde honela…"
 
 #: src/libparlatype/resources/window.ui:229
 msgid "Transcribe…"
-msgstr ""
+msgstr "Transkribatu…"
 
 #: src/libparlatype/resources/window.ui:239
 msgid "_Keyboard Shortcuts"
@@ -444,11 +445,11 @@ msgstr "\"%s\" parametroaren balioa ez da baliozkoa."
 #: src/libparlatype/pt-config.c:762
 #, c-format
 msgid "The plugin “%s” could not be loaded."
-msgstr ""
+msgstr "Ezin izan da \"%s\" plugina kargatu."
 
 #: src/libparlatype/pt-config.c:1182
 msgid "Multilingual"
-msgstr ""
+msgstr "Eleanitza"
 
 #. Translators: Fallback label for a download location
 #: src/libparlatype/pt-config-view.c:135
@@ -468,16 +469,16 @@ msgstr[1] "segundo"
 #, c-format
 msgid "%d minute left"
 msgid_plural "%d minutes left"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Minutu %d falta da"
+msgstr[1] "%d minutu falta dira"
 
 #. Remaining time to download an item in hours
 #: src/libparlatype/pt-config-view.c:226
 #, c-format
 msgid "%d hour left"
 msgid_plural "%d hours left"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "ordu %d falta da"
+msgstr[1] "%d ordu falta dira"
 
 #: src/libparlatype/pt-config-view.c:337 src/libparlatype/pt-window.c:102
 msgid "Error"
@@ -498,22 +499,22 @@ msgstr "Deskargatu"
 #: src/libparlatype/pt-file-loader.c:331
 #, c-format
 msgid "Not a regular file"
-msgstr ""
+msgstr "Ez da ohiko fitxategi bat"
 
 #: src/libparlatype/pt-file-loader.c:343
 #, c-format
 msgid "Error opening file"
-msgstr ""
+msgstr "Errore bat gertatu da fitxategia irekitzean"
 
 #: src/libparlatype/pt-file-loader.c:387
 #, c-format
 msgid "Error reading file"
-msgstr ""
+msgstr "Errore bat gertatu da fitxategia irakurtzean"
 
 #. We don’t have meaningful error messages and fail on every error.
 #: src/libparlatype/pt-file-saver.c:53
 msgid "Error saving document."
-msgstr ""
+msgstr "Errore bat gertatu da dokumentua gordetzean."
 
 #. Translators: This is a time format, like "2:05:30" for 2
 #. hours, 5 minutes, and 30 seconds. You may change ":" to
@@ -560,25 +561,27 @@ msgstr "Hautatu ereduaren karpeta"
 #: src/libparlatype/pt-save-changes-dialog.c:100
 #: src/libparlatype/pt-window.c:343
 msgid "Save as"
-msgstr ""
+msgstr "Gorde honela"
 
 #: src/libparlatype/pt-save-changes-dialog.c:160
 msgid "Save Changes?"
-msgstr ""
+msgstr "Aldaketak gorde nahi dituzu?"
 
 #: src/libparlatype/pt-save-changes-dialog.c:161
 msgid ""
 "Open documents contain unsaved changes. Changes which are not saved will be "
 "permanently lost."
 msgstr ""
+"Irekitako dokumentuek gorde gabeko aldaketak dituzte. Gordetzen ez diren "
+"aldaketak betiko galduko dira."
 
 #: src/libparlatype/pt-save-changes-dialog.c:166
 msgid "_Discard"
-msgstr ""
+msgstr "_Baztertu"
 
 #: src/libparlatype/pt-save-changes-dialog.c:167
 msgid "_Save"
-msgstr ""
+msgstr "_Gorde"
 
 #. Translators: This is a time format, like "2:05:30.1" for 2
 #. hours, 5 minutes, 30 seconds, and 1 tenthsecond. You may
@@ -681,7 +684,7 @@ msgstr "Parlatype"
 #. Translators: label for a file filter showing only this kind of documents, available in LibreOffice file dialogs
 #: src/libparlatype/pt-utils.c:69
 msgid "Flat XML ODF Text Documents"
-msgstr ""
+msgstr "XML ODF testu-dokumentu lauak"
 
 #. Translators: unknown download size
 #: src/libparlatype/pt-utils.c:101
