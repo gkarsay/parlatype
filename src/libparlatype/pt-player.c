@@ -2031,6 +2031,7 @@ pt_player_dispose (GObject *object)
   g_clear_handle_id (&self->vol_changed_id, g_source_remove);
   g_clear_handle_id (&self->mute_changed_id, g_source_remove);
   g_clear_handle_id (&self->uri_changed_id, g_source_remove);
+  g_clear_handle_id (&self->bus_watch_id, g_source_remove);
   g_clear_pointer (&self->collection, gst_object_unref);
   g_clear_object (&self->info);
 
