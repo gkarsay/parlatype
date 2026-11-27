@@ -462,7 +462,7 @@ pt_file_loader_dispose (GObject *object)
       g_object_remove_weak_pointer (G_OBJECT (self->view),
                                     (gpointer *) &self->view);
 
-      self->buffer = NULL;
+      self->view = NULL;
     }
 
   if (self->buffer != NULL)
