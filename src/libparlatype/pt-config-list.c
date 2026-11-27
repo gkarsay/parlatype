@@ -339,6 +339,7 @@ file_list_items_changed_cb (GListModel *list,
           g_object_unref (config);
         }
       g_free (path);
+      g_object_unref (info);
     }
 
   g_list_store_sort (self->store, sort_configs, self);
@@ -376,6 +377,10 @@ file_list_error_cb (GObject    *object,
 static void
 create_file_list (PtConfigList *self)
 {
+  if (self->file_list != NULL)
+    {
+      g_clear_object (&self->file_list);
+    }
   self->file_list = gtk_directory_list_new (G_FILE_ATTRIBUTE_STANDARD_NAME, NULL);
   gtk_directory_list_set_monitored (self->file_list, FALSE);
   g_signal_connect (self->file_list, "items_changed",
@@ -430,8 +435,9 @@ make_config_dir_cb (GObject      *source_object,
   else
     {
       g_signal_emit (self, signals[SIGNAL_ERROR], 0, error);
-      g_clear_error (&error);
     }
+
+  g_clear_error (&error);
 }
 
 /**
@@ -604,6 +610,17 @@ pt_config_list_set_property (GObject      *object,
 }
 
 static void
+pt_config_list_finalize (GObject *object)
+{
+  PtConfigList *self = PT_CONFIG_LIST (object);
+
+  g_free (self->env_lang);
+  g_free (self->config_path);
+
+  G_OBJECT_CLASS (pt_config_list_parent_class)->finalize (object);
+}
+
+static void
 pt_config_list_dispose (GObject *object)
 {
   PtConfigList *self = PT_CONFIG_LIST (object);
@@ -686,6 +703,7 @@ pt_config_list_class_init (PtConfigListClass *klass)
   object_class->set_property = pt_config_list_set_property;
   object_class->constructed = pt_config_list_constructed;
   object_class->dispose = pt_config_list_dispose;
+  object_class->dispose = pt_config_list_finalize;
 
   /**
    * PtConfigList::error:
