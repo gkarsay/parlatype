@@ -15,6 +15,13 @@ cp "$INPUT" "$DEST"
 # Generate config with unknown language (otherwise valid)
 sed 's/^Language=.*$/Language=xxx/g'  "$INPUT" > "$DEST"/unknown-language.asr
 
+# Generate config with empty Files group
+sed '/^File=/d'  "$INPUT" > "$DEST"/invalid-empty-group-files.asr
+sed -i '/^Folder=/d'  "$DEST"/invalid-empty-group-files.asr
+
+# Generate config with missing Files group
+sed '/^[Files]/d'  "$DEST"/invalid-empty-group-files.asr > "$DEST"/invalid-missing-group-files.asr
+
 # Generate invalid configurations with only one detail changed
 sed '/^Version=/d'                 "$INPUT" > "$DEST"/invalid-missing-key-version.asr
 sed 's/^Version=.*$/Version=/g'    "$INPUT" > "$DEST"/invalid-empty-key-version.asr

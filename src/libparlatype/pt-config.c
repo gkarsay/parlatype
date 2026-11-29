@@ -1016,12 +1016,11 @@ pt_config_is_valid (PtConfig *self)
 static gboolean
 is_valid (PtConfig *self)
 {
-  char    *groups[] = { "Model", "Files", NULL };
-  char    *model_keys[] = { "Name", "Plugin", "BaseFolder", "Language", NULL };
-  char    *mandatory[] = { "Name", "Plugin", "Language", NULL };
-  char   **parameters = NULL;
-  gboolean valid = TRUE;
-  int      i;
+  char  *groups[] = { "Model", "Files", NULL };
+  char  *model_keys[] = { "Name", "Plugin", "BaseFolder", "Language", NULL };
+  char  *mandatory[] = { "Name", "Plugin", "Language", NULL };
+  char **parameters = NULL;
+  int    i;
 
   for (i = 0; groups[i] != NULL; i++)
     {
@@ -1067,11 +1066,12 @@ is_valid (PtConfig *self)
     {
       g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
                         "MESSAGE", "Config is missing parameters in group \"Files\" in %s", self->path);
+      g_strfreev (parameters);
       return FALSE;
     }
 
   g_strfreev (parameters);
-  return valid;
+  return TRUE;
 }
 
 static gboolean
