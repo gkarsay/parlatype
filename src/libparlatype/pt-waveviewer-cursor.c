@@ -84,6 +84,9 @@ pt_waveviewer_cursor_snapshot (GtkWidget   *widget,
   stroke = gsk_stroke_new (2.0);
   gtk_snapshot_append_stroke (snapshot, path, stroke, &self->cursor_color);
   gtk_snapshot_append_fill (snapshot, path, GSK_FILL_RULE_WINDING, &self->cursor_color);
+
+  gsk_path_unref (path);
+  gsk_stroke_free (stroke);
 }
 
 static void
