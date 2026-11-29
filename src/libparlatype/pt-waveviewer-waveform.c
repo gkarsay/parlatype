@@ -144,6 +144,8 @@ pt_waveviewer_waveform_root (GtkWidget *widget)
 {
   PtWaveviewerWaveform *self = PT_WAVEVIEWER_WAVEFORM (widget);
 
+  GTK_WIDGET_CLASS (pt_waveviewer_waveform_parent_class)->root (widget);
+
   if (self->adj)
     return;
 

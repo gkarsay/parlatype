@@ -121,6 +121,8 @@ pt_waveviewer_selection_root (GtkWidget *widget)
   PtWaveviewerSelection *self = PT_WAVEVIEWER_SELECTION (widget);
   GtkWidget             *parent = NULL;
 
+  GTK_WIDGET_CLASS (pt_waveviewer_selection_parent_class)->root (widget);
+
   if (self->adj)
     return;
 

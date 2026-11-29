@@ -288,6 +288,8 @@ pt_waveviewer_ruler_root (GtkWidget *widget)
 {
   PtWaveviewerRuler *self = PT_WAVEVIEWER_RULER (widget);
 
+  GTK_WIDGET_CLASS (pt_waveviewer_ruler_parent_class)->root (widget);
+
   if (self->adj)
     return;
 

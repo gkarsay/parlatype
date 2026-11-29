@@ -1130,6 +1130,8 @@ pt_waveviewer_constructed (GObject *object)
   GtkGesture         *scrollbar_button_handler;
   GtkEventController *scrollbar_scroll_handler;
 
+  G_OBJECT_CLASS (pt_waveviewer_parent_class)->constructed (object);
+
   /* Get Adjustment and Scrollbar from ScrolledWindow and connect signals */
 
   self->adj = gtk_scrolled_window_get_hadjustment (scrolled_window);
