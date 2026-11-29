@@ -437,7 +437,7 @@ pt_config_get_downloader (PtConfig *self)
  * pt_config_get_download_size:
  * @self: a configuration instance
  *
- * Gets the name of the downloader plugin.
+ * Gets the model’s download size in bytes.
  *
  * Returns: download size in bytes or 0 if not available
  *
@@ -922,9 +922,9 @@ _pt_config_set_active (PtConfig *self,
  * pt_config_is_downloadable:
  * @self: a configuration instance
  *
- * Checks whether the model is active.
+ * Returns whether a config’s model is downloadable.
  *
- * Returns: TRUE for an active config, otherwise FALSE
+ * Returns: TRUE for a downloadable model, otherwise FALSE
  *
  * Since: 5.0
  */
@@ -1385,7 +1385,7 @@ pt_config_class_init (PtConfigClass *klass)
    * PtConfig:downloadable:
    *
    * A config is downloadable, if it’s not installed, has a plugin
-   * in the [Download] section and the plugin is available.
+   * in the `[Download]` section and the plugin is available.
    */
   obj_properties[PROP_DOWNLOADABLE] =
       g_param_spec_boolean (

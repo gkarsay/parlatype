@@ -40,6 +40,7 @@ G_DECLARE_FINAL_TYPE (PtConfig, pt_config, PT, CONFIG, GObject)
 /**
  * PtError:
  * @PT_ERROR_PLUGIN_NOT_FOUND: The plugin doesn’t exist.
+ * @PT_ERROR_PLUGIN_NOT_LOADABLE: The plugin failed loading.
  * @PT_ERROR_PLUGIN_MISSING_PROPERTY: The plugin doesn’t have a property.
  * @PT_ERROR_PLUGIN_NOT_WRITABLE: The plugin’s property is not writable.
  * @PT_ERROR_PLUGIN_WRONG_VALUE: The value is not valid for the property.
