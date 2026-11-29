@@ -299,10 +299,12 @@ pt_config_get_name (PtConfig *self)
 /**
  * pt_config_set_name:
  * @self: a configuration instance
- * @name: the new name
+ * @name: (not nullable): the new name
  *
  * Sets the human-visible name of a configuration. It doesn’t have to be
  * unique. This saves the new name immediately to the configuration file.
+ *
+ * The name should be neither NULL nor empty.
  *
  * Returns: TRUE on success, otherwise FALSE
  *
@@ -313,6 +315,7 @@ pt_config_set_name (PtConfig *self,
                     gchar    *name)
 {
   g_return_val_if_fail (PT_IS_CONFIG (self), FALSE);
+  g_return_val_if_fail (name != NULL && g_strcmp0 (name, "") != 0, FALSE);
   g_return_val_if_fail (self->is_valid, FALSE);
 
   if (g_strcmp0 (self->name, name) == 0)
@@ -348,6 +351,9 @@ pt_config_set_base_folder (PtConfig *self,
 
   gboolean result;
   gboolean installed;
+
+  if (name == NULL)
+    name = "";
 
   result = pt_config_set_string (self, "Model", "BaseFolder", name);
   if (result)
@@ -684,18 +690,13 @@ pt_config_configure_downloader (PtConfig *self,
   return TRUE;
 }
 
-void
+static void
 download_finished_cb (PtDownload *download,
                       GError     *error,
                       gpointer    user_data)
 {
   PtConfig *self = PT_CONFIG (user_data);
   char     *install_folder;
-
-  /* Propagate signal to PtConfigList -> PtWindow.
-   * PtWindow will present it to user itself, if user already closed PtConfigView.
-   * If PtConfigView is still open, PtWindow will forward the message. */
-  g_signal_emit (self, signals[SIGNAL_DOWNLOAD_FINISHED], 0, error);
 
   if (error == NULL)
     {
@@ -708,6 +709,11 @@ download_finished_cb (PtDownload *download,
       pt_config_set_base_folder (self, install_folder);
       g_free (install_folder);
     }
+
+  /* Propagate signal to PtConfigList -> PtWindow.
+   * PtWindow will present it to user itself, if user already closed PtConfigView.
+   * If PtConfigView is still open, PtWindow will forward the message. */
+  g_signal_emit (self, signals[SIGNAL_DOWNLOAD_FINISHED], 0, error);
 
   g_clear_object (&self->download);
 }
@@ -764,8 +770,7 @@ pt_config_create_download (PtConfig *self,
       return NULL;
     }
 
-  pt_config_configure_downloader (self, G_OBJECT (downloader), error);
-  if (*error != NULL)
+  if (!pt_config_configure_downloader (self, G_OBJECT (downloader), error))
     {
       g_clear_object (&self->download);
       return NULL;
@@ -831,8 +836,8 @@ pt_config_parse_version (PtConfig *self)
       return;
     }
 
-  version_split = g_strsplit (version, ".", 2);
-  if (version_split[0] == NULL || version_split[1] == NULL)
+  version_split = g_strsplit (version, ".", -1);
+  if (version_split[0] == NULL || g_strv_length (version_split) != 2)
     {
       g_free (version);
       g_strfreev (version_split);
@@ -1084,7 +1089,7 @@ pt_config_verify_install (PtConfig *self)
   if (!self->base_folder)
     return FALSE;
 
-  if (!g_file_test (self->base_folder, G_FILE_TEST_IS_DIR | G_FILE_TEST_EXISTS))
+  if (!g_file_test (self->base_folder, G_FILE_TEST_IS_DIR))
     {
       g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_INFO,
                         "MESSAGE", "Base folder \"%s\" not found for %s", self->base_folder, self->path);
@@ -1220,7 +1225,12 @@ pt_config_dispose (GObject *object)
 
   g_clear_pointer (&self->keyfile, g_key_file_free);
   g_clear_object (&self->file);
-  g_clear_object (&self->download);
+
+  if (self->download != NULL)
+    {
+      g_signal_handlers_disconnect_by_data (self->download, self);
+      g_clear_object (&self->download);
+    }
 
   G_OBJECT_CLASS (pt_config_parent_class)->dispose (object);
 }
