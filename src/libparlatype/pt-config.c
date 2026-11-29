@@ -1220,6 +1220,7 @@ pt_config_dispose (GObject *object)
 
   g_clear_pointer (&self->keyfile, g_key_file_free);
   g_clear_object (&self->file);
+  g_clear_object (&self->download);
 
   G_OBJECT_CLASS (pt_config_parent_class)->dispose (object);
 }
@@ -1234,6 +1235,7 @@ pt_config_finalize (GObject *object)
   g_free (self->lang_code);
   g_free (self->name);
   g_free (self->plugin);
+  g_free (self->downloader);
   g_free (self->base_folder);
   g_free (self->id);
 
