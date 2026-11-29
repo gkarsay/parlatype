@@ -84,9 +84,6 @@ gchar    *pt_config_get_key              (PtConfig *self,
 
 GFile    *pt_config_get_file             (PtConfig *self);
 
-void      pt_config_set_file             (PtConfig *self,
-                                          GFile    *file);
-
 char     *pt_config_get_path             (PtConfig *self);
 
 gboolean  pt_config_configure_plugin     (PtConfig *self,

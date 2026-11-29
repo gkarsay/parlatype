@@ -1110,41 +1110,51 @@ pt_config_verify_install (PtConfig *self)
   return result;
 }
 
-static void
-free_self (PtConfig *self)
+/**
+ * pt_config_get_file:
+ * @self: a configuration instance
+ *
+ * The #GFile that storing the configuration.
+ *
+ * Returns: (transfer none): the file this object is based on
+ *
+ * Since: 3.0
+ */
+GFile *
+pt_config_get_file (PtConfig *self)
 {
-  if (self->keyfile)
-    g_key_file_free (self->keyfile);
-  if (self->file)
-    g_object_unref (self->file);
-  g_free (self->path);
-  g_free (self->lang_name);
-  g_free (self->lang_code);
-  g_free (self->name);
-  g_free (self->plugin);
-  g_free (self->base_folder);
+  g_return_val_if_fail (PT_IS_CONFIG (self), NULL);
+  g_return_val_if_fail (self->is_valid, NULL);
+
+  return self->file;
+}
+
+/**
+ * pt_config_get_path:
+ * @self: a configuration instance
+ *
+ * The path where the configuration is stored.
+ *
+ * Returns: (transfer none): the path or the string "(null)"
+ *
+ * Since: 3.0
+ */
+char *
+pt_config_get_path (PtConfig *self)
+{
+  g_return_val_if_fail (PT_IS_CONFIG (self), NULL);
+
+  return self->path == NULL ? "(null)" : self->path;
 }
 
 static void
-tabula_rasa (PtConfig *self)
+pt_config_constructed (GObject *object)
 {
-  self->is_valid = FALSE;
-  self->is_installed = FALSE;
-  self->path = NULL;
-  self->file = NULL;
-  self->keyfile = NULL;
-  self->name = NULL;
-  self->lang_name = NULL;
-  self->lang_code = NULL;
-  self->plugin = NULL;
-  self->base_folder = NULL;
-}
+  PtConfig *self = PT_CONFIG (object);
+  GError   *error = NULL;
+  gboolean  loaded;
 
-static void
-setup_config (PtConfig *self)
-{
-  GError  *error = NULL;
-  gboolean loaded;
+  G_OBJECT_CLASS (pt_config_parent_class)->constructed (object);
 
   self->keyfile = g_key_file_new ();
   g_key_file_set_list_separator (self->keyfile, '/');
@@ -1196,74 +1206,21 @@ setup_config (PtConfig *self)
     self->downloader = pt_config_get_string (self, "Download", "Plugin");
 }
 
-/**
- * pt_config_get_file:
- * @self: a configuration instance
- *
- * The #GFile that storing the configuration.
- *
- * Returns: (transfer none): the file this object is based on
- *
- * Since: 3.0
- */
-GFile *
-pt_config_get_file (PtConfig *self)
-{
-  g_return_val_if_fail (PT_IS_CONFIG (self), NULL);
-  g_return_val_if_fail (self->is_valid, NULL);
-
-  return self->file;
-}
-
-/**
- * pt_config_get_path:
- * @self: a configuration instance
- *
- * The path where the configuration is stored.
- *
- * Returns: (transfer none): the path or the string "(null)"
- *
- * Since: 3.0
- */
-char *
-pt_config_get_path (PtConfig *self)
-{
-  g_return_val_if_fail (PT_IS_CONFIG (self), NULL);
-
-  return self->path == NULL ? "(null)" : self->path;
-}
-
-/**
- * pt_config_set_file:
- * @self: a configuration instance
- * @file: the new file
- *
- * Sets a new file, invalidating all fields and reevaluating status.
- *
- * Since: 3.0
- */
-void
-pt_config_set_file (PtConfig *self,
-                    GFile    *file)
-{
-  g_return_if_fail (PT_IS_CONFIG (self));
-  g_return_if_fail (file != NULL);
-
-  free_self (self);
-  tabula_rasa (self);
-  self->file = g_object_ref (file);
-  setup_config (self);
-}
-
 static void
 pt_config_init (PtConfig *self)
 {
-  tabula_rasa (self);
+  self->is_valid = FALSE;
+  self->is_installed = FALSE;
 }
 
 static void
 pt_config_dispose (GObject *object)
 {
+  PtConfig *self = PT_CONFIG (object);
+
+  g_clear_pointer (&self->keyfile, g_key_file_free);
+  g_clear_object (&self->file);
+
   G_OBJECT_CLASS (pt_config_parent_class)->dispose (object);
 }
 
@@ -1272,7 +1229,13 @@ pt_config_finalize (GObject *object)
 {
   PtConfig *self = PT_CONFIG (object);
 
-  free_self (self);
+  g_free (self->path);
+  g_free (self->lang_name);
+  g_free (self->lang_code);
+  g_free (self->name);
+  g_free (self->plugin);
+  g_free (self->base_folder);
+  g_free (self->id);
 
   G_OBJECT_CLASS (pt_config_parent_class)->finalize (object);
 }
@@ -1288,7 +1251,7 @@ pt_config_set_property (GObject      *object,
   switch (property_id)
     {
     case PROP_FILE:
-      pt_config_set_file (self, g_value_get_object (value));
+      self->file = g_value_dup_object (value);
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, property_id, pspec);
@@ -1335,6 +1298,7 @@ pt_config_class_init (PtConfigClass *klass)
 {
   G_OBJECT_CLASS (klass)->set_property = pt_config_set_property;
   G_OBJECT_CLASS (klass)->get_property = pt_config_get_property;
+  G_OBJECT_CLASS (klass)->constructed = pt_config_constructed;
   G_OBJECT_CLASS (klass)->dispose = pt_config_dispose;
   G_OBJECT_CLASS (klass)->finalize = pt_config_finalize;
 

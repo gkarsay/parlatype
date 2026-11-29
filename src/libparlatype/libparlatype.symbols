@@ -11,7 +11,6 @@ pt_config_is_installed
 pt_config_is_valid
 pt_config_new
 pt_config_set_base_folder
-pt_config_set_file
 pt_config_set_name
 pt_error_quark
 pt_player_clear_selection

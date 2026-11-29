@@ -61,7 +61,7 @@ static void
 main_methods (void)
 {
   PtConfig *config;
-  GFile    *testfile, *nullfile, *cmpfile;
+  GFile    *testfile, *cmpfile;
   gchar    *testpath;
 
   testpath = g_test_build_filename (G_TEST_BUILT, "config-test.asr", NULL);
@@ -70,6 +70,9 @@ main_methods (void)
 
   gchar   *id, *name, *plugin, *base, *lang_code, *lang_name, *other;
   gboolean installed, success;
+
+  cmpfile = pt_config_get_file (config);
+  g_assert_true (cmpfile == testfile);
 
   name = pt_config_get_name (config);
   g_assert_cmpstr (name, ==, "Test Model");
@@ -123,20 +126,8 @@ main_methods (void)
   g_assert_cmpstr (other, ==, "de");
   g_free (other);
 
-  /* Setting a NULL file and previous file again */
-  nullfile = g_file_new_for_path ("does-not-exist");
-  pt_config_set_file (config, nullfile);
-  g_assert_false (pt_config_is_valid (config));
-
-  pt_config_set_file (config, testfile);
-  g_assert_true (pt_config_is_valid (config));
-
-  cmpfile = pt_config_get_file (config);
-  g_assert_true (cmpfile == testfile);
-
   g_object_unref (config);
   g_object_unref (testfile);
-  g_object_unref (nullfile);
   g_free (testpath);
 }
 
