@@ -1177,13 +1177,19 @@ setup_config (PtConfig *self)
   self->plugin = pt_config_get_string (self, "Model", "Plugin");
   self->base_folder = pt_config_get_string (self, "Model", "BaseFolder");
   self->lang_code = pt_config_get_string (self, "Model", "Language");
-  self->lang_name = gnome_get_language_from_locale (self->lang_code, NULL);
-  if (self->lang_code != NULL && g_strcmp0 (self->lang_code, "*") == 0)
-    self->lang_name = g_strdup (_ ("Multilingual"));
+  if (g_strcmp0 (self->lang_code, "*") == 0)
+    {
+      self->lang_name = g_strdup (_ ("Multilingual"));
+    }
   else
-    self->lang_name = gnome_get_language_from_locale (self->lang_code, NULL);
-  if (!self->lang_name)
-    self->lang_name = g_strdup (self->lang_code);
+    {
+      self->lang_name = gnome_get_language_from_locale (self->lang_code, NULL);
+      if (self->lang_name == NULL)
+        {
+          self->lang_name = g_strdup (self->lang_code);
+        }
+    }
+
   self->is_installed = pt_config_verify_install (self);
 
   if (self->major_version == 2)
