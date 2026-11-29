@@ -1054,7 +1054,7 @@ is_valid (PtConfig *self)
       if (key_is_empty (self, mandatory[i]))
         {
           g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                            "MESSAGE", "Config key \"%s\" is empty in %s", model_keys[i], self->path);
+                            "MESSAGE", "Config key \"%s\" is empty in %s", mandatory[i], self->path);
           return FALSE;
         }
     }
