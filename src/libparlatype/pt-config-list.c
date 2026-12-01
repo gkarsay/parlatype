@@ -97,7 +97,7 @@ pt_config_list_iface_init (GListModelInterface *iface)
 
 static gboolean
 plugin_is_available (PtConfigList *self,
-                     char         *plugin_name)
+                     const char   *plugin_name)
 {
   if (plugin_name == NULL)
     return FALSE;
@@ -118,7 +118,7 @@ static gboolean
 downloader_is_available (PtConfigList *self,
                          PtConfig     *config)
 {
-  char *downloader = pt_config_get_downloader (config);
+  const char *downloader = pt_config_get_downloader (config);
   return plugin_is_available (self, downloader);
 }
 
@@ -193,7 +193,7 @@ sort_configs (gconstpointer p1,
   int           left = 0;
   int           right = 0;
   int           comp;
-  gchar        *str1, *str2;
+  const gchar  *str1, *str2;
   gboolean      prefix1, prefix2;
 
   if (pt_config_is_active (c1))
@@ -514,7 +514,7 @@ pt_config_list_set_active (PtConfigList *self,
 
   if (set_active (self, config))
     {
-      char *path = pt_config_get_path (config);
+      const char *path = pt_config_get_path (config);
       g_settings_set_string (self->settings, "asr-config", path);
       g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
                         "MESSAGE", "asr-config set to %s", path);

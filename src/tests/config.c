@@ -68,8 +68,9 @@ main_methods (void)
   testfile = g_file_new_for_path (testpath);
   config = pt_config_new (testfile);
 
-  gchar   *id, *name, *plugin, *base, *lang_code, *lang_name, *other;
-  gboolean installed, success;
+  const gchar *id, *name, *plugin, *base, *lang_code, *lang_name;
+  gchar       *other;
+  gboolean     installed, success;
 
   cmpfile = pt_config_get_file (config);
   g_assert_true (cmpfile == testfile);
@@ -142,7 +143,7 @@ unknown_language (void)
   testfile = g_file_new_for_path (testpath);
   config = pt_config_new (testfile);
 
-  gchar *lang_code, *lang_name;
+  const gchar *lang_code, *lang_name;
 
   lang_code = pt_config_get_lang_code (config);
   g_assert_cmpstr (lang_code, ==, "xxx");

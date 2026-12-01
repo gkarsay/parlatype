@@ -137,10 +137,10 @@ pt_config_save (PtConfig *self)
 }
 
 static GValue
-pt_config_get_value (PtConfig *self,
-                     gchar    *group,
-                     gchar    *key,
-                     GType     type)
+pt_config_get_value (PtConfig    *self,
+                     const gchar *group,
+                     const gchar *key,
+                     GType        type)
 {
   GError *error = NULL;
   GValue  result = G_VALUE_INIT;
@@ -152,11 +152,11 @@ pt_config_get_value (PtConfig *self,
   if (g_strcmp0 (group, "Files") == 0)
     {
       g_value_init (&result, G_TYPE_STRING);
-      gchar  *base = pt_config_get_base_folder (self);
-      gchar **pieces = g_key_file_get_string_list (self->keyfile,
-                                                   "Files", key, NULL, &error);
-      gchar  *relative = g_build_filenamev (pieces);
-      gchar  *absolute = g_build_filename (base, relative, NULL);
+      const gchar *base = pt_config_get_base_folder (self);
+      gchar      **pieces = g_key_file_get_string_list (self->keyfile,
+                                                        "Files", key, NULL, &error);
+      gchar       *relative = g_build_filenamev (pieces);
+      gchar       *absolute = g_build_filename (base, relative, NULL);
       g_value_set_string (&result, absolute);
       g_free (absolute);
       g_free (relative);
@@ -212,9 +212,9 @@ pt_config_get_value (PtConfig *self,
 }
 
 static gchar *
-pt_config_get_string (PtConfig *self,
-                      gchar    *group,
-                      gchar    *parameter)
+pt_config_get_string (PtConfig    *self,
+                      const gchar *group,
+                      const gchar *parameter)
 {
   GError *error = NULL;
   gchar  *result;
@@ -234,10 +234,10 @@ pt_config_get_string (PtConfig *self,
 }
 
 static gboolean
-pt_config_set_string (PtConfig *self,
-                      gchar    *group,
-                      gchar    *parameter,
-                      gchar    *value)
+pt_config_set_string (PtConfig    *self,
+                      const gchar *group,
+                      const gchar *parameter,
+                      const gchar *value)
 {
   g_key_file_set_string (
       self->keyfile, group, parameter, value);
@@ -255,7 +255,7 @@ pt_config_set_string (PtConfig *self,
  *
  * Since: 5.0
  */
-gchar *
+const gchar *
 pt_config_get_id (PtConfig *self)
 {
   int length;
@@ -287,7 +287,7 @@ pt_config_get_id (PtConfig *self)
  *
  * Since: 3.0
  */
-gchar *
+const gchar *
 pt_config_get_name (PtConfig *self)
 {
   g_return_val_if_fail (PT_IS_CONFIG (self), NULL);
@@ -343,8 +343,8 @@ pt_config_set_name (PtConfig *self,
  * Since: 3.0
  */
 gboolean
-pt_config_set_base_folder (PtConfig *self,
-                           gchar    *name)
+pt_config_set_base_folder (PtConfig    *self,
+                           const gchar *name)
 {
   g_return_val_if_fail (PT_IS_CONFIG (self), FALSE);
   g_return_val_if_fail (self->is_valid, FALSE);
@@ -385,7 +385,7 @@ pt_config_set_base_folder (PtConfig *self,
  *
  * Since: 3.0
  */
-gchar *
+const gchar *
 pt_config_get_base_folder (PtConfig *self)
 {
   g_return_val_if_fail (PT_IS_CONFIG (self), NULL);
@@ -424,7 +424,7 @@ pt_config_get_plugin (PtConfig *self)
  *
  * Since: 5.0
  */
-gchar *
+const gchar *
 pt_config_get_downloader (PtConfig *self)
 {
   g_return_val_if_fail (PT_IS_CONFIG (self), NULL);
@@ -465,7 +465,7 @@ pt_config_get_download_size (PtConfig *self)
  *
  * Since: 3.0
  */
-gchar *
+const gchar *
 pt_config_get_lang_code (PtConfig *self)
 {
   g_return_val_if_fail (PT_IS_CONFIG (self), NULL);
@@ -484,7 +484,7 @@ pt_config_get_lang_code (PtConfig *self)
  *
  * Since: 3.0
  */
-gchar *
+const gchar *
 pt_config_get_lang_name (PtConfig *self)
 {
   g_return_val_if_fail (PT_IS_CONFIG (self), NULL);
@@ -506,8 +506,8 @@ pt_config_get_lang_name (PtConfig *self)
  * Since: 3.0
  */
 gchar *
-pt_config_get_key (PtConfig *self,
-                   gchar    *key)
+pt_config_get_key (PtConfig    *self,
+                   const gchar *key)
 {
   g_return_val_if_fail (PT_IS_CONFIG (self), NULL);
   g_return_val_if_fail (self->is_valid, NULL);
@@ -516,11 +516,11 @@ pt_config_get_key (PtConfig *self,
 }
 
 static gboolean
-pt_config_set_property_on_object (PtConfig *self,
-                                  GObject  *object,
-                                  char     *config_group,
-                                  char     *property_name,
-                                  GError  **error)
+pt_config_set_property_on_object (PtConfig   *self,
+                                  GObject    *object,
+                                  const char *config_group,
+                                  const char *property_name,
+                                  GError    **error)
 {
   GParamSpec *spec;
   GType       type;
@@ -591,8 +591,8 @@ pt_config_configure_plugin (PtConfig *self,
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
   g_return_val_if_fail (self->is_valid, FALSE);
 
-  gchar  *groups[] = { "Parameters", "Files", NULL };
-  gchar **keys = NULL;
+  const gchar *groups[] = { "Parameters", "Files", NULL };
+  gchar      **keys = NULL;
 
   g_object_freeze_notify (plugin);
 
@@ -652,8 +652,8 @@ pt_config_configure_downloader (PtConfig *self,
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
   g_return_val_if_fail (self->is_valid, FALSE);
 
-  char **keys = NULL;
-  char  *id;
+  char      **keys = NULL;
+  const char *id;
 
   g_object_freeze_notify (downloader);
 
@@ -803,8 +803,8 @@ pt_config_equal (PtConfig *config1,
 }
 
 static gboolean
-key_is_empty (PtConfig *self,
-              gchar    *key)
+key_is_empty (PtConfig    *self,
+              const gchar *key)
 {
   gboolean result = FALSE;
   gchar   *value;
@@ -1021,11 +1021,11 @@ pt_config_is_valid (PtConfig *self)
 static gboolean
 is_valid (PtConfig *self)
 {
-  char  *groups[] = { "Model", "Files", NULL };
-  char  *model_keys[] = { "Name", "Plugin", "BaseFolder", "Language", NULL };
-  char  *mandatory[] = { "Name", "Plugin", "Language", NULL };
-  char **parameters = NULL;
-  int    i;
+  const char *groups[] = { "Model", "Files", NULL };
+  const char *model_keys[] = { "Name", "Plugin", "BaseFolder", "Language", NULL };
+  const char *mandatory[] = { "Name", "Plugin", "Language", NULL };
+  char      **parameters = NULL;
+  int         i;
 
   for (i = 0; groups[i] != NULL; i++)
     {
@@ -1144,7 +1144,7 @@ pt_config_get_file (PtConfig *self)
  *
  * Since: 3.0
  */
-char *
+const char *
 pt_config_get_path (PtConfig *self)
 {
   g_return_val_if_fail (PT_IS_CONFIG (self), NULL);

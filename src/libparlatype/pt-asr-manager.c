@@ -151,7 +151,7 @@ pt_asr_manager_load_plugin (PtAsrManager        *self,
   char           *plugin_name;
   PeasPluginInfo *plugin_info;
   gboolean        change;
-  char           *language;
+  const char     *language;
 
   g_return_val_if_fail (PT_IS_ASR_MANAGER (self), FALSE);
   g_return_val_if_fail (PT_IS_CONFIG (config), FALSE);

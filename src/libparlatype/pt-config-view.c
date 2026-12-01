@@ -89,7 +89,8 @@ name_row_apply_cb (GtkEditable *editable,
                    gpointer     user_data)
 {
   PtConfigView *self = PT_CONFIG_VIEW (user_data);
-  gchar        *old_name, *new_name;
+  const gchar  *old_name;
+  gchar        *new_name;
 
   old_name = pt_config_get_name (self->config);
   new_name = g_strdup (gtk_editable_get_text (editable));
@@ -408,7 +409,7 @@ pt_config_view_constructed (GObject *object)
 {
   PtConfigView *self = PT_CONFIG_VIEW (object);
 
-  gchar               *name;
+  const gchar         *name;
   gchar               *str;
   AdwPreferencesGroup *group;
 
