@@ -57,6 +57,7 @@ struct _PtWindow
   GtkLabel            *title;
   GtkLabel            *is_modified;
   GtkWidget           *primary_menu_button;
+  GCancellable        *cancellable;
 
   PeasExtensionSet *addins;
   PtConfigList     *config_list;
@@ -564,16 +565,19 @@ download_finished_cb (PtConfigList *config_list,
 }
 
 static void
-open_cb (PtWaveviewer *viewer,
+open_cb (GObject      *source,
          GAsyncResult *res,
          gpointer      user_data)
 {
   PtWindow *self = PT_WINDOW (user_data);
   GError   *error = NULL;
 
-  if (!pt_waveviewer_load_wave_finish (viewer, res, &error))
+  if (!pt_waveviewer_load_wave_finish (PT_WAVEVIEWER (source), res, &error))
     {
-      pt_error_message (self, error->message);
+      if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+        {
+          pt_error_message (self, error->message);
+        }
       g_error_free (error);
       /* Very unlikely situation: Stream is open and playable,
        * but loading the waveform failed. */
@@ -637,8 +641,8 @@ pt_window_open_file (PtWindow *self,
 
   pt_waveviewer_load_wave_async (PT_WAVEVIEWER (self->waveviewer),
                                  uri,
-                                 NULL,
-                                 (GAsyncReadyCallback) open_cb,
+                                 self->cancellable,
+                                 open_cb,
                                  self);
 }
 
@@ -1081,6 +1085,11 @@ pt_window_dispose (GObject *object)
   PtWindow *self = PT_WINDOW (object);
 
   remove_timer (self);
+
+  g_cancellable_cancel (self->cancellable);
+  g_clear_object (&self->cancellable);
+  g_signal_handlers_disconnect_by_data (self->waveviewer, self->progress);
+
   g_clear_object (&self->addins);
   g_clear_object (&self->editor);
   g_clear_object (&self->player);
@@ -1175,6 +1184,7 @@ pt_window_init (PtWindow *self)
   g_type_ensure (PT_TYPE_TEXT_VIEW);
   gtk_widget_init_template (GTK_WIDGET (self));
 
+  self->cancellable = g_cancellable_new ();
   self->editor = g_settings_new (APP_ID);
   setup_player (self);
   pt_audio_controls_set_player (PT_AUDIO_CONTROLS (self->audio_controls), self->player);
