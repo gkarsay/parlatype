@@ -308,6 +308,7 @@ pt_file_saver_save_thread (GTask        *task,
           LOG_WRITER_ERROR
           rc = xmlTextWriterStartElement (writer, BAD_CAST "text:p");
           LOG_WRITER_ERROR
+          g_free (character);
         }
       else
         {
@@ -325,6 +326,7 @@ pt_file_saver_save_thread (GTask        *task,
                   int         timestamp;
                   char       *timestamp_string;
                   widgets = gtk_text_child_anchor_get_widgets (anchor, &out_len);
+                  g_assert (out_len > 0);
                   timestamp = pt_timestamp_button_get_timestamp (PT_TIMESTAMP_BUTTON (widgets[0]));
                   timestamp_string = g_strdup_printf ("%d", timestamp);
 
@@ -345,6 +347,7 @@ pt_file_saver_save_thread (GTask        *task,
                   rc = xmlTextWriterEndElement (writer);
                   LOG_WRITER_ERROR
                   g_free (timestamp_string);
+                  g_free (widgets);
                 }
             }
           else
