@@ -73,14 +73,11 @@ struct _PtWindow
   GtkWidget       *timestamp_switch;
   GtkWidget       *paned;
   GtkWidget       *text_view;
-  GtkWidget       *transcribe_button;
   GtkWidget       *cancel_button;
 
   gint64 last_time; // last time to compare if it changed
 
-  gulong  list_handler;
-  guint   timer;
-  gdouble speed;
+  guint timer;
 };
 
 enum
@@ -205,8 +202,11 @@ pt_window_show_model_dialog (GtkWidget  *widget,
 {
   PtWindow *self = PT_WINDOW (widget);
 
-  if (!PT_IS_MODEL_DIALOG (self->model_dialog))
-    self->model_dialog = pt_model_dialog_new (self->config_list);
+  if (self->model_dialog == NULL)
+    {
+      g_set_weak_pointer (&self->model_dialog, pt_model_dialog_new (self->config_list));
+      gtk_window_set_transient_for (GTK_WINDOW (self->model_dialog), GTK_WINDOW (self));
+    }
 
   gtk_window_present (GTK_WINDOW (self->model_dialog));
 }
@@ -278,6 +278,7 @@ pt_window_transcribe_action (GSimpleAction *action,
     }
 
   g_action_change_state (G_ACTION (action), new_state);
+  g_variant_unref (old_state);
 }
 
 static void
@@ -446,7 +447,7 @@ pt_window_save_action (GtkWidget  *widget,
     g_assert_not_reached ();
 }
 
-const GActionEntry win_actions[] = {
+static const GActionEntry win_actions[] = {
   { "transcribe", pt_window_transcribe_action, NULL, "false", NULL },
 };
 
@@ -544,17 +545,16 @@ download_finished_cb (PtConfigList *config_list,
   PtWindow       *self = PT_WINDOW (user_data);
   GtkAlertDialog *dialog;
   GtkWindow      *parent = GTK_WINDOW (self);
-  gboolean        prefer_dialog;
 
   if (error == NULL || g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
     return;
 
   /* Model dialog may have been closed by user and download continued in background.
    * If dialog is still there, present error message there, otherwise in main window. */
-  prefer_dialog = GTK_IS_WIDGET (self->model_dialog) && gtk_widget_get_mapped (GTK_WIDGET (self->model_dialog));
-
-  if (prefer_dialog)
-    parent = GTK_WINDOW (self->model_dialog);
+  if (self->model_dialog != NULL)
+    {
+      parent = GTK_WINDOW (self->model_dialog);
+    }
 
   /* Translators: Title of an error message while downloading an item. %s is replaced with the item’s name. */
   dialog = gtk_alert_dialog_new (_ ("Error Downloading »%s«"), config_name);
@@ -586,11 +586,12 @@ open_cb (PtWaveviewer *viewer,
  *
  * Get the current audio file.
  *
- * Returns: URI of the currently open audio file.
+ * Returns: (transfer full): URI of the currently open audio file.
  */
 gchar *
 pt_window_get_uri (PtWindow *self)
 {
+  g_return_val_if_fail (PT_IS_WINDOW (self), NULL);
   return pt_player_get_uri (self->player);
 }
 
@@ -605,12 +606,13 @@ void
 pt_window_open_file (PtWindow *self,
                      gchar    *uri)
 {
-  g_return_if_fail (uri != NULL);
-
   gchar    *current_uri;
   GFile    *audio_file;
   int       cmp = 1;
   GtkStack *stack = GTK_STACK (self->waveviewer_stack);
+
+  g_return_if_fail (PT_IS_WINDOW (self));
+  g_return_if_fail (uri != NULL);
 
   /* Don't reload already loaded waveform */
   current_uri = pt_player_get_uri (self->player);
@@ -823,13 +825,6 @@ setup_settings (PtWindow *self)
       self->waveviewer, "fixed-cursor",
       G_SETTINGS_BIND_GET);
 
-  /* Default speed
-     Other solutions would be
-     - Automatically save last known speed in GSettings
-     - Add a default speed option to preferences dialog
-     - Save last known speed in metadata for each file */
-  self->speed = 1.0;
-
   gtk_window_set_default_size (GTK_WINDOW (self),
                                g_settings_get_int (self->editor, "width"),
                                g_settings_get_int (self->editor, "height"));
@@ -953,7 +948,7 @@ pt_window_get_asr_manager (PtWindow *self)
  * pt_window_get_text_view:
  * @self: a PtWindow
  *
- * Returns the window's `PtTextViewGtkBox`.
+ * Returns the window's `PtTextView`.
  *
  * Returns: (transfer none): text view
  */
@@ -1090,6 +1085,7 @@ pt_window_dispose (GObject *object)
   g_clear_object (&self->editor);
   g_clear_object (&self->player);
   g_clear_object (&self->asr_manager);
+  g_clear_object (&self->config_list);
 
   gtk_widget_dispose_template (GTK_WIDGET (self), PT_TYPE_WINDOW);
 
@@ -1190,8 +1186,10 @@ pt_window_init (PtWindow *self)
   g_signal_connect (self->asr_manager, "notify::plugin-loaded", G_CALLBACK (pt_window_plugin_loaded), self);
 
   self->config_list = pt_config_list_new ();
-  self->list_handler = g_signal_connect (self->config_list, "error", G_CALLBACK (error_cb), self);
+  g_signal_connect (self->config_list, "error", G_CALLBACK (error_cb), self);
   g_signal_connect (self->config_list, "download-finished", G_CALLBACK (download_finished_cb), self);
+
+  self->recent = gtk_recent_manager_get_default ();
 
   setup_accels_actions_menus (self);
   setup_settings (self);
@@ -1214,10 +1212,6 @@ pt_window_init (PtWindow *self)
       G_BINDING_DEFAULT);
 
   g_signal_connect (self->text_view, "notify::audio", G_CALLBACK (audio_file_cb), self);
-
-  self->recent = gtk_recent_manager_get_default ();
-  self->timer = 0;
-  self->last_time = 0;
 
   /* Used e.g. by Xfce */
   gtk_window_set_default_icon_name (APP_ID);
@@ -1259,7 +1253,6 @@ pt_window_class_init (PtWindowClass *klass)
   gtk_widget_class_bind_template_child (widget_class, PtWindow, waveviewer_stack);
   gtk_widget_class_bind_template_child (widget_class, PtWindow, timestamp_switch);
   gtk_widget_class_bind_template_child (widget_class, PtWindow, sidebar_button);
-  gtk_widget_class_bind_template_child (widget_class, PtWindow, transcribe_button);
   gtk_widget_class_bind_template_child (widget_class, PtWindow, cancel_button);
 
   gtk_widget_class_install_action (widget_class, "win.goto", NULL, goto_position);

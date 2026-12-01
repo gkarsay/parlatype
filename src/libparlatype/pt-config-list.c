@@ -599,8 +599,6 @@ pt_config_list_dispose (GObject *object)
   g_clear_object (&self->store);
   g_clear_object (&self->file_list);
   g_clear_object (&self->active);
-  g_free (self->env_lang);
-  g_free (self->config_path);
 
   G_OBJECT_CLASS (pt_config_list_parent_class)->dispose (object);
 }
