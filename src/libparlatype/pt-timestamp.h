@@ -26,4 +26,4 @@ char        *pt_timestamp_to_string             (int             time,
                                                  int             duration,
                                                  PtPrecisionType precision);
 
-gint         pt_timestamp_from_string           (char           *timestamp);
+gint         pt_timestamp_from_string           (const char     *timestamp);

@@ -245,7 +245,7 @@ player_notify_state_cb (PtPlayer   *player,
  */
 void
 pt_audio_controls_set_time_label (PtAudioControls *self,
-                                  char            *label)
+                                  const char      *label)
 {
   g_return_if_fail (PT_IS_AUDIO_CONTROLS (self));
 

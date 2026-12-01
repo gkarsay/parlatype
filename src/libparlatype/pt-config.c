@@ -311,8 +311,8 @@ pt_config_get_name (PtConfig *self)
  * Since: 3.0
  */
 gboolean
-pt_config_set_name (PtConfig *self,
-                    gchar    *name)
+pt_config_set_name (PtConfig    *self,
+                    const gchar *name)
 {
   g_return_val_if_fail (PT_IS_CONFIG (self), FALSE);
   g_return_val_if_fail (name != NULL && g_strcmp0 (name, "") != 0, FALSE);

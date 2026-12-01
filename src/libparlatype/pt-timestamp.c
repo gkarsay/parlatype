@@ -175,7 +175,7 @@ pt_timestamp_to_string (int             time,
  * Since: 1.6
  */
 int
-pt_timestamp_from_string (char *timestamp)
+pt_timestamp_from_string (const char *timestamp)
 {
   g_return_val_if_fail (timestamp != NULL, -1);
 

@@ -638,8 +638,8 @@ bus_call (GstBus     *bus,
  * Since: 2.0
  */
 gboolean
-pt_player_open_uri (PtPlayer *self,
-                    gchar    *uri)
+pt_player_open_uri (PtPlayer    *self,
+                    const gchar *uri)
 {
   GstBus *bus;
   gint64  dur = 0;
@@ -1728,9 +1728,9 @@ pt_player_get_timestamp (PtPlayer *self)
  * Since: 1.4
  */
 gboolean
-pt_player_string_is_timestamp (PtPlayer *self,
-                               gchar    *string,
-                               gboolean  check_duration)
+pt_player_string_is_timestamp (PtPlayer    *self,
+                               const gchar *string,
+                               gboolean     check_duration)
 {
   int timestamp;
 
@@ -2057,6 +2057,9 @@ pt_player_finalize (GObject *object)
 
   g_mutex_clear (&self->lock);
   g_free (self->stream_id);
+  g_free (self->timestamp_left);
+  g_free (self->timestamp_right);
+  g_free (self->timestamp_sep);
 
   G_OBJECT_CLASS (pt_player_parent_class)->finalize (object);
 }
@@ -2089,33 +2092,38 @@ pt_player_set_property (GObject      *object,
       break;
     case PROP_TIMESTAMP_DELIMITER:
       tmpchar = g_value_get_string (value);
+      g_free (self->timestamp_left);
+      g_free (self->timestamp_right);
       if (g_strcmp0 (tmpchar, "None") == 0)
         {
-          self->timestamp_left = self->timestamp_right = "";
+          self->timestamp_left = g_strdup ("");
+          self->timestamp_right = g_strdup ("");
           break;
         }
       if (g_strcmp0 (tmpchar, "(") == 0)
         {
-          self->timestamp_left = "(";
-          self->timestamp_right = ")";
+          self->timestamp_left = g_strdup ("(");
+          self->timestamp_right = g_strdup (")");
           break;
         }
       if (g_strcmp0 (tmpchar, "[") == 0)
         {
-          self->timestamp_left = "[";
-          self->timestamp_right = "]";
+          self->timestamp_left = g_strdup ("[");
+          self->timestamp_right = g_strdup ("]");
           break;
         }
-      self->timestamp_left = self->timestamp_right = "#";
+      self->timestamp_left = g_strdup ("#");
+      self->timestamp_right = g_strdup ("#");
       break;
     case PROP_TIMESTAMP_FRACTION_SEP:
       tmpchar = g_value_get_string (value);
+      g_free (self->timestamp_sep);
       if (g_strcmp0 (tmpchar, "-") == 0)
         {
-          self->timestamp_sep = "-";
+          self->timestamp_sep = g_strdup ("-");
           break;
         }
-      self->timestamp_sep = ".";
+      self->timestamp_sep = g_strdup (".");
       break;
     case PROP_REWIND_ON_PAUSE:
       self->pause = g_value_get_int (value);

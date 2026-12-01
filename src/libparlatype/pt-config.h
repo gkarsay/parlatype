@@ -58,59 +58,59 @@ typedef enum
 
 GQuark pt_error_quark (void);
 
-const gchar    *pt_config_get_id               (PtConfig *self);
+const gchar    *pt_config_get_id               (PtConfig    *self);
 
-const gchar    *pt_config_get_name             (PtConfig *self);
+const gchar    *pt_config_get_name             (PtConfig    *self);
 
-gboolean        pt_config_set_name             (PtConfig *self,
-                                                gchar    *name);
+gboolean        pt_config_set_name             (PtConfig    *self,
+                                                const gchar *name);
 
-const gchar    *pt_config_get_base_folder      (PtConfig *self);
+const gchar    *pt_config_get_base_folder      (PtConfig    *self);
 
-gboolean        pt_config_set_base_folder      (PtConfig *self,
-                                                const gchar    *name);
+gboolean        pt_config_set_base_folder      (PtConfig    *self,
+                                                const gchar *name);
 
-gchar          *pt_config_get_plugin           (PtConfig *self);
+gchar          *pt_config_get_plugin           (PtConfig    *self);
 
-const gchar    *pt_config_get_downloader       (PtConfig *self);
+const gchar    *pt_config_get_downloader       (PtConfig    *self);
 
-int             pt_config_get_download_size    (PtConfig *self);
+int             pt_config_get_download_size    (PtConfig    *self);
 
-const gchar    *pt_config_get_lang_code        (PtConfig *self);
+const gchar    *pt_config_get_lang_code        (PtConfig    *self);
 
-const gchar    *pt_config_get_lang_name        (PtConfig *self);
+const gchar    *pt_config_get_lang_name        (PtConfig    *self);
 
-gchar          *pt_config_get_key              (PtConfig *self,
-                                                const gchar    *key);
+gchar          *pt_config_get_key              (PtConfig    *self,
+                                                const gchar *key);
 
-GFile          *pt_config_get_file             (PtConfig *self);
+GFile          *pt_config_get_file             (PtConfig    *self);
 
-const char     *pt_config_get_path             (PtConfig *self);
+const char     *pt_config_get_path             (PtConfig    *self);
 
-gboolean        pt_config_configure_plugin     (PtConfig *self,
-                                                GObject  *plugin,
-                                                GError  **error);
+gboolean        pt_config_configure_plugin     (PtConfig    *self,
+                                                GObject     *plugin,
+                                                GError     **error);
 
-gboolean        pt_config_configure_downloader (PtConfig *self,
-                                                GObject  *downloader,
-                                                GError  **error);
+gboolean        pt_config_configure_downloader (PtConfig    *self,
+                                                GObject     *downloader,
+                                                GError     **error);
 
-gboolean        pt_config_is_valid             (PtConfig *self);
+gboolean        pt_config_is_valid             (PtConfig    *self);
 
-gboolean        pt_config_is_installed         (PtConfig *self);
+gboolean        pt_config_is_installed         (PtConfig    *self);
 
-gboolean        pt_config_is_active            (PtConfig *self);
+gboolean        pt_config_is_active            (PtConfig    *self);
 
-gboolean        pt_config_is_downloadable      (PtConfig *self);
+gboolean        pt_config_is_downloadable      (PtConfig    *self);
 
-PtDownload     *pt_config_get_download         (PtConfig *self);
+PtDownload     *pt_config_get_download         (PtConfig    *self);
 
-PtDownload     *pt_config_create_download      (PtConfig *self,
-                                                GError  **error);
+PtDownload     *pt_config_create_download      (PtConfig    *self,
+                                                GError     **error);
 
-gboolean        pt_config_equal                (PtConfig *config1,
-                                                PtConfig *config2);
+gboolean        pt_config_equal                (PtConfig    *config1,
+                                                PtConfig    *config2);
 
-PtConfig       *pt_config_new                  (GFile *file);
+PtConfig       *pt_config_new                  (GFile       *file);
 
 G_END_DECLS

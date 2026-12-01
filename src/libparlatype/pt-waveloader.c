@@ -955,7 +955,7 @@ pt_waveloader_class_init (PtWaveloaderClass *klass)
  * Since: 1.4
  */
 PtWaveloader *
-pt_waveloader_new (gchar *uri)
+pt_waveloader_new (const gchar *uri)
 {
   return g_object_new (PT_TYPE_WAVELOADER,
                        "uri", uri,

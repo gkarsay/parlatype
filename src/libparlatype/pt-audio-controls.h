@@ -23,7 +23,7 @@
 G_DECLARE_FINAL_TYPE (PtAudioControls, pt_audio_controls, PT, AUDIO_CONTROLS, AdwBin)
 
 void              pt_audio_controls_set_time_label (PtAudioControls *self,
-                                                    char            *label);
+                                                    const char      *label);
 
 void              pt_audio_controls_set_player     (PtAudioControls *self,
                                                     PtPlayer        *player);

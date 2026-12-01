@@ -28,12 +28,12 @@ typedef struct
   GFile         *file;
   PtTextView    *view;
   GtkTextBuffer *buffer;
-  char          *text;
+  const char    *text;
 } TestData;
 
 static void
 compare_buffer_content_with_string (GtkTextBuffer *buffer,
-                                    char          *string)
+                                    const char    *string)
 {
   GtkTextIter start, end;
   gchar      *content;
@@ -71,8 +71,8 @@ save_cb (GObject      *source_object,
 }
 
 static void
-save_and_reload (char *filename,
-                 char *text)
+save_and_reload (const char *filename,
+                 const char *text)
 {
   TestData     *test_data;
   GMainContext *context;

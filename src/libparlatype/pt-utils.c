@@ -148,8 +148,8 @@ pt_utils_upgraded (void)
 
 typedef struct
 {
-  char *source_folder;
-  char *destination_folder;
+  const char *source_folder;
+  char       *destination_folder;
 } CopyData;
 
 static void
@@ -261,7 +261,7 @@ pt_utils_copy_configs_finish (GAsyncResult *result,
  * overwriting files.
  */
 void
-pt_utils_copy_configs_async (char               *source_folder,
+pt_utils_copy_configs_async (const char         *source_folder,
                              char               *destination_folder,
                              GCancellable       *cancellable,
                              GAsyncReadyCallback callback,

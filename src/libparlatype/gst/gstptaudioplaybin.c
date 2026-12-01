@@ -88,7 +88,7 @@ gst_pt_audio_play_bin_constructed (GObject *object)
   GstPtAudioPlayBin *self = GST_PT_AUDIO_PLAY_BIN (object);
   GstElement        *queue;
   GstElement        *capsfilter;
-  gchar             *sink_factoryname;
+  const gchar       *sink_factoryname;
 
   /* Create gstreamer elements */
   queue = _pt_make_element ("queue", "queue", NULL);

@@ -101,7 +101,7 @@ void         pt_player_clear_selection          (PtPlayer       *self);
 gboolean     pt_player_has_selection            (PtPlayer       *self);
 
 gboolean     pt_player_open_uri                 (PtPlayer       *self,
-                                                 gchar          *uri);
+                                                 const gchar    *uri);
 
 void         pt_player_jump_relative            (PtPlayer       *self,
                                                  gint            milliseconds);
@@ -153,7 +153,7 @@ gchar       *pt_player_export_timestamp         (PtPlayer       *self,
 int          pt_player_get_timestamp            (PtPlayer       *self);
 
 gboolean     pt_player_string_is_timestamp      (PtPlayer       *self,
-                                                 gchar          *timestamp,
+                                                 const gchar    *timestamp,
                                                  gboolean        check_duration);
 
 gboolean     pt_player_goto_timestamp           (PtPlayer       *self,
