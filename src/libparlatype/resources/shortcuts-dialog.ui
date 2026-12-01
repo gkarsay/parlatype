@@ -101,12 +101,6 @@
         </child>
         <child>
           <object class="AdwShortcutsItem">
-            <property name="title" translatable="yes">Show/Hide Transcription Bar</property>
-            <property name="accelerator">&lt;Ctrl&gt;R</property>
-          </object>
-        </child>
-        <child>
-          <object class="AdwShortcutsItem">
             <property name="title" translatable="yes">Zoom In</property>
             <property name="accelerator">&lt;Ctrl&gt;plus</property>
           </object>

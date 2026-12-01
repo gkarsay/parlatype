@@ -216,11 +216,6 @@
                   <object class="GtkBox">
                     <property name="orientation">vertical</property>
                     <child>
-                      <object class="PtTranscriptionBar" id="transcription_bar">
-                        <property name="hexpand">True</property>
-                      </object>
-                    </child>
-                    <child>
                       <object class="GtkScrolledWindow">
                         <child>
                           <object class="PtTextView" id="text_view">
@@ -265,12 +260,6 @@
       <item>
         <attribute name="label" translatable="yes">Save as…</attribute>
         <attribute name="action">win.save-as</attribute>
-      </item>
-    </section>
-    <section>
-      <item>
-        <attribute name="label" translatable="yes">Transcribe…</attribute>
-        <attribute name="action">win.toggle-transcription-bar</attribute>
       </item>
     </section>
     <section>

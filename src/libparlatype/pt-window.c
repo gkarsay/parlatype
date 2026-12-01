@@ -37,7 +37,6 @@
 #include "pt-goto-dialog.h"
 #include "pt-model-dialog.h"
 #include "pt-save-changes-dialog.h"
-#include "pt-transcription-bar.h"
 #include "pt-transcription-dialog.h"
 #include "pt-utils.h"
 #include "pt-window-addin.h"
@@ -66,17 +65,16 @@ struct _PtWindow
   PtModelDialog    *model_dialog;
 
   /* Main window widgets */
-  GtkToggleButton    *sidebar_button;
-  GtkWidget          *waveviewer_stack;
-  GtkWidget          *audio_controls;
-  GtkWidget          *doc_controls;
-  GtkWidget          *progress;
-  GtkWidget          *timestamp_switch;
-  GtkWidget          *paned;
-  GtkWidget          *text_view;
-  PtTranscriptionBar *transcription_bar;
-  GtkWidget          *transcribe_button;
-  GtkWidget          *cancel_button;
+  GtkToggleButton *sidebar_button;
+  GtkWidget       *waveviewer_stack;
+  GtkWidget       *audio_controls;
+  GtkWidget       *doc_controls;
+  GtkWidget       *progress;
+  GtkWidget       *timestamp_switch;
+  GtkWidget       *paned;
+  GtkWidget       *text_view;
+  GtkWidget       *transcribe_button;
+  GtkWidget       *cancel_button;
 
   gint64 last_time; // last time to compare if it changed
 
@@ -176,18 +174,6 @@ pt_window_toggle_sidebar (GtkWidget  *widget,
 
   active = gtk_toggle_button_get_active (self->sidebar_button);
   gtk_toggle_button_set_active (self->sidebar_button, !active);
-}
-
-static void
-pt_window_toggle_transcription_bar (GtkWidget  *widget,
-                                    const char *action_name,
-                                    GVariant   *param)
-{
-  PtWindow *self = PT_WINDOW (widget);
-  gboolean  revealed;
-
-  revealed = pt_transcription_bar_get_revealed (self->transcription_bar);
-  pt_transcription_bar_set_revealed (self->transcription_bar, !revealed);
 }
 
 static void
@@ -1188,18 +1174,6 @@ audio_file_cb (PtTextView *text_view,
 }
 
 static void
-config_list_changed (GListModel *list,
-                     guint       position, /* bogus */
-                     guint       added,    /* bogus */
-                     guint       removed,  /* bogus */
-                     gpointer    user_data)
-{
-  PtWindow *self = PT_WINDOW (user_data);
-  pt_transcription_bar_set_config_list (self->transcription_bar, self->config_list);
-  g_clear_signal_handler (&self->list_handler, list);
-}
-
-static void
 pt_window_init (PtWindow *self)
 {
   g_type_ensure (PT_TYPE_TEXT_VIEW);
@@ -1216,8 +1190,6 @@ pt_window_init (PtWindow *self)
   g_signal_connect (self->asr_manager, "notify::plugin-loaded", G_CALLBACK (pt_window_plugin_loaded), self);
 
   self->config_list = pt_config_list_new (self->asr_manager);
-  /* FIXME 3 list_handlers */
-  self->list_handler = g_signal_connect (self->config_list, "items-changed", G_CALLBACK (config_list_changed), self);
   self->list_handler = g_signal_connect (self->config_list, "error", G_CALLBACK (error_cb), self);
   g_signal_connect (self->config_list, "download-finished", G_CALLBACK (download_finished_cb), self);
 
@@ -1286,7 +1258,6 @@ pt_window_class_init (PtWindowClass *klass)
   gtk_widget_class_bind_template_child (widget_class, PtWindow, title);
   gtk_widget_class_bind_template_child (widget_class, PtWindow, waveviewer_stack);
   gtk_widget_class_bind_template_child (widget_class, PtWindow, timestamp_switch);
-  gtk_widget_class_bind_template_child (widget_class, PtWindow, transcription_bar);
   gtk_widget_class_bind_template_child (widget_class, PtWindow, sidebar_button);
   gtk_widget_class_bind_template_child (widget_class, PtWindow, transcribe_button);
   gtk_widget_class_bind_template_child (widget_class, PtWindow, cancel_button);
@@ -1299,7 +1270,6 @@ pt_window_class_init (PtWindowClass *klass)
   gtk_widget_class_install_action (widget_class, "win.zoom-in", NULL, zoom_in);
   gtk_widget_class_install_action (widget_class, "win.zoom-out", NULL, zoom_out);
   gtk_widget_class_install_action (widget_class, "win.zoom-default", NULL, zoom_default);
-  gtk_widget_class_install_action (widget_class, "win.toggle-transcription-bar", NULL, pt_window_toggle_transcription_bar);
   gtk_widget_class_install_action (widget_class, "win.toggle-sidebar", NULL, pt_window_toggle_sidebar);
   gtk_widget_class_install_action (widget_class, "win.show-model-dialog", NULL, pt_window_show_model_dialog);
   gtk_widget_class_install_action (widget_class, "win.transcribe-dialog", NULL, pt_window_show_transcription_dialog);
@@ -1316,7 +1286,6 @@ pt_window_class_init (PtWindowClass *klass)
   gtk_widget_class_add_binding_action (widget_class, GDK_KEY_minus, GDK_CONTROL_MASK, "win.zoom-out", NULL);
   gtk_widget_class_add_binding_action (widget_class, GDK_KEY_KP_Subtract, GDK_CONTROL_MASK, "win.zoom-out", NULL);
   gtk_widget_class_add_binding_action (widget_class, GDK_KEY_0, GDK_CONTROL_MASK, "win.zoom-default", NULL);
-  gtk_widget_class_add_binding_action (widget_class, GDK_KEY_r, GDK_CONTROL_MASK, "win.transcribe-dialog", NULL);
   gtk_widget_class_add_binding_action (widget_class, GDK_KEY_F9, 0, "win.toggle-sidebar", NULL);
   gtk_widget_class_add_binding_action (widget_class, GDK_KEY_space, GDK_CONTROL_MASK, "win.play", NULL);
   gtk_widget_class_add_binding_action (widget_class, GDK_KEY_1, GDK_CONTROL_MASK, "win.jump-back", NULL);
