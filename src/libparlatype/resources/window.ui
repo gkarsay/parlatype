@@ -196,8 +196,9 @@
                             </child>
                             <child>
                               <object class="GtkButton" id="timestamp_button">
-                                <property name="label" translatable="yes">Insert Timestamps</property>
-                                <property name="halign">fill</property>
+                                <property name="label" translatable="yes">Insert Timestamp</property>
+                                <property name="action_name">win.insert-timestamp</property>
+                                <property name="halign">fill</property>win.insert-timestamp
                               </object>
                             </child>
                             <child>
