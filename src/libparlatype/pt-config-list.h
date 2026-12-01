@@ -37,6 +37,6 @@ void          pt_config_list_refresh         (PtConfigList *self);
 
 void          pt_config_list_sort            (PtConfigList *self);
 
-PtConfigList *pt_config_list_new             (PtAsrManager *asr_manager);
+PtConfigList *pt_config_list_new             (void);
 
 G_END_DECLS

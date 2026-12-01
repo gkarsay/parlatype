@@ -51,17 +51,7 @@ struct _PtConfigList
   gchar            *env_lang;      /* user’s locale for sorting        */
   PeasEngine       *engine;
   PtConfig         *active;
-  PtAsrManager     *asr_manager;
 };
-
-enum
-{
-  PROP_0,
-  PROP_ASR_MANAGER,
-  N_PROPERTIES
-};
-
-static GParamSpec *obj_properties[N_PROPERTIES];
 
 enum
 {
@@ -515,7 +505,6 @@ pt_config_list_set_active (PtConfigList *self,
       if (success)
         {
           g_clear_object (&self->active);
-          // pt_asr_manager_unload_plugin (self->asr_manager);
           return TRUE;
         }
     }
@@ -529,7 +518,6 @@ pt_config_list_set_active (PtConfigList *self,
       g_settings_set_string (self->settings, "asr-config", path);
       g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
                         "MESSAGE", "asr-config set to %s", path);
-      // pt_asr_manager_load_plugin (self->asr_manager, config, NULL);
       return TRUE;
     }
 
@@ -588,25 +576,6 @@ pt_config_list_sort (PtConfigList *self)
 
   /* We are not implementing GListModel correctly, simply use hardcoded numbers. */
   g_list_model_items_changed (G_LIST_MODEL (self), 0, 0, 1);
-}
-
-static void
-pt_config_list_set_property (GObject      *object,
-                             guint         property_id,
-                             const GValue *value,
-                             GParamSpec   *pspec)
-{
-  PtConfigList *self = PT_CONFIG_LIST (object);
-
-  switch (property_id)
-    {
-    case PROP_ASR_MANAGER:
-      self->asr_manager = g_value_get_object (value);
-      break;
-    default:
-      G_OBJECT_WARN_INVALID_PROPERTY_ID (object, property_id, pspec);
-      break;
-    }
 }
 
 static void
@@ -700,10 +669,9 @@ pt_config_list_class_init (PtConfigListClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
 
-  object_class->set_property = pt_config_list_set_property;
   object_class->constructed = pt_config_list_constructed;
   object_class->dispose = pt_config_list_dispose;
-  object_class->dispose = pt_config_list_finalize;
+  object_class->finalize = pt_config_list_finalize;
 
   /**
    * PtConfigList::error:
@@ -740,38 +708,17 @@ pt_config_list_class_init (PtConfigListClass *klass)
                                                     _pt_cclosure_marshal_VOID__BOXED_STRING,
                                                     G_TYPE_NONE,
                                                     2, G_TYPE_ERROR, G_TYPE_STRING);
-
-  /**
-   * PtConfigList:asr-manager:
-   *
-   * A reference on a PtPlayer is needed, so that ASR plugins get audio input.
-   */
-  obj_properties[PROP_ASR_MANAGER] =
-      g_param_spec_object (
-          "asr-manager", NULL, NULL,
-          PT_TYPE_ASR_MANAGER,
-          G_PARAM_WRITABLE | G_PARAM_CONSTRUCT_ONLY | G_PARAM_STATIC_STRINGS);
-
-  g_object_class_install_properties (
-      G_OBJECT_CLASS (klass),
-      N_PROPERTIES,
-      obj_properties);
 }
 
 /**
  * pt_config_list_new:
- * @asr_manager: a PtAsrManager
  *
  * A list of configurations.
  *
  * Returns: a newly created PtConfigList, already populated and sorted
  */
 PtConfigList *
-pt_config_list_new (PtAsrManager *asr_manager)
+pt_config_list_new (void)
 {
-  g_return_val_if_fail (PT_IS_ASR_MANAGER (asr_manager), NULL);
-
-  return g_object_new (PT_TYPE_CONFIG_LIST,
-                       "asr-manager", asr_manager,
-                       NULL);
+  return g_object_new (PT_TYPE_CONFIG_LIST, NULL);
 }

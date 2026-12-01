@@ -1189,7 +1189,7 @@ pt_window_init (PtWindow *self)
   self->asr_manager = pt_asr_manager_new (self->player, PT_TEXT_VIEW (self->text_view));
   g_signal_connect (self->asr_manager, "notify::plugin-loaded", G_CALLBACK (pt_window_plugin_loaded), self);
 
-  self->config_list = pt_config_list_new (self->asr_manager);
+  self->config_list = pt_config_list_new ();
   self->list_handler = g_signal_connect (self->config_list, "error", G_CALLBACK (error_cb), self);
   g_signal_connect (self->config_list, "download-finished", G_CALLBACK (download_finished_cb), self);
 
