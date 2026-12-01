@@ -72,10 +72,10 @@ void
 pt_timestamp_button_set_timestamp (PtTimestampButton *self,
                                    int                timestamp)
 {
+  char *label;
+
   g_return_if_fail (PT_IS_TIMESTAMP_BUTTON (self));
   g_return_if_fail (timestamp >= 0);
-
-  char *label;
 
   self->timestamp = timestamp;
   label = pt_timestamp_to_string (self->timestamp, -1, PT_PRECISION_SECOND_10TH);

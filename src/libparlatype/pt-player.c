@@ -413,8 +413,12 @@ bus_call (GstBus     *bus,
           GstMessage *msg,
           gpointer    data)
 {
-  PtPlayer *self = (PtPlayer *) data;
-  gint64    pos, stop;
+  PtPlayer            *self = (PtPlayer *) data;
+  gint64               pos, stop;
+  GstState             old_state, new_state, pending_state;
+  GstStreamCollection *collection = NULL;
+  gboolean             found_stream = FALSE;
+  guint                i, len;
 
   switch (GST_MESSAGE_TYPE (msg))
     {
@@ -455,7 +459,6 @@ bus_call (GstBus     *bus,
       {
         if (GST_MESSAGE_SRC (msg) != GST_OBJECT (self->play))
           break;
-        GstState old_state, new_state, pending_state;
         gst_message_parse_state_changed (msg, &old_state, &new_state, &pending_state);
         g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
                           "MESSAGE", "state changed, old state: %s", gst_element_state_get_name (old_state));
@@ -565,10 +568,6 @@ bus_call (GstBus     *bus,
       }
 
     case GST_MESSAGE_STREAMS_SELECTED:;
-      GstStreamCollection *collection = NULL;
-      gboolean             found_stream = FALSE;
-      guint                i, len;
-
       gst_message_parse_streams_selected (msg, &collection);
       if (collection == NULL)
         break;

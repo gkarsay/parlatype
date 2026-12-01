@@ -86,6 +86,7 @@ dialog_open_cb (GObject      *source,
   GFile             *folder;
   gchar             *path = NULL;
   gboolean           installed;
+  GtkAlertDialog    *alert;
 
   folder = gtk_file_dialog_select_folder_finish (GTK_FILE_DIALOG (source),
                                                  result,
@@ -123,7 +124,6 @@ dialog_open_cb (GObject      *source,
       if (self->installed)
         pt_config_set_base_folder (self->config, self->current_path);
 
-      GtkAlertDialog *alert;
       alert = gtk_alert_dialog_new (_ ("Model Data Not Found"));
       gtk_alert_dialog_set_detail (alert,
                                    _ ("The chosen folder does not contain data for this configuration."));

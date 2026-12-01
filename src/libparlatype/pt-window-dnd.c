@@ -117,11 +117,11 @@ static gboolean
 handle_dnd_data (PtWindow *win,
                  gchar    *data)
 {
-  g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                    "MESSAGE", "Received drag and drop: '%s'", data);
-
   PtPlayer *player = pt_window_get_player (win);
   int       timestamp;
+
+  g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
+                    "MESSAGE", "Received drag and drop: '%s'", data);
 
   timestamp = pt_timestamp_from_string (data);
   if (timestamp > 0 && pt_player_goto_timestamp (player, timestamp))

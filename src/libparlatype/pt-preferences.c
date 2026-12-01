@@ -80,6 +80,7 @@ set_cursor_mapping (const GValue       *value,
 static void
 pt_preferences_dialog_init (PtPreferencesDialog *self)
 {
+  GtkAdjustment *pps_adj;
   self->settings = g_settings_new (APP_ID);
   self->parent_window = GTK_WINDOW (gtk_widget_get_root (GTK_WIDGET (self)));
 
@@ -99,7 +100,6 @@ pt_preferences_dialog_init (PtPreferencesDialog *self)
       set_cursor_mapping,
       NULL, NULL);
 
-  GtkAdjustment *pps_adj;
   pps_adj = gtk_range_get_adjustment (GTK_RANGE (self->pps_scale));
   g_settings_bind (
       self->settings, "pps",

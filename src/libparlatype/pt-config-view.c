@@ -197,6 +197,7 @@ get_remaining_time (guint64 content_length,
 {
   gdouble remaining_time;
   gdouble per_byte_time;
+  guint   seconds;
 
   if (elapsed_time == 0)
     return NULL;
@@ -204,7 +205,7 @@ get_remaining_time (guint64 content_length,
   per_byte_time = elapsed_time / received_length;
   remaining_time = per_byte_time * (content_length - received_length);
 
-  guint seconds = remaining_time;
+  seconds = remaining_time;
   if (seconds < 60)
     {
       /* Remaining time to download an item in seconds */
@@ -412,6 +413,10 @@ pt_config_view_constructed (GObject *object)
   const gchar         *name;
   gchar               *str;
   AdwPreferencesGroup *group;
+  GtkWidget           *url1_row;
+  GtkWidget           *url2_row;
+  GtkWidget           *link;
+  GtkWidget           *install_row;
 
   self->binding1 = g_object_bind_property (self->config, "name",
                                            self->title, "label",
@@ -464,9 +469,9 @@ pt_config_view_constructed (GObject *object)
   str = pt_config_get_key (self->config, "URL1");
   if (have_string (str))
     {
-      GtkWidget *url1_row = adw_action_row_new ();
+      url1_row = adw_action_row_new ();
       adw_preferences_row_set_title (ADW_PREFERENCES_ROW (url1_row), _ ("Download"));
-      GtkWidget *link = pt_download_button_new (str);
+      link = pt_download_button_new (str);
       adw_action_row_add_suffix (ADW_ACTION_ROW (url1_row), link);
       adw_preferences_group_add (group, GTK_WIDGET (url1_row));
     }
@@ -475,15 +480,15 @@ pt_config_view_constructed (GObject *object)
   str = pt_config_get_key (self->config, "URL2");
   if (have_string (str))
     {
-      GtkWidget *url2_row = adw_action_row_new ();
+      url2_row = adw_action_row_new ();
       adw_preferences_row_set_title (ADW_PREFERENCES_ROW (url2_row), _ ("Download"));
-      GtkWidget *link = pt_download_button_new (str);
+      link = pt_download_button_new (str);
       adw_action_row_add_suffix (ADW_ACTION_ROW (url2_row), link);
       adw_preferences_group_add (group, GTK_WIDGET (url2_row));
     }
   g_free (str);
 
-  GtkWidget *install_row = pt_prefs_install_row_new (self->config);
+  install_row = pt_prefs_install_row_new (self->config);
   adw_preferences_group_add (group, install_row);
   self->conn_id_config = g_signal_connect (self->config, "notify::is-installed",
                                            G_CALLBACK (installed_cb), self);

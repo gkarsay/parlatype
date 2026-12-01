@@ -302,6 +302,7 @@ pt_waveviewer_key_press_event (GtkEventControllerKey *ctrl,
                                gpointer               user_data)
 {
   PtWaveviewer *self = PT_WAVEVIEWER (user_data);
+  gboolean      ret;
 
   if (self->peaks->len == 0)
     return FALSE;
@@ -377,7 +378,6 @@ pt_waveviewer_key_press_event (GtkEventControllerKey *ctrl,
           return FALSE;
         }
 
-      gboolean ret;
       g_signal_emit_by_name (self->scrolled_window, "scroll-child", scroll, TRUE, &ret);
       pt_waveviewer_set_follow_cursor (self, FALSE);
       return TRUE;
@@ -936,10 +936,11 @@ pt_waveviewer_load_wave_async (PtWaveviewer       *self,
                                GAsyncReadyCallback callback,
                                gpointer            user_data)
 {
+  GTask *task;
+
   g_return_if_fail (PT_IS_WAVEVIEWER (self));
   g_return_if_fail (uri != NULL);
 
-  GTask *task;
   /* TODO think about doing this here or just returning error from waveloader.
    * this is meant for "nicer" error messages, requires translation
   GFile  *file;
@@ -1179,6 +1180,10 @@ get_resize_cursor (void)
 static void
 pt_waveviewer_init (PtWaveviewer *self)
 {
+  GtkCssProvider *provider;
+  GFile          *css_file;
+  GtkGesture     *drag;
+
   g_type_ensure (PT_TYPE_WAVEVIEWER_SCROLLBOX);
   g_type_ensure (PT_TYPE_WAVEVIEWER_RULER);
   g_type_ensure (PT_TYPE_WAVEVIEWER_WAVEFORM);
@@ -1186,9 +1191,6 @@ pt_waveviewer_init (PtWaveviewer *self)
   g_type_ensure (PT_TYPE_WAVEVIEWER_CURSOR);
 
   gtk_widget_init_template (GTK_WIDGET (self));
-
-  GtkCssProvider *provider;
-  GFile          *css_file;
 
   self->peaks_size = 0;
   self->duration = 0;
@@ -1254,7 +1256,7 @@ pt_waveviewer_init (PtWaveviewer *self)
                     self);
   gtk_widget_add_controller (GTK_WIDGET (self), self->key_ctrl);
 
-  GtkGesture *drag = gtk_gesture_drag_new ();
+  drag = gtk_gesture_drag_new ();
   gtk_event_controller_set_propagation_phase (GTK_EVENT_CONTROLLER (drag), GTK_PHASE_CAPTURE);
   g_signal_connect (drag,
                     "drag-begin",

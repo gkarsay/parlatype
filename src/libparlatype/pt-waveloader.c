@@ -136,19 +136,19 @@ convert_one_second (GArray *in,
                     uint   *index_out,
                     int     pps)
 {
-  g_return_if_fail (in != NULL);
-  g_return_if_fail (out != NULL);
-
   gint   k, m;
   gint16 d;
   gfloat vmin, vmax;
   gint   chunk_size;
   gint   mod;
+  gint   correct;
+
+  g_return_if_fail (in != NULL);
+  g_return_if_fail (out != NULL);
 
   chunk_size = 8000 / pps;
   mod = 8000 % pps;
 
-  gint correct;
   if (*index_in >= in->len)
     return;
 
@@ -200,6 +200,8 @@ new_sample_cb (GstAppSink *sink,
   GstSample    *sample = gst_app_sink_pull_sample (sink);
   GstBuffer    *buffer = gst_sample_get_buffer (sample);
   GstMapInfo    map;
+  gint          pps;
+
   if (!gst_buffer_map (buffer, &map, GST_MAP_READ))
     {
       gst_sample_unref (sample);
@@ -214,7 +216,7 @@ new_sample_cb (GstAppSink *sink,
 
   /* If hires has more than one second of new data available, add it to
    * lowres. The very last data will be added at the EOS signal. */
-  gint pps = self->pps;
+  pps = self->pps;
   if (self->hires->len - self->hires_index >= 8000)
     {
       /* Make sure lowres is big enough */
@@ -357,6 +359,7 @@ bus_handler (GstBus     *bus,
 {
   GTask        *task = (GTask *) data;
   PtWaveloader *self = g_task_get_source_object (task);
+  gint          new_size;
 
   switch (GST_MESSAGE_TYPE (msg))
     {
@@ -417,7 +420,6 @@ bus_handler (GstBus     *bus,
     case GST_MESSAGE_DURATION_CHANGED:
       {
         gst_element_query_duration (self->pipeline, GST_FORMAT_TIME, &self->duration);
-        gint new_size;
         new_size = self->duration / 1000000000 * self->pps * 2;
         g_array_set_size (self->lowres, new_size);
         g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
@@ -490,11 +492,11 @@ pt_waveloader_load_async (PtWaveloader       *self,
                           GAsyncReadyCallback callback,
                           gpointer            user_data)
 {
-  g_return_if_fail (PT_IS_WAVELOADER (self));
-  g_return_if_fail (self->uri != NULL);
-
   GTask  *task;
   GstBus *bus;
+
+  g_return_if_fail (PT_IS_WAVELOADER (self));
+  g_return_if_fail (self->uri != NULL);
 
   task = g_task_new (self, cancellable, callback, user_data);
   /* Lets have an initial size of 60 sec */
@@ -673,10 +675,10 @@ pt_waveloader_resize_async (PtWaveloader       *self,
                             GAsyncReadyCallback callback,
                             gpointer            user_data)
 {
+  GTask *task;
+
   g_return_if_fail (PT_IS_WAVELOADER (self));
   g_return_if_fail ((pps >= 25) && (pps <= 200));
-
-  GTask *task;
 
   task = g_task_new (self, cancellable, callback, user_data);
   if (self->hires->len == 0)
@@ -743,13 +745,13 @@ pt_waveloader_resize (PtWaveloader *self,
                       gint          pps,
                       GError      **error)
 {
-  g_return_val_if_fail (PT_IS_WAVELOADER (self), FALSE);
-  g_return_val_if_fail ((pps >= 25) && (pps <= 200), FALSE);
-  g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
-
   gboolean      result;
   SyncData      data;
   GMainContext *context;
+
+  g_return_val_if_fail (PT_IS_WAVELOADER (self), FALSE);
+  g_return_val_if_fail ((pps >= 25) && (pps <= 200), FALSE);
+  g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
   /* Note: If done in the default thread, all sorts of bad things happen,
    * mostly segfaults in painting, freezes etc. I have to admit that

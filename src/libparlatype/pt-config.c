@@ -142,8 +142,17 @@ pt_config_get_value (PtConfig    *self,
                      const gchar *key,
                      GType        type)
 {
-  GError *error = NULL;
-  GValue  result = G_VALUE_INIT;
+  GError      *error = NULL;
+  GValue       result = G_VALUE_INIT;
+  const gchar *base;
+  gchar      **pieces;
+  gchar       *relative;
+  gchar       *absolute;
+  gchar       *string;
+  gint         integer;
+  gfloat       floaty;
+  gdouble      doubly;
+  gboolean     boolean;
 
   g_assert (g_strcmp0 (group, "Files") == 0 ||
             g_strcmp0 (group, "Parameters") == 0 ||
@@ -152,11 +161,11 @@ pt_config_get_value (PtConfig    *self,
   if (g_strcmp0 (group, "Files") == 0)
     {
       g_value_init (&result, G_TYPE_STRING);
-      const gchar *base = pt_config_get_base_folder (self);
-      gchar      **pieces = g_key_file_get_string_list (self->keyfile,
-                                                        "Files", key, NULL, &error);
-      gchar       *relative = g_build_filenamev (pieces);
-      gchar       *absolute = g_build_filename (base, relative, NULL);
+      base = pt_config_get_base_folder (self);
+      pieces = g_key_file_get_string_list (self->keyfile,
+                                           "Files", key, NULL, &error);
+      relative = g_build_filenamev (pieces);
+      absolute = g_build_filename (base, relative, NULL);
       g_value_set_string (&result, absolute);
       g_free (absolute);
       g_free (relative);
@@ -168,29 +177,29 @@ pt_config_get_value (PtConfig    *self,
         {
         case (G_TYPE_STRING):
           g_value_init (&result, G_TYPE_STRING);
-          gchar *string = g_key_file_get_string (self->keyfile, group, key, &error);
+          string = g_key_file_get_string (self->keyfile, group, key, &error);
           g_value_set_string (&result, string);
           g_free (string);
           break;
         case (G_TYPE_UINT):
         case (G_TYPE_INT):
           g_value_init (&result, G_TYPE_INT);
-          gint integer = g_key_file_get_integer (self->keyfile, group, key, &error);
+          integer = g_key_file_get_integer (self->keyfile, group, key, &error);
           g_value_set_int (&result, integer);
           break;
         case (G_TYPE_FLOAT):
           g_value_init (&result, G_TYPE_FLOAT);
-          gfloat floaty = g_key_file_get_double (self->keyfile, group, key, &error);
+          floaty = g_key_file_get_double (self->keyfile, group, key, &error);
           g_value_set_float (&result, floaty);
           break;
         case (G_TYPE_DOUBLE):
           g_value_init (&result, G_TYPE_DOUBLE);
-          gdouble doubly = g_key_file_get_double (self->keyfile, group, key, &error);
+          doubly = g_key_file_get_double (self->keyfile, group, key, &error);
           g_value_set_double (&result, doubly);
           break;
         case (G_TYPE_BOOLEAN):
           g_value_init (&result, G_TYPE_BOOLEAN);
-          gboolean boolean = g_key_file_get_boolean (self->keyfile, group, key, &error);
+          boolean = g_key_file_get_boolean (self->keyfile, group, key, &error);
           g_value_set_boolean (&result, boolean);
           break;
         default:
@@ -346,11 +355,11 @@ gboolean
 pt_config_set_base_folder (PtConfig    *self,
                            const gchar *name)
 {
-  g_return_val_if_fail (PT_IS_CONFIG (self), FALSE);
-  g_return_val_if_fail (self->is_valid, FALSE);
-
   gboolean result;
   gboolean installed;
+
+  g_return_val_if_fail (PT_IS_CONFIG (self), FALSE);
+  g_return_val_if_fail (self->is_valid, FALSE);
 
   if (name == NULL)
     name = "";
@@ -446,10 +455,11 @@ pt_config_get_downloader (PtConfig *self)
 int
 pt_config_get_download_size (PtConfig *self)
 {
+  GValue value = pt_config_get_value (self, "Download", "size", G_TYPE_INT);
+
   g_return_val_if_fail (PT_IS_CONFIG (self), 0);
   g_return_val_if_fail (self->is_valid, 0);
 
-  GValue value = pt_config_get_value (self, "Download", "size", G_TYPE_INT);
   return g_value_get_int (&value);
 }
 
@@ -586,13 +596,13 @@ pt_config_configure_plugin (PtConfig *self,
                             GObject  *plugin,
                             GError  **error)
 {
+  const gchar *groups[] = { "Parameters", "Files", NULL };
+  gchar      **keys = NULL;
+
   g_return_val_if_fail (PT_IS_CONFIG (self), FALSE);
   g_return_val_if_fail (PT_IS_SPEECH_RECOGNIZER (plugin), FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
   g_return_val_if_fail (self->is_valid, FALSE);
-
-  const gchar *groups[] = { "Parameters", "Files", NULL };
-  gchar      **keys = NULL;
 
   g_object_freeze_notify (plugin);
 
@@ -647,13 +657,13 @@ pt_config_configure_downloader (PtConfig *self,
                                 GObject  *downloader,
                                 GError  **error)
 {
+  char      **keys = NULL;
+  const char *id;
+
   g_return_val_if_fail (PT_IS_CONFIG (self), FALSE);
   g_return_val_if_fail (PT_IS_DOWNLOADER (downloader), FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
   g_return_val_if_fail (self->is_valid, FALSE);
-
-  char      **keys = NULL;
-  const char *id;
 
   g_object_freeze_notify (downloader);
 

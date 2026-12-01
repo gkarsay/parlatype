@@ -166,6 +166,9 @@ pt_volume_button_dispose (GObject *object)
 static void
 pt_volume_button_init (PtVolumeButton *self)
 {
+  GtkGesture         *vol_event;
+  GtkEventController *v_event;
+
   gtk_widget_init_template (GTK_WIDGET (self));
 
   /* Connect to volumebutton's "value-changed" signal and to PtPlayer's
@@ -181,7 +184,6 @@ pt_volume_button_init (PtVolumeButton *self)
                     G_CALLBACK (button_value_changed_cb),
                     self);
 
-  GtkEventController *v_event;
   v_event = gtk_event_controller_legacy_new ();
   g_signal_connect (v_event,
                     "event",
@@ -196,7 +198,6 @@ pt_volume_button_init (PtVolumeButton *self)
                 "icons", &self->vol_icons, NULL);
 
   /* Switch mute state on mouse click with secondary button */
-  GtkGesture *vol_event;
   vol_event = gtk_gesture_click_new ();
   gtk_gesture_single_set_exclusive (
       GTK_GESTURE_SINGLE (vol_event), TRUE);

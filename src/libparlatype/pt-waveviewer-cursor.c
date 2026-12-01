@@ -64,15 +64,15 @@ pt_waveviewer_cursor_snapshot (GtkWidget   *widget,
                                GtkSnapshot *snapshot)
 {
   PtWaveviewerCursor *self = (PtWaveviewerCursor *) widget;
+  gdouble             height;
+  GskPathBuilder     *builder;
+  GskPath            *path;
+  GskStroke          *stroke;
 
   if (self->position == -1)
     return;
 
-  gdouble         height = gtk_widget_get_height (GTK_WIDGET (widget));
-  GskPathBuilder *builder;
-  GskPath        *path;
-  GskStroke      *stroke;
-
+  height = gtk_widget_get_height (GTK_WIDGET (widget));
   builder = gsk_path_builder_new ();
   gsk_path_builder_move_to (builder, self->position, MARKER_BOX_H);
   gsk_path_builder_line_to (builder, self->position - MARKER_BOX_W / 2, 0);

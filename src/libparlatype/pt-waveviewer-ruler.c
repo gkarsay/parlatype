@@ -287,6 +287,7 @@ static void
 pt_waveviewer_ruler_root (GtkWidget *widget)
 {
   PtWaveviewerRuler *self = PT_WAVEVIEWER_RULER (widget);
+  GtkWidget         *parent = NULL;
 
   GTK_WIDGET_CLASS (pt_waveviewer_ruler_parent_class)->root (widget);
 
@@ -294,7 +295,6 @@ pt_waveviewer_ruler_root (GtkWidget *widget)
     return;
 
   /* Get parent’s GtkAdjustment */
-  GtkWidget *parent = NULL;
   parent = gtk_widget_get_ancestor (widget, GTK_TYPE_SCROLLED_WINDOW);
   if (parent)
     {

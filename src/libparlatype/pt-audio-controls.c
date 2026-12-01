@@ -270,14 +270,14 @@ void
 pt_audio_controls_set_player (PtAudioControls *self,
                               PtPlayer        *player)
 {
+  GtkAdjustment *rate_adjustment;
+  self->player = player;
+
   g_return_if_fail (PT_IS_AUDIO_CONTROLS (self));
   g_return_if_fail (PT_IS_PLAYER (player));
 
-  self->player = player;
-
   pt_volume_button_set_player (PT_VOLUME_BUTTON (self->volume_button), self->player);
 
-  GtkAdjustment *rate_adjustment;
   rate_adjustment = pt_playback_rate_button_get_adjustment (PT_PLAYBACK_RATE_BUTTON (self->playback_rate_button));
   g_object_bind_property (
       rate_adjustment, "value",

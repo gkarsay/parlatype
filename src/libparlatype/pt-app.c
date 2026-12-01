@@ -221,6 +221,7 @@ get_debug_info (GtkApplication *app)
   gchar        *uri;
   gchar        *gst_caps;
   gchar        *gst_tags;
+  gchar        *asr_path;
 
   win = PT_WINDOW (gtk_application_get_active_window (app));
   player = pt_window_get_player (win);
@@ -292,7 +293,7 @@ get_debug_info (GtkApplication *app)
   if (pt_asr_manager_have_asr (asr_manager))
     {
       g_string_append (str, "\n[automatic speech recognition]\n");
-      gchar *asr_path = g_settings_get_string (PT_APP (app)->settings, "asr-config");
+      asr_path = g_settings_get_string (PT_APP (app)->settings, "asr-config");
       g_string_append_printf (str, "asr-config: %s\n", asr_path);
       g_free (asr_path);
     }
@@ -427,17 +428,16 @@ pt_app_load_builtin_plugins (PtApp *app)
 static void
 pt_app_startup (GApplication *app)
 {
-  G_APPLICATION_CLASS (pt_app_parent_class)->startup (app);
-  PtApp *self = PT_APP (app);
-
+  PtApp           *self = PT_APP (app);
   AdwStyleManager *style_manager;
+  const gchar     *quit_accels[2] = { "<Primary>Q", NULL };
+  const gchar     *open_accels[2] = { "<Primary>O", NULL };
+
+  G_APPLICATION_CLASS (pt_app_parent_class)->startup (app);
 
   g_action_map_add_action_entries (G_ACTION_MAP (self),
                                    app_actions, G_N_ELEMENTS (app_actions),
                                    self);
-
-  const gchar *quit_accels[2] = { "<Primary>Q", NULL };
-  const gchar *open_accels[2] = { "<Primary>O", NULL };
 
   gtk_application_set_accels_for_action (GTK_APPLICATION (self),
                                          "app.quit", quit_accels);

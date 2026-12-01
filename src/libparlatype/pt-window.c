@@ -1132,6 +1132,7 @@ pt_window_constructed (GObject *object)
   GtkPopover         *popover;
   GtkMenuButton      *button;
   GtkEventController *f10_ctrl;
+  PeasEngine         *engine;
 
   G_OBJECT_CLASS (pt_window_parent_class)->constructed (object);
 
@@ -1149,7 +1150,7 @@ pt_window_constructed (GObject *object)
                     G_CALLBACK (f10_ctrl_cb), button);
   gtk_widget_add_controller (GTK_WIDGET (popover), f10_ctrl);
 
-  PeasEngine *engine = peas_engine_get_default ();
+  engine = peas_engine_get_default ();
   self->addins = peas_extension_set_new (engine, PT_TYPE_WINDOW_ADDIN, NULL);
   peas_extension_set_foreach (self->addins,
                               (PeasExtensionSetForeachFunc) on_extension_added,

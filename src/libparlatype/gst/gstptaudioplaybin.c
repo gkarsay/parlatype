@@ -89,6 +89,7 @@ gst_pt_audio_play_bin_constructed (GObject *object)
   GstElement        *queue;
   GstElement        *capsfilter;
   const gchar       *sink_factoryname;
+  GstPad            *audiopad;
 
   /* Create gstreamer elements */
   queue = _pt_make_element ("queue", "queue", NULL);
@@ -129,7 +130,7 @@ gst_pt_audio_play_bin_constructed (GObject *object)
     }
 
   /* create ghost pad for audiosink */
-  GstPad *audiopad = gst_element_get_static_pad (queue, "sink");
+  audiopad = gst_element_get_static_pad (queue, "sink");
   gst_element_add_pad (GST_ELEMENT (self),
                        gst_ghost_pad_new ("sink", audiopad));
   gst_object_unref (GST_OBJECT (audiopad));

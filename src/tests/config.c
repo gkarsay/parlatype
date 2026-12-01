@@ -60,17 +60,16 @@ construct (void)
 static void
 main_methods (void)
 {
-  PtConfig *config;
-  GFile    *testfile, *cmpfile;
-  gchar    *testpath;
+  PtConfig    *config;
+  GFile       *testfile, *cmpfile;
+  gchar       *testpath;
+  const gchar *id, *name, *plugin, *base, *lang_code, *lang_name;
+  gchar       *other;
+  gboolean     installed, success;
 
   testpath = g_test_build_filename (G_TEST_BUILT, "config-test.asr", NULL);
   testfile = g_file_new_for_path (testpath);
   config = pt_config_new (testfile);
-
-  const gchar *id, *name, *plugin, *base, *lang_code, *lang_name;
-  gchar       *other;
-  gboolean     installed, success;
 
   cmpfile = pt_config_get_file (config);
   g_assert_true (cmpfile == testfile);
@@ -135,15 +134,14 @@ main_methods (void)
 static void
 unknown_language (void)
 {
-  PtConfig *config;
-  GFile    *testfile;
-  gchar    *testpath;
+  PtConfig    *config;
+  GFile       *testfile;
+  gchar       *testpath;
+  const gchar *lang_code, *lang_name;
 
   testpath = g_test_build_filename (G_TEST_BUILT, "unknown-language.asr", NULL);
   testfile = g_file_new_for_path (testpath);
   config = pt_config_new (testfile);
-
-  const gchar *lang_code, *lang_name;
 
   lang_code = pt_config_get_lang_code (config);
   g_assert_cmpstr (lang_code, ==, "xxx");
@@ -164,6 +162,7 @@ check_folder_for_configs (GFile *folder)
   PtConfig        *config;
   GError          *error = NULL;
   int              num_tested = 0;
+  const char      *name;
 
   files = g_file_enumerate_children (folder,
                                      G_FILE_ATTRIBUTE_STANDARD_NAME,
@@ -181,7 +180,7 @@ check_folder_for_configs (GFile *folder)
       if (!info)
         break;
 
-      const char *name = g_file_info_get_name (info);
+      name = g_file_info_get_name (info);
       if (g_str_has_suffix (name, ".asr"))
         {
           num_tested++;
@@ -330,12 +329,13 @@ get_download_size (void)
   PtConfig *config;
   GFile    *testfile;
   gchar    *testpath;
+  int       size;
 
   testpath = g_test_build_filename (G_TEST_DIST, "data", "config-with-download-size.asr", NULL);
   testfile = g_file_new_for_path (testpath);
   config = pt_config_new (testfile);
 
-  int size = pt_config_get_download_size (config);
+  size = pt_config_get_download_size (config);
   g_assert_cmpint (size, ==, 42);
 
   g_object_unref (config);
@@ -349,12 +349,13 @@ no_download_size (void)
   PtConfig *config;
   GFile    *testfile;
   gchar    *testpath;
+  int       size;
 
   testpath = g_test_build_filename (G_TEST_DIST, "data", "config-test.asr", NULL);
   testfile = g_file_new_for_path (testpath);
   config = pt_config_new (testfile);
 
-  int size = pt_config_get_download_size (config);
+  size = pt_config_get_download_size (config);
   g_assert_cmpint (size, ==, 0);
 
   g_object_unref (config);

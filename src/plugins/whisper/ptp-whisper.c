@@ -115,6 +115,9 @@ insert_text_cb (TextData *data)
 static void
 ptp_whisper_get_segment_text (PtpWhisper *self)
 {
+  TextData *data;
+  int64_t   t0;
+
   const int n_segments = whisper_full_n_segments (self->whisper_ctx);
   g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
                     "MESSAGE", "processing %d segments", n_segments);
@@ -125,10 +128,10 @@ ptp_whisper_get_segment_text (PtpWhisper *self)
         {
           continue;
         }
-      int64_t t0 = whisper_full_get_segment_t0 (self->whisper_ctx, i);
+      t0 = whisper_full_get_segment_t0 (self->whisper_ctx, i);
       g_print ("%d - %s\n", (int) t0, text);
       // pt_text_view_insert_timestamp (self->text_view, (int)t0 * 10);
-      TextData *data = g_new (TextData, 1);
+      data = g_new (TextData, 1);
       data->self = self;
       data->text = text;
       self->source_handler = g_idle_add (G_SOURCE_FUNC (insert_text_cb), data);
@@ -244,13 +247,14 @@ ptp_whisper_load (PtSpeechRecognizer  *recognizer,
                   PtTextView          *text_view,
                   AdwPreferencesGroup *options_group)
 {
+  PtpWhisper    *self = PTP_WHISPER (recognizer);
+  GstCaps       *caps;
+  GtkStringList *lang_list;
+
   g_return_if_fail (PT_IS_SPEECH_RECOGNIZER (recognizer));
   g_return_if_fail (PT_IS_PLAYER (player));
   g_return_if_fail (PT_IS_TEXT_VIEW (text_view));
   g_return_if_fail (ADW_IS_PREFERENCES_GROUP (options_group));
-
-  PtpWhisper *self = PTP_WHISPER (recognizer);
-  GstCaps    *caps;
 
   self->player = player;
   self->text_view = text_view;
@@ -267,7 +271,7 @@ ptp_whisper_load (PtSpeechRecognizer  *recognizer,
   adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->lang_switcher), "Language");
   adw_preferences_group_add (ADW_PREFERENCES_GROUP (self->options_group), self->lang_switcher);
 
-  GtkStringList *lang_list = gtk_string_list_new (NULL);
+  lang_list = gtk_string_list_new (NULL);
 
   if (self->multilingual_model)
     {

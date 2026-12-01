@@ -75,8 +75,9 @@ download_cb (GObject      *source_object,
              gpointer      user_data)
 {
   PtDownload *self = g_object_get_data (source_object, "self");
+  GError     *error = NULL;
+
   g_assert (PT_IS_DOWNLOAD (self));
-  GError *error = NULL;
 
   pt_downloader_download_finish (PT_DOWNLOADER (source_object), res, &error);
   g_signal_emit (self, signals[SIGNAL_FINISHED], 0, error);

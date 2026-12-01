@@ -129,16 +129,19 @@ pt_transcription_dialog_constructed (GObject *object)
   PtTranscriptionDialog *self = PT_TRANSCRIPTION_DIALOG (object);
   PtConfig              *config;
   guint                  n_configs;
+  GtkExpression         *filter_expr;
+  GtkBoolFilter         *filter;
+  GtkExpression         *expression;
 
   G_OBJECT_CLASS (pt_transcription_dialog_parent_class)->constructed (object);
 
   /* Create filtered model for installed models only */
-  GtkExpression *filter_expr = gtk_property_expression_new (PT_TYPE_CONFIG, NULL, "is-installed");
-  GtkBoolFilter *filter = gtk_bool_filter_new (filter_expr);
+  filter_expr = gtk_property_expression_new (PT_TYPE_CONFIG, NULL, "is-installed");
+  filter = gtk_bool_filter_new (filter_expr);
   self->filtered_list = gtk_filter_list_model_new (g_object_ref (G_LIST_MODEL (self->config_list)), GTK_FILTER (filter));
   gtk_filter_list_model_set_watch_items (self->filtered_list, FALSE);
 
-  GtkExpression *expression = gtk_property_expression_new (PT_TYPE_CONFIG, NULL, "name");
+  expression = gtk_property_expression_new (PT_TYPE_CONFIG, NULL, "name");
   adw_combo_row_set_expression (self->model_selector, expression);
   adw_combo_row_set_enable_search (self->model_selector, FALSE);
   adw_combo_row_set_model (self->model_selector, G_LIST_MODEL (self->filtered_list));

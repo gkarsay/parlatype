@@ -27,9 +27,9 @@ _pt_make_element (const gchar *factoryname,
                   const gchar *name,
                   GError     **error)
 {
-  g_return_val_if_fail (error == NULL || *error == NULL, NULL);
-
   GstElement *result;
+
+  g_return_val_if_fail (error == NULL || *error == NULL, NULL);
 
   result = gst_element_factory_make (factoryname, name);
   if (!result)
@@ -58,21 +58,28 @@ _pt_pad_link (GstPad *source,
               GstPad *sink)
 {
   GstPadLinkReturn ret;
+  char            *srcname;
+  char            *sinkname;
+  GstObject       *srcparent;
+  GstObject       *sinkparent;
+  GstState         srcparent_state, sinkparent_state;
+  GstCaps         *srccaps_current;
+  GstCaps         *sinkcaps_current;
+  GstCaps         *sinkcaps_allowed;
 
   ret = gst_pad_link (source, sink);
   if (ret == GST_PAD_LINK_OK)
     return ret;
 
-  char      *srcname = gst_pad_get_name (source);
-  char      *sinkname = gst_pad_get_name (sink);
-  GstObject *srcparent = gst_pad_get_parent (source);
-  GstObject *sinkparent = gst_pad_get_parent (sink);
-  GstState   srcparent_state, sinkparent_state;
+  srcname = gst_pad_get_name (source);
+  sinkname = gst_pad_get_name (sink);
+  srcparent = gst_pad_get_parent (source);
+  sinkparent = gst_pad_get_parent (sink);
   gst_element_get_state (GST_ELEMENT (srcparent), &srcparent_state, NULL, 0);
   gst_element_get_state (GST_ELEMENT (sinkparent), &sinkparent_state, NULL, 0);
-  GstCaps *srccaps_current = gst_pad_get_current_caps (source);
-  GstCaps *sinkcaps_current = gst_pad_get_current_caps (sink);
-  GstCaps *sinkcaps_allowed = gst_pad_get_allowed_caps (sink);
+  srccaps_current = gst_pad_get_current_caps (source);
+  sinkcaps_current = gst_pad_get_current_caps (sink);
+  sinkcaps_allowed = gst_pad_get_allowed_caps (sink);
 
   GST_WARNING ("linking failed: %s", gst_pad_link_get_name (ret));
   GST_WARNING ("source pad \"%s\", parent \"%s\" in state %s", srcname, GST_OBJECT_NAME (srcparent), gst_element_state_get_name (srcparent_state));

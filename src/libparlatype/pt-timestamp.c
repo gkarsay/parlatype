@@ -50,10 +50,6 @@ pt_timestamp_to_string (int             time,
                         int             duration,
                         PtPrecisionType precision)
 {
-  /* Don’t assert time <= duration because duration is not exact */
-
-  g_return_val_if_fail (precision < PT_PRECISION_INVALID, NULL);
-
   char *result;
   int   h, m, s, ms, mod;
 
@@ -63,6 +59,9 @@ pt_timestamp_to_string (int             time,
   ms = time % 60000;
   s = ms / 1000;
   ms = ms % 1000;
+
+  /* Don’t assert time <= duration because duration is not exact */
+  g_return_val_if_fail (precision < PT_PRECISION_INVALID, NULL);
 
   /* Short or long format depends on total duration */
   if (duration >= ONE_HOUR || time >= ONE_HOUR)
@@ -177,14 +176,14 @@ pt_timestamp_to_string (int             time,
 int
 pt_timestamp_from_string (const char *timestamp)
 {
-  g_return_val_if_fail (timestamp != NULL, -1);
-
   int      h, m, s, ms, result;
   char    *cmp; /* timestamp without delimiters */
   gboolean long_format;
   gboolean fraction;
   char   **split = NULL;
   uint     n_split;
+
+  g_return_val_if_fail (timestamp != NULL, -1);
 
   /* Check for formal validity */
   if (!g_regex_match_simple ("^[#|\\(|\\[]?[0-9][0-9]?:[0-9][0-9]:[0-9][0-9][\\.|\\-][0-9][0-9]?[#|\\)|\\]]?$", timestamp, 0, 0) && !g_regex_match_simple ("^[#|\\(|\\[]?[0-9][0-9]?:[0-9][0-9][\\.|\\-][0-9][0-9]?[#|\\)|\\]]?$", timestamp, 0, 0) && !g_regex_match_simple ("^[#|\\(|\\[]?[0-9][0-9]?:[0-9][0-9]:[0-9][0-9][#|\\)|\\]]?$", timestamp, 0, 0) && !g_regex_match_simple ("^[#|\\(|\\[]?[0-9][0-9]?:[0-9][0-9][#|\\)|\\]]?$", timestamp, 0, 0))

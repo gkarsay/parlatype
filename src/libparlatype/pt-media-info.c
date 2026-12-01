@@ -184,12 +184,14 @@ build_tag_string (const GstTagList *list,
 gchar *
 pt_media_info_dump_tags (PtMediaInfo *self)
 {
+  GString *string;
+
   g_return_val_if_fail (PT_IS_MEDIA_INFO (self), NULL);
 
   if (self->tags == NULL)
     return NULL;
 
-  GString *string = g_string_new (NULL);
+  string = g_string_new (NULL);
   gst_tag_list_foreach (self->tags, build_tag_string, string);
 
   return g_string_free_and_steal (string);
@@ -237,12 +239,14 @@ build_caps_string (GstCapsFeatures *features,
 gchar *
 pt_media_info_dump_caps (PtMediaInfo *self)
 {
+  GString *string;
+
   g_return_val_if_fail (PT_IS_MEDIA_INFO (self), NULL);
 
   if (self->caps == NULL)
     return NULL;
 
-  GString *string = g_string_new (NULL);
+  string = g_string_new (NULL);
   gst_caps_foreach (self->caps, build_caps_string, string);
 
   return g_string_free_and_steal (string);

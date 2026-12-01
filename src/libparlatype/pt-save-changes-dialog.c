@@ -136,7 +136,8 @@ static AdwDialog *
 pt_save_changes_dialog_new (GtkWindow  *parent,
                             PtTextView *text_view)
 {
-  AdwDialog *dialog;
+  AdwDialog   *dialog;
+  SaveRequest *sr;
 
   g_return_val_if_fail (GTK_IS_WINDOW (parent), NULL);
 
@@ -156,7 +157,7 @@ pt_save_changes_dialog_new (GtkWindow  *parent,
 
   adw_alert_dialog_set_prefer_wide_layout (ADW_ALERT_DIALOG (dialog), TRUE);
 
-  SaveRequest *sr = g_new (SaveRequest, 1);
+  sr = g_new (SaveRequest, 1);
   sr->text_view = g_object_ref (text_view);
   sr->dialog = g_object_ref (ADW_ALERT_DIALOG (dialog));
   sr->parent = parent;

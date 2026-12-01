@@ -85,6 +85,7 @@ key_pressed (GtkEventController *controller,
   GtkTextIter         iter;
   GtkTextChildAnchor *anchor;
   guint               out_len;
+  GtkWidget         **list;
 
   gtk_text_buffer_get_iter_at_mark (GTK_TEXT_BUFFER (self->buffer), &iter,
                                     gtk_text_buffer_get_insert (GTK_TEXT_BUFFER (self->buffer)));
@@ -98,7 +99,7 @@ key_pressed (GtkEventController *controller,
         {
           gtk_text_view_set_cursor_visible (GTK_TEXT_VIEW (self), FALSE);
           gtk_text_view_set_editable (GTK_TEXT_VIEW (self), FALSE);
-          GtkWidget **list = gtk_text_child_anchor_get_widgets (anchor, &out_len);
+          list = gtk_text_child_anchor_get_widgets (anchor, &out_len);
           gtk_widget_grab_focus (list[0]);
         }
       else
@@ -117,7 +118,7 @@ key_pressed (GtkEventController *controller,
         {
           gtk_text_view_set_cursor_visible (GTK_TEXT_VIEW (self), FALSE);
           gtk_text_view_set_editable (GTK_TEXT_VIEW (self), FALSE);
-          GtkWidget **list = gtk_text_child_anchor_get_widgets (anchor, &out_len);
+          list = gtk_text_child_anchor_get_widgets (anchor, &out_len);
           gtk_widget_grab_focus (list[0]);
         }
       else
@@ -141,6 +142,10 @@ key_pressed (GtkEventController *controller,
 static void
 pt_text_view_update_css (PtTextView *self)
 {
+  GString       *width_string;
+  PangoLayout   *layout;
+  PangoRectangle rect;
+
   char *css = g_strdup_printf ("pt_textview        {font-family: %s; "
                                "font-size: %dpt;} "
                                "pt_textview button {font-size: calc(%dpt * 0.6); "
@@ -158,10 +163,6 @@ pt_text_view_update_css (PtTextView *self)
 
   /* Update width to be roughly 80 latin n characters.
    * This is not pixel perfect, size request and actual size can differ. */
-
-  GString       *width_string;
-  PangoLayout   *layout;
-  PangoRectangle rect;
 
   width_string = g_string_new ("");
   for (int i = 0; i < 84; i++)
@@ -181,6 +182,12 @@ static void
 pt_text_view_zoom (PtTextView *self,
                    int         amount)
 {
+  int                 new_size;
+  gboolean            in_range;
+  GSettingsSchema    *schema;
+  GSettingsSchemaKey *key;
+  GVariant           *value;
+
   if (amount == 0)
     {
       g_settings_reset (self->settings, "font-size");
@@ -189,13 +196,10 @@ pt_text_view_zoom (PtTextView *self,
       return;
     }
 
-  int new_size = self->font_size + amount;
+  new_size = self->font_size + amount;
 
   /* Check for supported range */
-  gboolean            in_range;
-  GSettingsSchema    *schema;
-  GSettingsSchemaKey *key;
-  GVariant           *value = g_variant_new ("i", new_size);
+  value = g_variant_new ("i", new_size);
 
   g_object_get (self->settings, "settings-schema", &schema, NULL);
   key = g_settings_schema_get_key (schema, "font-size");
@@ -423,6 +427,7 @@ delete_range_cb (GtkTextBuffer     *buffer,
   GtkWidget         **widgets;
   guint               out_len;
   gboolean            check_me;
+  GList              *link;
 
   check_me = gtk_text_iter_get_char (&search) == PT_TEXT_UNKNOWN_CHAR;
 
@@ -435,7 +440,7 @@ delete_range_cb (GtkTextBuffer     *buffer,
             {
               widgets = gtk_text_child_anchor_get_widgets (anchor, &out_len);
               g_assert (out_len == 1);
-              GList *link = g_queue_find (&self->timestamps, widgets[0]);
+              link = g_queue_find (&self->timestamps, widgets[0]);
               g_assert (link != NULL);
               g_queue_delete_link (&self->timestamps, link);
               if (g_queue_get_length (&self->timestamps) == 0)
@@ -901,6 +906,11 @@ pt_text_view_dispose (GObject *object)
 static void
 pt_text_view_init (PtTextView *self)
 {
+  AdwStyleManager    *style_manager;
+  GdkDisplay         *display;
+  GtkEventController *controller;
+  const gchar        *font;
+
   self->buffer = pt_text_buffer_new (NULL);
   gtk_text_view_set_buffer (GTK_TEXT_VIEW (self), GTK_TEXT_BUFFER (self->buffer));
   g_signal_connect (self->buffer, "insert-timestamp-button", G_CALLBACK (insert_timestamp_button_cb), self);
@@ -910,7 +920,7 @@ pt_text_view_init (PtTextView *self)
   self->hypothesis = FALSE;
 
   /* Controllers */
-  GtkEventController *controller = gtk_event_controller_key_new ();
+  controller = gtk_event_controller_key_new ();
   g_signal_connect (controller, "key-pressed", G_CALLBACK (key_pressed), self);
   gtk_widget_add_controller (GTK_WIDGET (self), controller);
 
@@ -927,14 +937,14 @@ pt_text_view_init (PtTextView *self)
   self->css_provider = gtk_css_provider_new ();
   g_signal_connect (self->css_provider, "parsing-error", G_CALLBACK (css_parsing_error), NULL);
 
-  GdkDisplay *display = gdk_display_get_default ();
+  display = gdk_display_get_default ();
   gtk_style_context_add_provider_for_display (display, GTK_STYLE_PROVIDER (self->css_provider),
                                               GTK_STYLE_PROVIDER_PRIORITY_SETTINGS);
 
   gtk_text_view_set_wrap_mode (GTK_TEXT_VIEW (self), GTK_WRAP_WORD);
 
-  AdwStyleManager *style_manager = adw_style_manager_get_default ();
-  const gchar     *font = adw_style_manager_get_document_font_name (style_manager);
+  style_manager = adw_style_manager_get_default ();
+  font = adw_style_manager_get_document_font_name (style_manager);
   self->font_desc = pango_font_description_from_string (font);
   g_signal_connect_object (style_manager,
                            "notify::document-font-name",

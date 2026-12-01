@@ -31,6 +31,7 @@ add_project_arguments('-DLOCALEDIR="@0@"'.format(localedir),
                       '-Wno-unused-parameter',
                       '-Wswitch-default',
                       '-Wwrite-strings',
+                      '-Wdeclaration-after-statement',
                        language: 'c')
 
 gettext_package = 'parlatype'

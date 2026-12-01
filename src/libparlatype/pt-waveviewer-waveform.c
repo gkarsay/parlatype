@@ -143,6 +143,7 @@ static void
 pt_waveviewer_waveform_root (GtkWidget *widget)
 {
   PtWaveviewerWaveform *self = PT_WAVEVIEWER_WAVEFORM (widget);
+  GtkWidget            *parent = NULL;
 
   GTK_WIDGET_CLASS (pt_waveviewer_waveform_parent_class)->root (widget);
 
@@ -150,7 +151,6 @@ pt_waveviewer_waveform_root (GtkWidget *widget)
     return;
 
   /* Get parent’s GtkAdjustment */
-  GtkWidget *parent = NULL;
   parent = gtk_widget_get_ancestor (widget, GTK_TYPE_SCROLLED_WINDOW);
   if (parent)
     {

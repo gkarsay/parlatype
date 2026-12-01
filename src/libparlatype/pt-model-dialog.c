@@ -126,9 +126,11 @@ items_changed_cb (GListModel *list,
   /* PtConfigList implements GListModel in a very simplified way.
    * This signal means that everything might have changed. */
 
-  PtModelDialog *self = PT_MODEL_DIALOG (user_data);
-  guint          n_configs = g_list_model_get_n_items (G_LIST_MODEL (self->config_list));
-  PtConfig      *config;
+  PtModelDialog     *self = PT_MODEL_DIALOG (user_data);
+  guint              n_configs = g_list_model_get_n_items (G_LIST_MODEL (self->config_list));
+  PtConfig          *config;
+  PtConfigItem      *item;
+  AdwSidebarSection *section;
 
   adw_sidebar_section_remove_all (self->installed_section);
   adw_sidebar_section_remove_all (self->uninstalled_section);
@@ -137,9 +139,9 @@ items_changed_cb (GListModel *list,
     {
       config = g_list_model_get_item (G_LIST_MODEL (self->config_list), i);
 
-      PtConfigItem *item = pt_config_item_new (config);
+      item = pt_config_item_new (config);
 
-      AdwSidebarSection *section = pt_config_is_installed (config) ? self->installed_section : self->uninstalled_section;
+      section = pt_config_is_installed (config) ? self->installed_section : self->uninstalled_section;
       adw_sidebar_section_append (section, ADW_SIDEBAR_ITEM (item));
 
       g_signal_connect (item, "notify::installed", G_CALLBACK (installed_cb), self);

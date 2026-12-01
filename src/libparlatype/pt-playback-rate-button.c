@@ -57,10 +57,12 @@ adjustment_value_changed_cb (GtkAdjustment *adjustment,
                              gpointer       user_data)
 {
   PtPlaybackRateButton *self = PT_PLAYBACK_RATE_BUTTON (user_data);
+  double                rate;
+  char                 *label;
 
-  double rate = gtk_adjustment_get_value (adjustment) * 10;
+  rate = gtk_adjustment_get_value (adjustment) * 10;
   rate = round (rate) / 10;
-  char *label = g_strdup_printf ("× %.1f", rate);
+  label = g_strdup_printf ("× %.1f", rate);
   gtk_label_set_text (GTK_LABEL (self->label), label);
   g_free (label);
 }

@@ -152,6 +152,7 @@ pt_asr_manager_load_plugin (PtAsrManager        *self,
   PeasPluginInfo *plugin_info;
   gboolean        change;
   const char     *language;
+  GObject        *extension;
 
   g_return_val_if_fail (PT_IS_ASR_MANAGER (self), FALSE);
   g_return_val_if_fail (PT_IS_CONFIG (config), FALSE);
@@ -179,7 +180,7 @@ pt_asr_manager_load_plugin (PtAsrManager        *self,
   pt_asr_manager_unload_plugin (self);
 
   peas_engine_load_plugin (self->engine, plugin_info);
-  GObject *extension = peas_engine_create_extension (self->engine, plugin_info, PT_TYPE_SPEECH_RECOGNIZER, NULL);
+  extension = peas_engine_create_extension (self->engine, plugin_info, PT_TYPE_SPEECH_RECOGNIZER, NULL);
 
   if (!pt_config_configure_plugin (config, G_OBJECT (extension), error))
     return FALSE;
@@ -211,8 +212,9 @@ gboolean
 pt_asr_manager_plugin_is_available (PtAsrManager *self,
                                     PtConfig     *config)
 {
-  char    *plugin_name;
-  gboolean success;
+  char           *plugin_name;
+  gboolean        success;
+  PeasPluginInfo *info;
 
   g_return_val_if_fail (PT_IS_ASR_MANAGER (self), FALSE);
   g_return_val_if_fail (PT_IS_CONFIG (config), FALSE);
@@ -222,7 +224,7 @@ pt_asr_manager_plugin_is_available (PtAsrManager *self,
   if (plugin_name == NULL)
     return FALSE;
 
-  PeasPluginInfo *info = peas_engine_get_plugin_info (self->engine, plugin_name);
+  info = peas_engine_get_plugin_info (self->engine, plugin_name);
   success = info != NULL;
 
   if (!success)

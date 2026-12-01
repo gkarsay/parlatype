@@ -99,10 +99,12 @@ static gboolean
 plugin_is_available (PtConfigList *self,
                      const char   *plugin_name)
 {
+  PeasPluginInfo *info;
+
   if (plugin_name == NULL)
     return FALSE;
 
-  PeasPluginInfo *info = peas_engine_get_plugin_info (self->engine, plugin_name);
+  info = peas_engine_get_plugin_info (self->engine, plugin_name);
   return info != NULL && peas_plugin_info_is_available (info, NULL);
 }
 
@@ -441,11 +443,11 @@ make_config_dir_cb (GObject      *source_object,
 guint
 pt_config_list_get_n_installed (PtConfigList *self)
 {
-  g_return_val_if_fail (PT_IS_CONFIG_LIST (self), 0);
-
   guint     n_installed = 0;
   guint     n_configs = g_list_model_get_n_items (G_LIST_MODEL (self));
   PtConfig *config;
+
+  g_return_val_if_fail (PT_IS_CONFIG_LIST (self), 0);
 
   for (uint i = 0; i < n_configs; i++)
     {
