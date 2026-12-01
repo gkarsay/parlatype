@@ -13,6 +13,7 @@
     <file preprocess="xml-stripblanks">prefs-install-row.ui</file>
     <file preprocess="xml-stripblanks">shortcuts-dialog.ui</file>
     <file preprocess="xml-stripblanks">transcription-bar.ui</file>
+    <file preprocess="xml-stripblanks">transcription-dialog.ui</file>
     <file preprocess="xml-stripblanks">pt-waveviewer.ui</file>
     <file preprocess="xml-stripblanks">volume-button.ui</file>
     <file preprocess="xml-stripblanks">window.ui</file>

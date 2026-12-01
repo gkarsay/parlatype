@@ -20,6 +20,7 @@
 #error "Only <parlatype.h> can be included directly."
 #endif
 
+#include <adwaita.h>
 #include <gio/gio.h>
 #include "pt-config.h"
 #include "pt-player.h"
@@ -31,25 +32,25 @@ G_BEGIN_DECLS
 G_DECLARE_FINAL_TYPE (PtAsrManager, pt_asr_manager, PT, ASR_MANAGER, GObject)
 
 
-void          pt_asr_manager_start_transcribing     (PtAsrManager       *self);
+void          pt_asr_manager_start_transcribing     (PtAsrManager        *self);
 
-void          pt_asr_manager_stop_transcribing      (PtAsrManager       *self);
+void          pt_asr_manager_stop_transcribing      (PtAsrManager        *self);
 
-void          pt_asr_manager_unload_plugin          (PtAsrManager       *self);
+void          pt_asr_manager_unload_plugin          (PtAsrManager        *self);
 
-gboolean      pt_asr_manager_load_plugin            (PtAsrManager       *self,
-                                                     PtConfig           *config,
-                                                     GError            **error);
+gboolean      pt_asr_manager_load_plugin            (PtAsrManager        *self,
+                                                     PtConfig            *config,
+                                                     AdwPreferencesGroup *options_box,
+                                                     GError             **error);
 
-gboolean      pt_asr_manager_plugin_is_available    (PtAsrManager       *self,
-                                                     PtConfig           *config);
+gboolean      pt_asr_manager_plugin_is_available    (PtAsrManager        *self,
+                                                     PtConfig            *config);
 
-gboolean      pt_asr_manager_plugin_loaded          (PtAsrManager       *self);
+gboolean      pt_asr_manager_plugin_loaded          (PtAsrManager        *self);
 
-gboolean      pt_asr_manager_have_asr               (PtAsrManager       *self);
+gboolean      pt_asr_manager_have_asr               (PtAsrManager        *self);
 
-PtAsrManager *pt_asr_manager_new                    (PtPlayer           *player,
-                                                     PtTextView         *text_view,
-                                                     GtkWidget          *options_box);
+PtAsrManager *pt_asr_manager_new                    (PtPlayer            *player,
+                                                     PtTextView          *text_view);
 
 G_END_DECLS

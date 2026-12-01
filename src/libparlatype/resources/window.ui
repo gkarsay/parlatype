@@ -158,6 +158,49 @@
                               <class name="navigation-sidebar"/>
                             </style>
                             <child>
+                              <object class="GtkBox">
+                                <property name="orientation">horizontal</property>
+                                <property name="spacing">6</property>
+                                <property name="halign">fill</property>
+                                <property name="margin_bottom">12</property>
+                                <child>>
+                                  <object class="GtkButton" id="transcribe_button">
+                                    <!--<property name="label" translatable="yes">Transcribe</property>-->
+                                    <property name="icon_name">chat-bubble-text-symbolic</property>
+                                    <property name="halign">fill</property>
+                                    <property name="hexpand">true</property>
+                                    <property name="action_name">win.transcribe-dialog</property>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkButton" id="cancel_button">
+                                    <property name="halign">end</property>
+                                    <property name="icon_name">process-stop-symbolic</property>
+                                    <signal name="clicked" handler="cancel_button_clicked" swapped="no" />
+                                    <accessibility>
+                                      <property name="label" translatable="yes" comments="Button accessibility label">Stop Transcription</property>
+                                    </accessibility>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkButton" id="model_button">
+                                    <property name="halign">end</property>
+                                    <property name="action_name">win.show-model-dialog</property>
+                                    <property name="icon_name">folder-download-symbolic</property>
+                                    <accessibility>
+                                      <property name="label" translatable="yes" comments="Button accessibility label">Download Models</property>
+                                    </accessibility>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkButton" id="timestamp_button">
+                                <property name="label" translatable="yes">Insert Timestamps</property>
+                                <property name="halign">fill</property>
+                              </object>
+                            </child>
+                            <child>
                               <object class="AdwSwitchRow" id="timestamp_switch">
                                 <property name="title" translatable="yes">Show Timestamps</property>
                                 <property name="halign">center</property>

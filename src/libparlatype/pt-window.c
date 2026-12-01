@@ -38,6 +38,7 @@
 #include "pt-model-dialog.h"
 #include "pt-save-changes-dialog.h"
 #include "pt-transcription-bar.h"
+#include "pt-transcription-dialog.h"
 #include "pt-utils.h"
 #include "pt-window-addin.h"
 #include "pt-window-dnd.h"
@@ -74,6 +75,8 @@ struct _PtWindow
   GtkWidget          *paned;
   GtkWidget          *text_view;
   PtTranscriptionBar *transcription_bar;
+  GtkWidget          *transcribe_button;
+  GtkWidget          *cancel_button;
 
   gint64 last_time; // last time to compare if it changed
 
@@ -185,6 +188,28 @@ pt_window_toggle_transcription_bar (GtkWidget  *widget,
 
   revealed = pt_transcription_bar_get_revealed (self->transcription_bar);
   pt_transcription_bar_set_revealed (self->transcription_bar, !revealed);
+}
+
+static void
+pt_window_start_transcription (PtTranscriptionDialog *dialog,
+                               gpointer               user_data)
+{
+  gtk_window_destroy (GTK_WINDOW (dialog));
+}
+
+static void
+pt_window_show_transcription_dialog (GtkWidget  *widget,
+                                     const char *action_name,
+                                     GVariant   *param)
+{
+  PtWindow *self = PT_WINDOW (widget);
+
+  PtTranscriptionDialog *dialog = pt_transcription_dialog_new (self->asr_manager,
+                                                               self->config_list);
+  gtk_window_set_transient_for (GTK_WINDOW (dialog), GTK_WINDOW (self));
+  gtk_widget_insert_action_group (GTK_WIDGET (dialog), "win", G_ACTION_GROUP (self));
+  gtk_window_present (GTK_WINDOW (dialog));
+  g_signal_connect (dialog, "start-transcription", G_CALLBACK (pt_window_start_transcription), NULL);
 }
 
 static void
@@ -630,21 +655,48 @@ pt_window_open_file (PtWindow *self,
 }
 
 static void
+cancel_button_clicked (GtkButton *button,
+                       PtWindow  *self)
+{
+  GAction *transcribe_action;
+
+  transcribe_action = g_action_map_lookup_action (G_ACTION_MAP (self), "transcribe");
+  g_action_activate (transcribe_action, NULL);
+}
+
+static void
+set_transcribe_action_state (PtWindow *self)
+{
+  GAction    *transcribe_action;
+  GVariant   *action_state;
+  PtStateType player_state;
+  gboolean    ready, playing, transcribing;
+
+  player_state = pt_player_get_state (self->player);
+  ready = player_state >= PT_STATE_PAUSED;
+  playing = player_state == PT_STATE_PLAYING;
+  transcribing = player_state == PT_STATE_TRANSCRIBING;
+
+  transcribe_action = g_action_map_lookup_action (G_ACTION_MAP (self), "transcribe");
+  g_simple_action_set_enabled (G_SIMPLE_ACTION (transcribe_action),
+                               ready && !playing && pt_asr_manager_plugin_loaded (self->asr_manager));
+  action_state = g_variant_new_boolean (transcribing);
+  g_action_change_state (transcribe_action, action_state);
+}
+
+static void
 player_state_changed_cb (PtPlayer   *player,
                          GParamSpec *param,
                          PtWindow   *self)
 {
   PtStateType player_state;
-  GAction    *transcribe_action;
-  gboolean    ready, playing, transcribing;
-  GVariant   *action_state;
+  gboolean    ready, transcribing;
 
   player_state = pt_player_get_state (player);
   g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
                     "MESSAGE", "player state changed: %s", pt_state_get_name (player_state));
 
   ready = player_state >= PT_STATE_PAUSED;
-  playing = player_state == PT_STATE_PLAYING;
   transcribing = player_state == PT_STATE_TRANSCRIBING;
 
   gtk_widget_action_set_enabled (GTK_WIDGET (self), "win.insert-timestamp", ready);
@@ -655,11 +707,8 @@ player_state_changed_cb (PtPlayer   *player,
   /* always insensitive: either there is no waveform or we are already at cursor position */
   gtk_widget_action_set_enabled (GTK_WIDGET (self), "win.goto-cursor", FALSE);
 
-  transcribe_action = g_action_map_lookup_action (G_ACTION_MAP (self), "transcribe");
-  g_simple_action_set_enabled (G_SIMPLE_ACTION (transcribe_action),
-                               ready && !playing && pt_asr_manager_plugin_loaded (self->asr_manager));
-  action_state = g_variant_new_boolean (transcribing);
-  g_action_change_state (transcribe_action, action_state);
+  set_transcribe_action_state (self);
+  gtk_widget_set_sensitive (self->cancel_button, transcribing);
 
   if (ready)
     {
@@ -834,6 +883,14 @@ setup_player (PtWindow *self)
 }
 
 static void
+pt_window_plugin_loaded (PtAsrManager *asr_manager,
+                         GParamSpec   *pspec,
+                         PtWindow     *self)
+{
+  set_transcribe_action_state (self);
+}
+
+static void
 setup_accels_actions_menus (PtWindow *self)
 {
   /* Actions */
@@ -850,12 +907,6 @@ setup_accels_actions_menus (PtWindow *self)
                                    win_actions,
                                    G_N_ELEMENTS (win_actions),
                                    self);
-
-  GAction *transcribe_action = g_action_map_lookup_action (G_ACTION_MAP (self), "transcribe");
-  g_object_bind_property (
-      self->asr_manager, "plugin-loaded",
-      transcribe_action, "enabled",
-      G_BINDING_DEFAULT);
 }
 
 static void
@@ -1160,8 +1211,10 @@ pt_window_init (PtWindow *self)
   pt_text_view_connect (PT_TEXT_VIEW (self->text_view),
                         self->player,
                         self->editor);
-  self->asr_manager = pt_asr_manager_new (self->player, PT_TEXT_VIEW (self->text_view),
-                                          pt_transcription_bar_get_options_box (self->transcription_bar));
+
+  self->asr_manager = pt_asr_manager_new (self->player, PT_TEXT_VIEW (self->text_view));
+  g_signal_connect (self->asr_manager, "notify::plugin-loaded", G_CALLBACK (pt_window_plugin_loaded), self);
+
   self->config_list = pt_config_list_new (self->asr_manager);
   /* FIXME 3 list_handlers */
   self->list_handler = g_signal_connect (self->config_list, "items-changed", G_CALLBACK (config_list_changed), self);
@@ -1235,6 +1288,8 @@ pt_window_class_init (PtWindowClass *klass)
   gtk_widget_class_bind_template_child (widget_class, PtWindow, timestamp_switch);
   gtk_widget_class_bind_template_child (widget_class, PtWindow, transcription_bar);
   gtk_widget_class_bind_template_child (widget_class, PtWindow, sidebar_button);
+  gtk_widget_class_bind_template_child (widget_class, PtWindow, transcribe_button);
+  gtk_widget_class_bind_template_child (widget_class, PtWindow, cancel_button);
 
   gtk_widget_class_install_action (widget_class, "win.goto", NULL, goto_position);
   gtk_widget_class_install_action (widget_class, "win.goto-cursor", NULL, goto_cursor);
@@ -1247,6 +1302,7 @@ pt_window_class_init (PtWindowClass *klass)
   gtk_widget_class_install_action (widget_class, "win.toggle-transcription-bar", NULL, pt_window_toggle_transcription_bar);
   gtk_widget_class_install_action (widget_class, "win.toggle-sidebar", NULL, pt_window_toggle_sidebar);
   gtk_widget_class_install_action (widget_class, "win.show-model-dialog", NULL, pt_window_show_model_dialog);
+  gtk_widget_class_install_action (widget_class, "win.transcribe-dialog", NULL, pt_window_show_transcription_dialog);
   gtk_widget_class_install_action (widget_class, "win.play", NULL, pt_window_play_action);
   gtk_widget_class_install_action (widget_class, "win.jump-back", NULL, pt_window_jump_back_action);
   gtk_widget_class_install_action (widget_class, "win.jump-forward", NULL, pt_window_jump_forward_action);
@@ -1260,11 +1316,13 @@ pt_window_class_init (PtWindowClass *klass)
   gtk_widget_class_add_binding_action (widget_class, GDK_KEY_minus, GDK_CONTROL_MASK, "win.zoom-out", NULL);
   gtk_widget_class_add_binding_action (widget_class, GDK_KEY_KP_Subtract, GDK_CONTROL_MASK, "win.zoom-out", NULL);
   gtk_widget_class_add_binding_action (widget_class, GDK_KEY_0, GDK_CONTROL_MASK, "win.zoom-default", NULL);
-  gtk_widget_class_add_binding_action (widget_class, GDK_KEY_r, GDK_CONTROL_MASK, "win.toggle-transcription-bar", NULL);
+  gtk_widget_class_add_binding_action (widget_class, GDK_KEY_r, GDK_CONTROL_MASK, "win.transcribe-dialog", NULL);
   gtk_widget_class_add_binding_action (widget_class, GDK_KEY_F9, 0, "win.toggle-sidebar", NULL);
   gtk_widget_class_add_binding_action (widget_class, GDK_KEY_space, GDK_CONTROL_MASK, "win.play", NULL);
   gtk_widget_class_add_binding_action (widget_class, GDK_KEY_1, GDK_CONTROL_MASK, "win.jump-back", NULL);
   gtk_widget_class_add_binding_action (widget_class, GDK_KEY_2, GDK_CONTROL_MASK, "win.jump-forward", NULL);
+
+  gtk_widget_class_bind_template_callback (widget_class, cancel_button_clicked);
 
   /**
    * PtWindow:player:

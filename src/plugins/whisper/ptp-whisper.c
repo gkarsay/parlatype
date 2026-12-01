@@ -32,10 +32,10 @@ struct _PtpWhisper
 {
   GObject parent_instance;
 
-  PtPlayer   *player;
-  PtTextView *text_view;
-  GstElement *appsink;
-  GtkWidget  *options_box;
+  PtPlayer            *player;
+  PtTextView          *text_view;
+  GstElement          *appsink;
+  AdwPreferencesGroup *options_group;
 
   /* Whisper */
   struct whisper_context    *whisper_ctx;
@@ -73,7 +73,7 @@ typedef struct
 
 enum
 {
-  PROP_PROP_0,
+  PROP_0,
   PROP_LANGUAGE,
   PROP_SPEECH_MODEL,
   PROP_MULTILINGUAL_MODEL,
@@ -239,19 +239,22 @@ ptp_whisper_start (PtSpeechRecognizer *recognizer)
 }
 
 static void
-ptp_whisper_load (PtSpeechRecognizer *recognizer,
-                  PtPlayer           *player,
-                  PtTextView         *text_view,
-                  GtkWidget          *options_box)
+ptp_whisper_load (PtSpeechRecognizer  *recognizer,
+                  PtPlayer            *player,
+                  PtTextView          *text_view,
+                  AdwPreferencesGroup *options_group)
 {
   g_return_if_fail (PT_IS_SPEECH_RECOGNIZER (recognizer));
+  g_return_if_fail (PT_IS_PLAYER (player));
+  g_return_if_fail (PT_IS_TEXT_VIEW (text_view));
+  g_return_if_fail (ADW_IS_PREFERENCES_GROUP (options_group));
 
   PtpWhisper *self = PTP_WHISPER (recognizer);
   GstCaps    *caps;
 
   self->player = player;
   self->text_view = text_view;
-  self->options_box = options_box;
+  self->options_group = g_object_ref (options_group);
   self->appsink = pt_player_get_appsink (self->player);
   caps = gst_caps_new_simple ("audio/x-raw",
                               "format", G_TYPE_STRING, GST_AUDIO_NE (S16),
@@ -260,13 +263,14 @@ ptp_whisper_load (PtSpeechRecognizer *recognizer,
   g_object_set (self->appsink, "caps", caps, NULL);
   gst_caps_unref (caps);
 
+  self->lang_switcher = adw_combo_row_new ();
+  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->lang_switcher), "Language");
+  adw_preferences_group_add (ADW_PREFERENCES_GROUP (self->options_group), self->lang_switcher);
+
+  GtkStringList *lang_list = gtk_string_list_new (NULL);
+
   if (self->multilingual_model)
     {
-      self->lang_switcher = adw_combo_row_new ();
-      adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->lang_switcher), "Language");
-      gtk_list_box_append (GTK_LIST_BOX (self->options_box), self->lang_switcher);
-
-      GtkStringList *lang_list = gtk_string_list_new (NULL);
       for (int i = 0; i <= whisper_lang_max_id (); i++)
         {
           char *lang = gnome_get_language_from_locale (whisper_lang_str (i), NULL);
@@ -277,8 +281,13 @@ ptp_whisper_load (PtSpeechRecognizer *recognizer,
             }
           gtk_string_list_take (lang_list, lang);
         }
-      adw_combo_row_set_model (ADW_COMBO_ROW (self->lang_switcher), G_LIST_MODEL (lang_list));
     }
+  else
+    {
+      gtk_string_list_append (lang_list, self->language);
+    }
+
+  adw_combo_row_set_model (ADW_COMBO_ROW (self->lang_switcher), G_LIST_MODEL (lang_list));
 
   g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
                     "MESSAGE", "plugin whisper loaded");
@@ -291,7 +300,12 @@ ptp_whisper_unload (PtSpeechRecognizer *recognizer)
 
   g_return_if_fail (PT_IS_SPEECH_RECOGNIZER (recognizer));
 
-  gtk_list_box_remove_all (GTK_LIST_BOX (self->options_box));
+  if (self->options_group != NULL && self->lang_switcher != NULL)
+    {
+      adw_preferences_group_remove (self->options_group, self->lang_switcher);
+    }
+
+  g_clear_object (&self->options_group);
 
   g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
                     "MESSAGE", "plugin whisper unloaded");
@@ -317,7 +331,7 @@ ptp_whisper_set_property (GObject      *object,
   switch (property_id)
     {
     case PROP_LANGUAGE:
-      g_free (self->speech_model_path);
+      g_free (self->language);
       self->language = g_value_dup_string (value);
       break;
     case PROP_SPEECH_MODEL:
@@ -369,8 +383,15 @@ ptp_whisper_finalize (GObject *object)
   g_free (self->speech_model_path);
   whisper_free (self->whisper_ctx);
   g_free (self->buffer);
+  g_free (self->language);
 
   G_OBJECT_CLASS (ptp_whisper_parent_class)->finalize (object);
+}
+
+static void
+ptp_whisper_dispose (GObject *object)
+{
+  G_OBJECT_CLASS (ptp_whisper_parent_class)->dispose (object);
 }
 
 static void
@@ -391,6 +412,7 @@ ptp_whisper_class_init (PtpWhisperClass *klass)
 {
   G_OBJECT_CLASS (klass)->set_property = ptp_whisper_set_property;
   G_OBJECT_CLASS (klass)->get_property = ptp_whisper_get_property;
+  G_OBJECT_CLASS (klass)->dispose = ptp_whisper_dispose;
   G_OBJECT_CLASS (klass)->finalize = ptp_whisper_finalize;
 
   obj_properties[PROP_LANGUAGE] =

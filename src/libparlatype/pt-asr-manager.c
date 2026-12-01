@@ -30,10 +30,9 @@
 
 #include "pt-asr-manager.h"
 
-#include "pt-downloader.h"
 #include "pt-speech-recognizer.h"
-#include "pt-window.h"
 
+#include <adwaita.h>
 #include <gio/gio.h>
 #include <libpeas.h>
 
@@ -41,8 +40,6 @@ struct _PtAsrManager
 {
   GObject parent_instance;
 
-  PtWindow           *window;
-  GtkWidget          *options_box;
   PtPlayer           *player;
   PtTextView         *text_view;
   PeasEngine         *engine;
@@ -56,7 +53,6 @@ enum
   PROP_0,
   PROP_PLAYER,
   PROP_TEXT_VIEW,
-  PROP_OPTIONS_BOX,
   PROP_HAVE_ASR,
   PROP_PLUGIN_LOADED,
   N_PROPERTIES
@@ -111,12 +107,16 @@ pt_asr_manager_start_transcribing (PtAsrManager *self)
 void
 pt_asr_manager_unload_plugin (PtAsrManager *self)
 {
-  if (self->plugin_info == NULL)
+  g_return_if_fail (PT_IS_ASR_MANAGER (self));
+  g_return_if_fail (PT_IS_SPEECH_RECOGNIZER (self->plugin) || self->plugin == NULL);
+
+  if (self->plugin == NULL || self->plugin_info == NULL)
     {
       return;
     }
 
   pt_speech_recognizer_unload (self->plugin);
+  g_clear_object (&self->plugin);
   peas_engine_unload_plugin (self->engine, self->plugin_info);
   self->plugin_info = NULL;
 }
@@ -125,6 +125,7 @@ pt_asr_manager_unload_plugin (PtAsrManager *self)
  * pt_asr_manager_load_plugin:
  * @self: a `PtAsrManager`
  * @config: a config to load
+ * @options_box: a place for plugins to put options in
  * @error: error location
  *
  * Loads the plugin referenced in PtConfig, applies all properties of PtConfig
@@ -142,19 +143,22 @@ pt_asr_manager_unload_plugin (PtAsrManager *self)
  * Returns: true on success
  */
 gboolean
-pt_asr_manager_load_plugin (PtAsrManager *self,
-                            PtConfig     *config,
-                            GError      **error)
+pt_asr_manager_load_plugin (PtAsrManager        *self,
+                            PtConfig            *config,
+                            AdwPreferencesGroup *options_group,
+                            GError             **error)
 {
-  g_return_val_if_fail (PT_IS_ASR_MANAGER (self), FALSE);
-  g_return_val_if_fail (PT_IS_CONFIG (config), FALSE);
-  g_return_val_if_fail (self->engine != NULL, FALSE);
-  g_return_val_if_fail (self->player != NULL, FALSE);
-  g_return_val_if_fail (self->text_view != NULL, FALSE);
-
   char           *plugin_name;
   PeasPluginInfo *plugin_info;
   gboolean        change;
+  char           *language;
+
+  g_return_val_if_fail (PT_IS_ASR_MANAGER (self), FALSE);
+  g_return_val_if_fail (PT_IS_CONFIG (config), FALSE);
+  g_return_val_if_fail (ADW_IS_PREFERENCES_GROUP (options_group), FALSE);
+  g_return_val_if_fail (self->engine != NULL, FALSE);
+  g_return_val_if_fail (self->player != NULL, FALSE);
+  g_return_val_if_fail (self->text_view != NULL, FALSE);
 
   change = !PT_IS_SPEECH_RECOGNIZER (self->plugin);
 
@@ -173,6 +177,7 @@ pt_asr_manager_load_plugin (PtAsrManager *self,
 
   /* Unload previous plugin first */
   pt_asr_manager_unload_plugin (self);
+
   peas_engine_load_plugin (self->engine, plugin_info);
   GObject *extension = peas_engine_create_extension (self->engine, plugin_info, PT_TYPE_SPEECH_RECOGNIZER, NULL);
 
@@ -181,7 +186,11 @@ pt_asr_manager_load_plugin (PtAsrManager *self,
 
   self->plugin_info = plugin_info;
   self->plugin = PT_SPEECH_RECOGNIZER (extension);
-  pt_speech_recognizer_load (self->plugin, self->player, self->text_view, self->options_box);
+
+  language = pt_config_get_lang_name (config);
+  g_object_set (self->plugin, "language", language, NULL);
+
+  pt_speech_recognizer_load (self->plugin, self->player, self->text_view, options_group);
 
   if (change)
     g_object_notify_by_pspec (G_OBJECT (self), obj_properties[PROP_PLUGIN_LOADED]);
@@ -202,12 +211,12 @@ gboolean
 pt_asr_manager_plugin_is_available (PtAsrManager *self,
                                     PtConfig     *config)
 {
+  char    *plugin_name;
+  gboolean success;
+
   g_return_val_if_fail (PT_IS_ASR_MANAGER (self), FALSE);
   g_return_val_if_fail (PT_IS_CONFIG (config), FALSE);
   g_return_val_if_fail (self->engine != NULL, FALSE);
-
-  char    *plugin_name;
-  gboolean success;
 
   plugin_name = pt_config_get_plugin (config);
   if (plugin_name == NULL)
@@ -279,9 +288,6 @@ pt_asr_manager_set_property (GObject      *object,
     case PROP_TEXT_VIEW:
       self->text_view = g_value_get_object (value);
       break;
-    case PROP_OPTIONS_BOX:
-      self->options_box = g_value_get_object (value);
-      break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, property_id, pspec);
       break;
@@ -303,9 +309,6 @@ pt_asr_manager_get_property (GObject    *object,
       break;
     case PROP_TEXT_VIEW:
       g_value_set_object (value, self->text_view);
-      break;
-    case PROP_OPTIONS_BOX:
-      g_value_set_object (value, self->options_box);
       break;
     case PROP_HAVE_ASR:
       g_value_set_boolean (value, self->have_asr);
@@ -374,23 +377,12 @@ pt_asr_manager_class_init (PtAsrManagerClass *klass)
   /**
    * PtAsrManager:text-view:
    *
-   * A reference on parent window.
+   * A reference on text view for output.
    */
   obj_properties[PROP_TEXT_VIEW] =
       g_param_spec_object (
           "text-view", NULL, NULL,
           PT_TYPE_TEXT_VIEW,
-          G_PARAM_READWRITE | G_PARAM_CONSTRUCT_ONLY | G_PARAM_STATIC_STRINGS);
-
-  /**
-   * PtAsrManager:options-box:
-   *
-   * A reference on parent window.
-   */
-  obj_properties[PROP_OPTIONS_BOX] =
-      g_param_spec_object (
-          "options-box", NULL, NULL,
-          GTK_TYPE_WIDGET,
           G_PARAM_READWRITE | G_PARAM_CONSTRUCT_ONLY | G_PARAM_STATIC_STRINGS);
 
   /**
@@ -426,7 +418,6 @@ pt_asr_manager_class_init (PtAsrManagerClass *klass)
  * pt_asr_manager_new:
  * @player: a player to get audio data from
  * @text_view: a text view to output recognized text
- * @options_box: box to insert widgets
  *
  * Creates a new `PtAsrManager`.
  *
@@ -434,16 +425,13 @@ pt_asr_manager_class_init (PtAsrManagerClass *klass)
  */
 PtAsrManager *
 pt_asr_manager_new (PtPlayer   *player,
-                    PtTextView *text_view,
-                    GtkWidget  *options_box)
+                    PtTextView *text_view)
 {
   g_return_val_if_fail (PT_IS_PLAYER (player), NULL);
   g_return_val_if_fail (PT_IS_TEXT_VIEW (text_view), NULL);
-  g_return_val_if_fail (GTK_IS_WIDGET (options_box), NULL);
 
   return g_object_new (PT_TYPE_ASR_MANAGER,
                        "player", player,
                        "text-view", text_view,
-                       "options-box", options_box,
                        NULL);
 }

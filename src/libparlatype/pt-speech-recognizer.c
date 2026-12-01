@@ -24,6 +24,8 @@
 
 #include "pt-speech-recognizer.h"
 
+#include <adwaita.h>
+
 G_DEFINE_INTERFACE (PtSpeechRecognizer, pt_speech_recognizer, G_TYPE_OBJECT)
 
 static void
@@ -53,10 +55,10 @@ pt_speech_recognizer_default_init (PtSpeechRecognizerInterface *iface)
  * options but should not do expensive model loading.
  */
 void
-pt_speech_recognizer_load (PtSpeechRecognizer *self,
-                           PtPlayer           *player,
-                           PtTextView         *text_view,
-                           GtkWidget          *asr_controls)
+pt_speech_recognizer_load (PtSpeechRecognizer  *self,
+                           PtPlayer            *player,
+                           PtTextView          *text_view,
+                           AdwPreferencesGroup *asr_controls)
 {
   PtSpeechRecognizerInterface *iface;
 

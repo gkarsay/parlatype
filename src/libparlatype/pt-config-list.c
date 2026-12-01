@@ -515,7 +515,7 @@ pt_config_list_set_active (PtConfigList *self,
       if (success)
         {
           g_clear_object (&self->active);
-          pt_asr_manager_unload_plugin (self->asr_manager);
+          // pt_asr_manager_unload_plugin (self->asr_manager);
           return TRUE;
         }
     }
@@ -529,7 +529,7 @@ pt_config_list_set_active (PtConfigList *self,
       g_settings_set_string (self->settings, "asr-config", path);
       g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
                         "MESSAGE", "asr-config set to %s", path);
-      pt_asr_manager_load_plugin (self->asr_manager, config, NULL);
+      // pt_asr_manager_load_plugin (self->asr_manager, config, NULL);
       return TRUE;
     }
 
