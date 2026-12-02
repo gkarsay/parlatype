@@ -39,7 +39,7 @@ gboolean    pt_utils_copy_configs_finish  (GAsyncResult       *result,
                                            GError            **error);
 
 void        pt_utils_copy_configs_async   (const char         *source_folder,
-                                           char               *destination_folder,
+                                           const char         *destination_folder,
                                            GCancellable       *cancellable,
                                            GAsyncReadyCallback callback,
                                            gpointer            user_data);

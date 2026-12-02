@@ -51,6 +51,7 @@ struct _PtConfigList
   gchar            *env_lang;      /* user’s locale for sorting        */
   PeasEngine       *engine;
   PtConfig         *active;
+  GCancellable     *cancellable;
 };
 
 enum
@@ -389,16 +390,18 @@ copy_configs_cb (GObject      *source,
                  GAsyncResult *result,
                  gpointer      user_data)
 {
-  PtConfigList *self = PT_CONFIG_LIST (user_data);
-  GError       *error = NULL;
+  GError *error = NULL;
 
   if (pt_utils_copy_configs_finish (result, &error))
     {
-      create_file_list (self);
+      create_file_list (PT_CONFIG_LIST (user_data));
     }
   else
     {
-      g_signal_emit (self, signals[SIGNAL_ERROR], 0, error);
+      if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+        {
+          g_signal_emit (PT_CONFIG_LIST (user_data), signals[SIGNAL_ERROR], 0, error);
+        }
       g_error_free (error);
     }
 }
@@ -408,7 +411,7 @@ make_config_dir_cb (GObject      *source_object,
                     GAsyncResult *res,
                     gpointer      user_data)
 {
-  PtConfigList *self = PT_CONFIG_LIST (user_data);
+  PtConfigList *self;
   GFile        *config_folder = G_FILE (source_object);
   GError       *error = NULL;
   gboolean      success;
@@ -418,15 +421,19 @@ make_config_dir_cb (GObject      *source_object,
   if (success || (!success && g_error_matches (error, G_IO_ERROR,
                                                G_IO_ERROR_EXISTS)))
     {
+      self = PT_CONFIG_LIST (user_data);
       pt_utils_copy_configs_async (ASR_DIR,
                                    self->config_path,
-                                   NULL, /* cancellable */
+                                   self->cancellable,
                                    copy_configs_cb,
                                    self);
     }
   else
     {
-      g_signal_emit (self, signals[SIGNAL_ERROR], 0, error);
+      if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+        {
+          g_signal_emit (PT_CONFIG_LIST (user_data), signals[SIGNAL_ERROR], 0, error);
+        }
     }
 
   g_clear_error (&error);
@@ -579,6 +586,8 @@ pt_config_list_dispose (GObject *object)
 {
   PtConfigList *self = PT_CONFIG_LIST (object);
 
+  g_cancellable_cancel (self->cancellable);
+  g_clear_object (&self->cancellable);
   g_clear_object (&self->settings);
   g_clear_object (&self->config_folder);
   g_clear_object (&self->store);
@@ -604,7 +613,7 @@ pt_config_list_constructed (GObject *object)
 
       g_file_make_directory_async (self->config_folder,
                                    G_PRIORITY_DEFAULT,
-                                   NULL, /* cancellable */
+                                   self->cancellable,
                                    make_config_dir_cb,
                                    self);
     }
@@ -621,6 +630,7 @@ pt_config_list_init (PtConfigList *self)
 {
   const gchar *const *env_langs;
 
+  self->cancellable = g_cancellable_new ();
   self->config_path = g_build_path (G_DIR_SEPARATOR_S,
                                     g_get_user_config_dir (),
                                     PACKAGE_NAME, NULL);
