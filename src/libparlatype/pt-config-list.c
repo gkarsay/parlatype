@@ -19,7 +19,7 @@
  *
  * List of configurations.
  *
- * Configurations are saved as *.asr files, usually in ~/.configs/parlatype.
+ * Configurations are saved as *.asr files, usually in ~/.config/parlatype.
  * PtConfigList reads all those files, converts them to `PtConfig`s and sorts
  * them. It does not monitor the config folder nor the individual files.
  */
@@ -110,7 +110,7 @@ static gboolean
 speech_recognizer_is_available (PtConfigList *self,
                                 PtConfig     *config)
 {
-  char *speech_recognizer = pt_config_get_plugin (config);
+  const char *speech_recognizer = pt_config_get_plugin (config);
   return plugin_is_available (self, speech_recognizer);
 }
 
@@ -130,8 +130,13 @@ set_active (PtConfigList *self,
       pt_config_is_installed (config) &&
       speech_recognizer_is_available (self, config))
     {
-      g_clear_object (&self->active);
+      if (self->active != NULL)
+        {
+          _pt_config_set_active (self->active, FALSE);
+          g_clear_object (&self->active);
+        }
       self->active = g_object_ref (config);
+      _pt_config_set_active (config, TRUE);
       g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
                         "MESSAGE", "config found: »%s«", pt_config_get_path (config));
       return TRUE;
@@ -160,23 +165,6 @@ pt_config_list_load_active_from_settings (PtConfigList *self)
   g_object_unref (asr_file);
   g_free (asr_path);
 }
-
-/*static int
-find_config_position (PtConfigList *self,
-                      PtConfig     *config)
-{
-  if (config == NULL)
-    return -1;
-
-  for (guint i = 0; i < g_list_model_get_n_items (G_LIST_MODEL (self)); i++)
-    {
-      PtConfig *compare = g_list_model_get_item (G_LIST_MODEL (self), i);
-      if (pt_config_equal (config, compare))
-        return i;
-    }
-
-  return -1;
-}*/
 
 static int
 sort_configs (gconstpointer p1,
@@ -249,7 +237,7 @@ sort_configs (gconstpointer p1,
   if (comp != 0)
     return comp;
 
-  /* 4th sort order: Alphabetically by name */
+  /* 5th sort order: Alphabetically by name */
 
   str1 = pt_config_get_name (c1);
   str2 = pt_config_get_name (c2);
@@ -309,7 +297,7 @@ file_list_loading_cb (GObject    *object,
           if (pt_config_is_valid (config) && speech_recognizer_is_available (self, config))
             {
               pt_config_list_set_downloadable (self, config);
-              g_signal_connect (config, "download-finished", G_CALLBACK (download_finished_cb), self);
+              g_signal_connect_object (config, "download-finished", G_CALLBACK (download_finished_cb), self, G_CONNECT_DEFAULT);
               if (pt_config_equal (config, self->active))
                 {
                   _pt_config_set_active (config, TRUE);
@@ -344,8 +332,11 @@ file_list_error_cb (GObject    *object,
   const GError *error;
 
   error = gtk_directory_list_get_error (self->file_list);
-  g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_WARNING,
-                    "MESSAGE", "%s", error->message);
+  if (error != NULL)
+    {
+      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_WARNING,
+                        "MESSAGE", "%s", error->message);
+    }
 }
 
 static void
@@ -397,8 +388,7 @@ make_config_dir_cb (GObject      *source_object,
 
   success = g_file_make_directory_finish (config_folder, res, &error);
 
-  if (success || (!success && g_error_matches (error, G_IO_ERROR,
-                                               G_IO_ERROR_EXISTS)))
+  if (success || g_error_matches (error, G_IO_ERROR, G_IO_ERROR_EXISTS))
     {
       self = PT_CONFIG_LIST (user_data);
       pt_utils_copy_configs_async (ASR_DIR,
@@ -430,11 +420,12 @@ guint
 pt_config_list_get_n_installed (PtConfigList *self)
 {
   guint     n_installed = 0;
-  guint     n_configs = g_list_model_get_n_items (G_LIST_MODEL (self));
+  guint     n_configs;
   PtConfig *config;
 
   g_return_val_if_fail (PT_IS_CONFIG_LIST (self), 0);
 
+  n_configs = g_list_model_get_n_items (G_LIST_MODEL (self));
   for (uint i = 0; i < n_configs; i++)
     {
       config = g_list_model_get_item (G_LIST_MODEL (self), i);
@@ -492,9 +483,14 @@ pt_config_list_set_active (PtConfigList *self,
       success = g_settings_set_string (self->settings, "asr-config", "");
       if (success)
         {
-          g_clear_object (&self->active);
+          if (self->active != NULL)
+            {
+              _pt_config_set_active (self->active, FALSE);
+              g_clear_object (&self->active);
+            }
           return TRUE;
         }
+      return FALSE;
     }
 
   if (pt_config_equal (self->active, config))
