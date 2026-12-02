@@ -698,11 +698,13 @@ ptp_mpris_load (PtWindowAddin *addin,
                 PtWindow      *window)
 {
   PtpMpris           *self = PTP_MPRIS (addin);
-  PtMediaInfo        *info = pt_player_get_media_info (self->player);
+  PtMediaInfo        *info;
   GDBusInterfaceInfo *ifaceinfo;
   GError             *error = NULL;
+
   self->window = window;
   self->player = pt_window_get_player (self->window);
+  info = pt_player_get_media_info (self->player);
 
   self->connection = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, &error);
   if (error != NULL)
