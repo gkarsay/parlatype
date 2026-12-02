@@ -421,7 +421,7 @@ make_config_dir_cb (GObject      *source_object,
       pt_utils_copy_configs_async (ASR_DIR,
                                    self->config_path,
                                    NULL, /* cancellable */
-                                   (GAsyncReadyCallback) copy_configs_cb,
+                                   copy_configs_cb,
                                    self);
     }
   else
@@ -541,23 +541,6 @@ pt_config_list_get_folder (PtConfigList *self)
   g_return_val_if_fail (PT_IS_CONFIG_LIST (self), NULL);
 
   return self->config_folder;
-}
-
-/**
- * pt_config_list_refresh:
- * @self: a `PtConfigList`
- *
- * Rebuilds the list and emits an "items-changed" signal.
- */
-void
-pt_config_list_refresh (PtConfigList *self)
-{
-  g_return_if_fail (PT_IS_CONFIG_LIST (self));
-
-  if (!self->file_list)
-    return;
-
-  create_file_list (self);
 }
 
 /**

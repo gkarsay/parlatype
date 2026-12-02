@@ -33,8 +33,6 @@ gboolean      pt_config_list_set_active      (PtConfigList *self,
 
 GFile        *pt_config_list_get_folder      (PtConfigList *self);
 
-void          pt_config_list_refresh         (PtConfigList *self);
-
 void          pt_config_list_sort            (PtConfigList *self);
 
 PtConfigList *pt_config_list_new             (void);
