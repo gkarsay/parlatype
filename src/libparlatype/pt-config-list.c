@@ -22,9 +22,6 @@
  * Configurations are saved as *.asr files, usually in ~/.configs/parlatype.
  * PtConfigList reads all those files, converts them to `PtConfig`s and sorts
  * them. It does not monitor the config folder nor the individual files.
- *
- * It doesn't implement GListModel correctly: the "changed-items" signal doesn't
- * report the true number of changed elements.
  */
 
 #define G_LOG_DOMAIN "pt-config-list"
@@ -530,26 +527,6 @@ pt_config_list_get_folder (PtConfigList *self)
   g_return_val_if_fail (PT_IS_CONFIG_LIST (self), NULL);
 
   return self->config_folder;
-}
-
-/**
- * pt_config_list_sort:
- * @self: a PtConfigList
- *
- * Sorts the list and emits an "items-changed" signal.
- */
-void
-pt_config_list_sort (PtConfigList *self)
-{
-  g_return_if_fail (PT_IS_CONFIG_LIST (self));
-
-  if (!self->file_list)
-    return;
-
-  g_list_store_sort (self->store, sort_configs, self);
-
-  /* We are not implementing GListModel correctly, simply use hardcoded numbers. */
-  g_list_model_items_changed (G_LIST_MODEL (self), 0, 0, 1);
 }
 
 static void
