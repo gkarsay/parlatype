@@ -284,23 +284,21 @@ download_finished_cb (PtConfig *config,
 }
 
 static void
-file_list_items_changed_cb (GListModel *list,
-                            guint       position,
-                            guint       removed,
-                            guint       added,
-                            gpointer    user_data)
+file_list_loading_cb (GObject    *object,
+                      GParamSpec *pspec,
+                      gpointer    user_data)
 {
   PtConfigList *self = PT_CONFIG_LIST (user_data);
+  GListModel   *list = G_LIST_MODEL (object);
   GFileInfo    *info;
   GFile        *file;
   gchar        *path;
   PtConfig     *config;
   guint         n_files;
-  guint         n_removed;
   guint         n_added = 0;
 
-  n_removed = pt_config_list_get_n_items (G_LIST_MODEL (self));
-  g_list_store_remove_all (G_LIST_STORE (self->store));
+  if (gtk_directory_list_is_loading (self->file_list))
+    return;
 
   n_files = g_list_model_get_n_items (list);
   for (uint i = 0; i < n_files; i++)
@@ -337,21 +335,7 @@ file_list_items_changed_cb (GListModel *list,
 
   g_list_store_sort (self->store, sort_configs, self);
 
-  g_list_model_items_changed (G_LIST_MODEL (self), 0, n_removed, n_added);
-}
-
-static void
-file_list_loading_cb (GObject    *object,
-                      GParamSpec *pspec,
-                      gpointer    user_data)
-{
-  PtConfigList *self = PT_CONFIG_LIST (user_data);
-  gboolean      loading = gtk_directory_list_is_loading (self->file_list);
-
-  /* If finished loading and there are no items, emit changed signal.
-   * Needed to notify that all items have been removed. */
-  if (!loading && g_list_model_get_n_items (G_LIST_MODEL (self->file_list)) == 0)
-    g_list_model_items_changed (G_LIST_MODEL (self), 0, 1, 0);
+  g_list_model_items_changed (G_LIST_MODEL (self), 0, 0, n_added);
 }
 
 static void
@@ -376,8 +360,6 @@ create_file_list (PtConfigList *self)
     }
   self->file_list = gtk_directory_list_new (G_FILE_ATTRIBUTE_STANDARD_NAME, NULL);
   gtk_directory_list_set_monitored (self->file_list, FALSE);
-  g_signal_connect (self->file_list, "items_changed",
-                    G_CALLBACK (file_list_items_changed_cb), self);
   g_signal_connect (self->file_list, "notify::loading",
                     G_CALLBACK (file_list_loading_cb), self);
   g_signal_connect (self->file_list, "notify::error",
