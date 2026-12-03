@@ -33,9 +33,6 @@
  * Most children (waveform, ruler, selection) get the parent's GtkAdjustment and
  * decide on their own what to show when there is a scroll event.
  *
- * The focus widget doesn't care about scroll events and shows a focus
- * indicator close to the viewport border.
- *
  * Only the cursor widget has to be constantly updated by PtWaveviewer.
  */
 
