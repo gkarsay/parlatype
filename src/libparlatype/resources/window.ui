@@ -115,7 +115,6 @@
                               <object class="GtkOverlay">
                                 <child>
                                   <object class="PtWaveviewer" id="waveviewer">
-                                    <property name="css-name">waveviewer</property>
                                     <property name="can_focus">True</property>
                                     <property name="hexpand">True</property>
                                     <property name="vexpand">True</property>

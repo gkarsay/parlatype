@@ -1180,9 +1180,7 @@ get_resize_cursor (void)
 static void
 pt_waveviewer_init (PtWaveviewer *self)
 {
-  GtkCssProvider *provider;
-  GFile          *css_file;
-  GtkGesture     *drag;
+  GtkGesture *drag;
 
   g_type_ensure (PT_TYPE_WAVEVIEWER_SCROLLBOX);
   g_type_ensure (PT_TYPE_WAVEVIEWER_RULER);
@@ -1211,17 +1209,6 @@ pt_waveviewer_init (PtWaveviewer *self)
   pt_waveviewer_waveform_set (
       PT_WAVEVIEWER_WAVEFORM (self->waveform),
       self->peaks);
-
-  css_file = g_file_new_for_uri ("resource:///xyz/parlatype/Parlatype/pt-waveviewer.css");
-  provider = gtk_css_provider_new ();
-  gtk_css_provider_load_from_file (provider, css_file);
-  gtk_style_context_add_provider_for_display (
-      gdk_display_get_default (),
-      GTK_STYLE_PROVIDER (provider),
-      GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-
-  g_object_unref (css_file);
-  g_object_unref (provider);
 
   /* Setup event handling */
   self->button = gtk_gesture_click_new ();
@@ -1306,7 +1293,7 @@ pt_waveviewer_class_init (PtWaveviewerClass *klass)
   gtk_widget_class_bind_template_child (widget_class, PtWaveviewer, waveform);
   gtk_widget_class_bind_template_child (widget_class, PtWaveviewer, selection);
   gtk_widget_class_bind_template_child (widget_class, PtWaveviewer, cursor);
-
+  gtk_widget_class_set_css_name (widget_class, "waveviewer");
   gtk_widget_class_set_layout_manager_type (widget_class, GTK_TYPE_BIN_LAYOUT);
 
   /**

@@ -19,6 +19,7 @@
             <child>
               <object class="GtkBox">
                 <property name="orientation">vertical</property>
+                <property name="spacing">6</property>
                 <child>
                   <object class="AdwPreferencesGroup">
                     <property name="separate-rows">True</property>
