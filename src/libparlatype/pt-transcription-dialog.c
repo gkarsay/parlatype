@@ -108,6 +108,7 @@ transcribe_button_clicked (GtkButton *button,
   PtTranscriptionDialog *self = PT_TRANSCRIPTION_DIALOG (user_data);
 
   g_signal_emit_by_name (self, "start-transcription");
+  gtk_window_close (GTK_WINDOW (self));
 }
 
 static void
@@ -219,6 +220,7 @@ pt_transcription_dialog_class_init (PtTranscriptionDialogClass *klass)
   gtk_widget_class_bind_template_child (widget_class, PtTranscriptionDialog, model_selector);
   gtk_widget_class_bind_template_callback (widget_class, transcribe_button_clicked);
   gtk_widget_class_add_binding_action (widget_class, GDK_KEY_Escape, GDK_NO_MODIFIER_MASK, "window.close", NULL);
+
   /**
    * PtTranscriptionDialog::start-transcription:
    * @self: the dialog emitting the signal

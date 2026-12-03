@@ -59,11 +59,12 @@ struct _PtWindow
   GtkWidget           *primary_menu_button;
   GCancellable        *cancellable;
 
-  PeasExtensionSet *addins;
-  PtConfigList     *config_list;
-  PtAsrManager     *asr_manager;
-  GtkRecentManager *recent;
-  PtModelDialog    *model_dialog;
+  PeasExtensionSet      *addins;
+  PtConfigList          *config_list;
+  PtAsrManager          *asr_manager;
+  GtkRecentManager      *recent;
+  PtModelDialog         *model_dialog;
+  PtTranscriptionDialog *transcription_dialog;
 
   /* Main window widgets */
   GtkToggleButton *sidebar_button;
@@ -175,25 +176,21 @@ pt_window_toggle_sidebar (GtkWidget  *widget,
 }
 
 static void
-pt_window_start_transcription (PtTranscriptionDialog *dialog,
-                               gpointer               user_data)
-{
-  gtk_window_destroy (GTK_WINDOW (dialog));
-}
-
-static void
 pt_window_show_transcription_dialog (GtkWidget  *widget,
                                      const char *action_name,
                                      GVariant   *param)
 {
   PtWindow *self = PT_WINDOW (widget);
 
-  PtTranscriptionDialog *dialog = pt_transcription_dialog_new (self->asr_manager,
-                                                               self->config_list);
-  gtk_window_set_transient_for (GTK_WINDOW (dialog), GTK_WINDOW (self));
-  gtk_widget_insert_action_group (GTK_WIDGET (dialog), "win", G_ACTION_GROUP (self));
-  gtk_window_present (GTK_WINDOW (dialog));
-  g_signal_connect (dialog, "start-transcription", G_CALLBACK (pt_window_start_transcription), NULL);
+  if (self->transcription_dialog == NULL)
+    {
+      g_set_weak_pointer (&self->transcription_dialog, pt_transcription_dialog_new (self->asr_manager, self->config_list));
+      gtk_window_set_transient_for (GTK_WINDOW (self->transcription_dialog), GTK_WINDOW (self));
+      gtk_window_set_destroy_with_parent (GTK_WINDOW (self->transcription_dialog), TRUE);
+      gtk_widget_insert_action_group (GTK_WIDGET (self->transcription_dialog), "win", G_ACTION_GROUP (self));
+    }
+
+  gtk_window_present (GTK_WINDOW (self->transcription_dialog));
 }
 
 static void
@@ -207,6 +204,7 @@ pt_window_show_model_dialog (GtkWidget  *widget,
     {
       g_set_weak_pointer (&self->model_dialog, pt_model_dialog_new (self->config_list));
       gtk_window_set_transient_for (GTK_WINDOW (self->model_dialog), GTK_WINDOW (self));
+      gtk_window_set_destroy_with_parent (GTK_WINDOW (self->model_dialog), TRUE);
     }
 
   gtk_window_present (GTK_WINDOW (self->model_dialog));
