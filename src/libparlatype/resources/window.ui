@@ -150,61 +150,77 @@
                       <object class="GtkBox" id="doc_controls">
                         <property name="orientation">vertical</property>
                         <property name="spacing">6</property>
-                        <property name="halign">center</property>
+                        <property name="halign">fill</property>
                         <property name="margin-top">12</property>
+                        <property name="margin-start">6</property>
+                        <property name="margin-end">6</property>
                         <child>
-                          <object class="GtkListBox">
-                            <style>
-                              <class name="navigation-sidebar"/>
-                            </style>
-                            <child>
-                              <object class="GtkBox">
-                                <property name="orientation">horizontal</property>
-                                <property name="spacing">6</property>
+                          <object class="GtkBox">
+                            <property name="orientation">horizontal</property>
+                            <property name="spacing">6</property>
+                            <property name="halign">fill</property>
+                            <property name="margin_bottom">12</property>
+                            <child>>
+                              <object class="GtkButton" id="transcribe_button">
+                                <property name="icon_name">chat-bubble-text-symbolic</property>
                                 <property name="halign">fill</property>
-                                <property name="margin_bottom">12</property>
-                                <child>>
-                                  <object class="GtkButton" id="transcribe_button">
-                                    <!--<property name="label" translatable="yes">Transcribe</property>-->
-                                    <property name="icon_name">chat-bubble-text-symbolic</property>
-                                    <property name="halign">fill</property>
-                                    <property name="hexpand">true</property>
-                                    <property name="action_name">win.transcribe-dialog</property>
-                                  </object>
-                                </child>
+                                <property name="hexpand">true</property>
+                                <property name="action_name">win.transcribe-dialog</property>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkButton" id="cancel_button">
+                                <property name="halign">end</property>
+                                <property name="icon_name">process-stop-symbolic</property>
+                                <signal name="clicked" handler="cancel_button_clicked" swapped="no" />
+                                <accessibility>
+                                  <property name="label" translatable="yes" comments="Button accessibility label">Stop Transcription</property>
+                                </accessibility>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkButton" id="model_button">
+                                <property name="halign">end</property>
+                                <property name="action_name">win.show-model-dialog</property>
+                                <property name="icon_name">folder-download-symbolic</property>
+                                <accessibility>
+                                  <property name="label" translatable="yes" comments="Button accessibility label">Download Models</property>
+                                </accessibility>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton" id="timestamp_button">
+                            <property name="label" translatable="yes">Insert Timestamp</property>
+                            <property name="action_name">win.insert-timestamp</property>
+                            <property name="halign">fill</property>win.insert-timestamp
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkFlowBox">
+                            <property name="orientation">horizontal</property>
+                            <property name="halign">fill</property>
+                            <property name="margin_bottom">12</property>
+                            <child>
+                              <object class="GtkFlowBoxChild">
+                                <property name="can-focus">no</property>
+                                <property name="can-target">no</property>
                                 <child>
-                                  <object class="GtkButton" id="cancel_button">
-                                    <property name="halign">end</property>
-                                    <property name="icon_name">process-stop-symbolic</property>
-                                    <signal name="clicked" handler="cancel_button_clicked" swapped="no" />
-                                    <accessibility>
-                                      <property name="label" translatable="yes" comments="Button accessibility label">Stop Transcription</property>
-                                    </accessibility>
-                                  </object>
-                                </child>
-                                <child>
-                                  <object class="GtkButton" id="model_button">
-                                    <property name="halign">end</property>
-                                    <property name="action_name">win.show-model-dialog</property>
-                                    <property name="icon_name">folder-download-symbolic</property>
-                                    <accessibility>
-                                      <property name="label" translatable="yes" comments="Button accessibility label">Download Models</property>
-                                    </accessibility>
+                                  <object class="GtkLabel">
+                                    <property name="label" translatable="yes">Show Timestamps</property>
                                   </object>
                                 </child>
                               </object>
                             </child>
                             <child>
-                              <object class="GtkButton" id="timestamp_button">
-                                <property name="label" translatable="yes">Insert Timestamp</property>
-                                <property name="action_name">win.insert-timestamp</property>
-                                <property name="halign">fill</property>win.insert-timestamp
-                              </object>
-                            </child>
-                            <child>
-                              <object class="AdwSwitchRow" id="timestamp_switch">
-                                <property name="title" translatable="yes">Show Timestamps</property>
-                                <property name="halign">center</property>
+                              <object class="GtkFlowBoxChild">
+                                <property name="can-focus">no</property>
+                                <child>
+                                  <object class="GtkSwitch" id="timestamp_switch">
+                                    <property name="halign">center</property>
+                                  </object>
+                                </child>
                               </object>
                             </child>
                           </object>
