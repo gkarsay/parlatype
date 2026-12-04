@@ -80,11 +80,19 @@ class WhisperDownloader(GObject.Object, Pt.Downloader):
         print("download_async: callback: ", callback)
         print("download_async: userdata: ", userdata)
         '''
-        datadir = GLib.get_user_data_dir()
-        file_name = os.path.basename(urlparse(self.url).path)
-        self.dest_folder = os.path.join(datadir, 'parlatype', self.config_id)
-        os.makedirs(self.dest_folder, exist_ok=True)
-        self.dest = os.path.join(self.dest_folder, file_name)
+        self.cancellable = cancellable
+        task = Gio.Task.new(self, cancellable, callback)
+
+        try:
+            datadir = GLib.get_user_data_dir()
+            file_name = os.path.basename(urlparse(self.url).path)
+            self.dest_folder = os.path.join(datadir, 'parlatype', self.config_id)
+            os.makedirs(self.dest_folder, exist_ok=True)
+            self.dest = os.path.join(self.dest_folder, file_name)
+        except Exception as e:
+            error = GLib.Error(str(e), "g-io-error-quark", Gio.IOErrorEnum.FAILED)
+            task.return_error(error)
+            return
 
         '''
         print("downloading " + self.url)
@@ -93,8 +101,6 @@ class WhisperDownloader(GObject.Object, Pt.Downloader):
         print("size {}".format(self.size))
         '''
 
-        self.cancellable = cancellable
-        task = Gio.Task.new(self, cancellable, callback)
         task.run_in_thread(self.download)
 
     def checksum(self):
