@@ -50,12 +50,14 @@ class WhisperDownloader(GObject.Object, Pt.Downloader):
         print("cancellable: ", cancellable)
         '''
 
-        # http://pycurl.io/docs/latest/quickstart.html
+        # https://pycurl.github.io/docs/latest/quickstart.html
+        # https://curl.se/libcurl/c/easy_setopt_options.html
         try:
             with open(self.dest, 'wb') as file:
                 c = pycurl.Curl()
                 c.setopt(c.URL, self.url)
                 c.setopt(c.FOLLOWLOCATION, True)
+                c.setopt(c.FAILONERROR, True)
                 c.setopt(c.NOPROGRESS, False)
                 c.setopt(c.XFERINFOFUNCTION, self.progress_cb)
                 c.setopt(c.WRITEDATA, file)
