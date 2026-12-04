@@ -80,15 +80,10 @@ class WhisperDownloader(GObject.Object, Pt.Downloader):
         print("download_async: callback: ", callback)
         print("download_async: userdata: ", userdata)
         '''
-        folder_name = self.config_id
         datadir = GLib.get_user_data_dir()
         file_name = os.path.basename(urlparse(self.url).path)
-        self.dest_folder = os.path.join(datadir, 'parlatype')
-        if not os.path.exists(self.dest_folder):
-            os.mkdir(self.dest_folder)
-        self.dest_folder = os.path.join(datadir, 'parlatype', folder_name)
-        if not os.path.exists(self.dest_folder):
-            os.mkdir(self.dest_folder)
+        self.dest_folder = os.path.join(datadir, 'parlatype', self.config_id)
+        os.makedirs(self.dest_folder, exist_ok=True)
         self.dest = os.path.join(self.dest_folder, file_name)
 
         '''
