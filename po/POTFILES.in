@@ -13,7 +13,7 @@ src/libparlatype/resources/model-dialog.ui
 src/libparlatype/resources/preferences.ui
 src/libparlatype/resources/prefs-install-row.ui
 src/libparlatype/resources/shortcuts-dialog.ui
-src/libparlatype/resources/transcription-bar.ui
+src/libparlatype/resources/transcription-dialog.ui
 src/libparlatype/resources/window.ui
 src/libparlatype/pt-app.c
 src/libparlatype/pt-asr-manager.c
@@ -33,3 +33,4 @@ src/libparlatype/pt-waveloader.c
 src/libparlatype/pt-waveviewer.c
 src/libparlatype/pt-waveviewer-ruler.c
 src/libparlatype/pt-window.c
+src/plugins/whisper_downloader/whisper_downloader.py

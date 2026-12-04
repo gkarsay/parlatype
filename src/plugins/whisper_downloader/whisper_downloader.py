@@ -13,6 +13,9 @@ from gi.repository import GLib
 from gi.repository import Gio
 from gi.repository import Pt
 
+def _(message):
+    return GLib.dgettext('parlatype', message)
+
 class WhisperDownloader(GObject.Object, Pt.Downloader):
 
     config_id: str = GObject.Property(type=str)
@@ -64,7 +67,7 @@ class WhisperDownloader(GObject.Object, Pt.Downloader):
             return
 
         if not self.checksum():
-            error = GLib.Error("Checksum doesn't match", "g-io-error-quark", Gio.IOErrorEnum.FAILED)
+            error = GLib.Error(_("Checksum doesn't match"), "g-io-error-quark", Gio.IOErrorEnum.FAILED)
             task.return_error(error)
             return
 
@@ -87,7 +90,8 @@ class WhisperDownloader(GObject.Object, Pt.Downloader):
             datadir = GLib.get_user_data_dir()
             file_name = os.path.basename(urlparse(self.url).path)
             if not file_name:
-                raise ValueError("No file name in " + self.url)
+                # Translators: {} is replaced with a download URL
+                raise ValueError(_("No file name in URL {}").format(self.url))
             self.dest_folder = os.path.join(datadir, 'parlatype', self.config_id)
             os.makedirs(self.dest_folder, exist_ok=True)
             self.dest = os.path.join(self.dest_folder, file_name)
