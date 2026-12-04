@@ -89,14 +89,14 @@ pt_file_filters_new (int first_filter_type, ...)
  * @size: a size in bytes
  *
  * Rounds bytes to full KB, full MB or GB with one decimal (metric decimal prefixes, floor rounding).
- * E.g. 1000001 and 1999999 return "1 MB". Zero and negative values return "Unknown".
+ * E.g. 1000001 and 1999999 return "1 MB". A size of 0 returns "Unknown".
  *
  * Returns: (transfer full): a size string
  */
 char *
-pt_utils_pretty_download_size (int size)
+pt_utils_pretty_download_size (guint64 size)
 {
-  if (size <= 0)
+  if (size == 0)
     /* Translators: unknown download size */
     return g_strdup (_ ("Unknown"));
 
@@ -104,12 +104,12 @@ pt_utils_pretty_download_size (int size)
     size = 1000;
 
   if (size < 1000 * 1000)
-    return g_strdup_printf (_ ("%d KB"), size / 1000);
+    return g_strdup_printf (_ ("%d KB"), (int) (size / 1000));
 
   if (size < 1000 * 1000 * 1000)
-    return g_strdup_printf (_ ("%d MB"), size / 1000 / 1000);
+    return g_strdup_printf (_ ("%d MB"), (int) (size / 1000 / 1000));
 
-  return g_strdup_printf (_ ("%.1f GB"), (float) size / 1000 / 1000 / 1000);
+  return g_strdup_printf (_ ("%.1f GB"), (double) size / 1000 / 1000 / 1000);
 }
 
 void

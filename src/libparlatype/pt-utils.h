@@ -31,7 +31,7 @@ enum
 
 GListModel *pt_file_filters_new           (int first_filter_type, ...);
 
-char       *pt_utils_pretty_download_size (int size);
+char       *pt_utils_pretty_download_size (guint64             size);
 
 gboolean    pt_utils_upgraded             (void);
 

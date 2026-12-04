@@ -150,6 +150,7 @@ pt_config_get_value (PtConfig    *self,
   gchar       *absolute;
   gchar       *string;
   gint         integer;
+  guint64      u_integer64;
   gfloat       floaty;
   gdouble      doubly;
   gboolean     boolean;
@@ -186,6 +187,11 @@ pt_config_get_value (PtConfig    *self,
           g_value_init (&result, G_TYPE_INT);
           integer = g_key_file_get_integer (self->keyfile, group, key, &error);
           g_value_set_int (&result, integer);
+          break;
+        case (G_TYPE_UINT64):
+          g_value_init (&result, G_TYPE_UINT64);
+          u_integer64 = g_key_file_get_uint64 (self->keyfile, group, key, &error);
+          g_value_set_uint64 (&result, u_integer64);
           break;
         case (G_TYPE_FLOAT):
           g_value_init (&result, G_TYPE_FLOAT);
@@ -452,15 +458,16 @@ pt_config_get_downloader (PtConfig *self)
  *
  * Since: 5.0
  */
-int
+guint64
 pt_config_get_download_size (PtConfig *self)
 {
-  GValue value = pt_config_get_value (self, "Download", "size", G_TYPE_INT);
+  GValue value;
 
   g_return_val_if_fail (PT_IS_CONFIG (self), 0);
   g_return_val_if_fail (self->is_valid, 0);
 
-  return g_value_get_int (&value);
+  value = pt_config_get_value (self, "Download", "size", G_TYPE_UINT64);
+  return g_value_get_uint64 (&value);
 }
 
 /**

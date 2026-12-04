@@ -60,7 +60,7 @@ struct _PtConfigView
   PtDownloadRow       *download_row;
   GtkRevealer         *download_revealer;
 
-  int download_total;
+  guint64 download_total;
 
   GBinding *binding1;
   GBinding *binding2;
@@ -236,7 +236,7 @@ update_download_progress (gpointer user_data)
 {
   PtConfigView  *self = PT_CONFIG_VIEW (user_data);
   PtDownloadRow *row = PT_DOWNLOAD_ROW (self->download_row);
-  int            received_bytes;
+  guint64        received_bytes;
   float          progress;
   char          *received = NULL;
   char          *total = NULL;
@@ -428,8 +428,8 @@ pt_config_view_constructed (GObject *object)
 
   if (pt_config_is_downloadable (self->config))
     {
-      int   size = pt_config_get_download_size (self->config);
-      char *size_string;
+      guint64 size = pt_config_get_download_size (self->config);
+      char   *size_string;
       size_string = pt_utils_pretty_download_size (size);
       pt_download_row_set_size_label (self->download_row, size_string);
       g_free (size_string);

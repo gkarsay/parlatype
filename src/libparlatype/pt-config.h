@@ -74,7 +74,7 @@ gchar          *pt_config_get_plugin           (PtConfig    *self);
 
 const gchar    *pt_config_get_downloader       (PtConfig    *self);
 
-int             pt_config_get_download_size    (PtConfig    *self);
+guint64         pt_config_get_download_size    (PtConfig    *self);
 
 const gchar    *pt_config_get_lang_code        (PtConfig    *self);
 

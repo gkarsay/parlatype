@@ -18,8 +18,8 @@ class WhisperDownloader(GObject.Object, Pt.Downloader):
     config_id: str = GObject.Property(type=str)
     url: str = GObject.Property(type=str)
     sha256: str = GObject.Property(type=str)
-    size: int = GObject.Property(type=int)
-    current: int = GObject.Property(type=int)
+    size: int = GObject.Property(type=GObject.TYPE_UINT64)
+    current: int = GObject.Property(type=GObject.TYPE_UINT64)
 
     dest_folder: str
     dest: str

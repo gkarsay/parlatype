@@ -46,6 +46,10 @@ pretty_download_size (void)
   string = pt_utils_pretty_download_size (1100100100);
   g_assert_cmpstr (string, ==, "1.1 GB");
   g_free (string);
+
+  string = pt_utils_pretty_download_size (41100100100);
+  g_assert_cmpstr (string, ==, "41.1 GB");
+  g_free (string);
 }
 
 int

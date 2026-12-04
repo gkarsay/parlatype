@@ -329,14 +329,25 @@ get_download_size (void)
   PtConfig *config;
   GFile    *testfile;
   gchar    *testpath;
-  int       size;
+  guint64   size;
 
   testpath = g_test_build_filename (G_TEST_DIST, "data", "config-with-download-size.asr", NULL);
   testfile = g_file_new_for_path (testpath);
   config = pt_config_new (testfile);
 
   size = pt_config_get_download_size (config);
-  g_assert_cmpint (size, ==, 42);
+  g_assert_cmpuint (size, ==, 42);
+
+  g_object_unref (config);
+  g_object_unref (testfile);
+  g_free (testpath);
+
+  testpath = g_test_build_filename (G_TEST_DIST, "data", "config-with-big-download-size.asr", NULL);
+  testfile = g_file_new_for_path (testpath);
+  config = pt_config_new (testfile);
+
+  size = pt_config_get_download_size (config);
+  g_assert_cmpuint (size, ==, 42000000000);
 
   g_object_unref (config);
   g_object_unref (testfile);
@@ -349,14 +360,14 @@ no_download_size (void)
   PtConfig *config;
   GFile    *testfile;
   gchar    *testpath;
-  int       size;
+  guint64   size;
 
   testpath = g_test_build_filename (G_TEST_DIST, "data", "config-test.asr", NULL);
   testfile = g_file_new_for_path (testpath);
   config = pt_config_new (testfile);
 
   size = pt_config_get_download_size (config);
-  g_assert_cmpint (size, ==, 0);
+  g_assert_cmpuint (size, ==, 0);
 
   g_object_unref (config);
   g_object_unref (testfile);
