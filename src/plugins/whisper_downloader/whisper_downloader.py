@@ -86,6 +86,8 @@ class WhisperDownloader(GObject.Object, Pt.Downloader):
         try:
             datadir = GLib.get_user_data_dir()
             file_name = os.path.basename(urlparse(self.url).path)
+            if not file_name:
+                raise ValueError("No file name in " + self.url)
             self.dest_folder = os.path.join(datadir, 'parlatype', self.config_id)
             os.makedirs(self.dest_folder, exist_ok=True)
             self.dest = os.path.join(self.dest_folder, file_name)
