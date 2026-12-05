@@ -63,17 +63,16 @@ class WhisperDownloader(GObject.Object, Pt.Downloader):
                 c.setopt(c.WRITEDATA, file)
                 c.perform()
                 c.close()
+
+            if not self.checksum():
+                raise ValueError(_("Checksum doesn't match"))
+
         except Exception as e:
             if isinstance(e, pycurl.error):
                 message = e.args[1]
             else:
                 message = str(e)
             error = GLib.Error(message, "g-io-error-quark", Gio.IOErrorEnum.FAILED)
-            task.return_error(error)
-            return
-
-        if not self.checksum():
-            error = GLib.Error(_("Checksum doesn't match"), "g-io-error-quark", Gio.IOErrorEnum.FAILED)
             task.return_error(error)
             return
 
