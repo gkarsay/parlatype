@@ -170,7 +170,7 @@ pt_model_dialog_set_property (GObject      *object,
   switch (property_id)
     {
     case PROP_CONFIG_LIST:
-      self->config_list = g_value_get_object (value);
+      self->config_list = g_value_dup_object (value);
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, property_id, pspec);
@@ -183,7 +183,12 @@ pt_model_dialog_dispose (GObject *object)
 {
   PtModelDialog *self = PT_MODEL_DIALOG (object);
 
-  g_clear_signal_handler (&self->list_handler, self->config_list);
+  if (self->config_list != NULL)
+    {
+      g_clear_signal_handler (&self->list_handler, self->config_list);
+      g_clear_object (&self->config_list);
+    }
+
   gtk_widget_dispose_template (GTK_WIDGET (self), PT_TYPE_MODEL_DIALOG);
 
   G_OBJECT_CLASS (pt_model_dialog_parent_class)->dispose (object);
