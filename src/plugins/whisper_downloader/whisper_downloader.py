@@ -83,6 +83,7 @@ class WhisperDownloader(GObject.Object, Pt.Downloader):
                 finally:
                     c.close()
 
+            self.current = self.size
             if not self.checksum(tempfile):
                 raise ValueError(_("Checksum doesn't match"))
 
