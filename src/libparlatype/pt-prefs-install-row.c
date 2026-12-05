@@ -159,6 +159,7 @@ folder_button_clicked_cb (GtkButton *widget,
                                  self);
 
   g_object_unref (initial_folder);
+  g_object_unref (dialog);
 }
 
 /**
@@ -201,6 +202,8 @@ static void
 pt_prefs_install_row_constructed (GObject *object)
 {
   PtPrefsInstallRow *self = PT_PREFS_INSTALL_ROW (object);
+
+  G_OBJECT_CLASS (pt_prefs_install_row_parent_class)->constructed (object);
 
   self->conn_id = g_signal_connect (self->config, "notify::is-installed",
                                     G_CALLBACK (is_installed_cb), self);
