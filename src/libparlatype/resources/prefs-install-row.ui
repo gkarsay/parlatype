@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <interface>
   <template class="PtPrefsInstallRow" parent="AdwActionRow">
+    <property name="use-markup">no</property>
     <child type="suffix">
       <object class="GtkButton">
         <signal name="clicked" handler="folder_button_clicked_cb" swapped="no" />
