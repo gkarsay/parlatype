@@ -170,6 +170,17 @@ pt_download_get_downloader (PtDownload *self)
 }
 
 static void
+pt_download_finalize (GObject *object)
+{
+  PtDownload *self = PT_DOWNLOAD (object);
+
+  g_free (self->display_name);
+  g_free (self->plugin_name);
+
+  G_OBJECT_CLASS (pt_download_parent_class)->finalize (object);
+}
+
+static void
 pt_download_dispose (GObject *object)
 {
   PtDownload *self = PT_DOWNLOAD (object);
@@ -181,8 +192,6 @@ pt_download_dispose (GObject *object)
       g_timer_destroy (self->timer);
       self->timer = NULL;
     }
-  g_free (self->display_name);
-  g_free (self->plugin_name);
 
   G_OBJECT_CLASS (pt_download_parent_class)->dispose (object);
 }
@@ -266,6 +275,7 @@ pt_download_class_init (PtDownloadClass *klass)
   object_class->get_property = pt_download_get_property;
   object_class->constructed = pt_download_constructed;
   object_class->dispose = pt_download_dispose;
+  object_class->finalize = pt_download_finalize;
 
   /**
    * PtDownload::finished:
