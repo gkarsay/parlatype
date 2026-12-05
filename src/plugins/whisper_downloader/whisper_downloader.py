@@ -40,7 +40,7 @@ class WhisperDownloader(GObject.Object, Pt.Downloader):
     dest_folder: str
     dest: str
     cancellable: Gio.Cancellable
-    last_progress: float = 0.0
+    offset: int
 
     def progress(self, *args):
         pass
@@ -57,8 +57,9 @@ class WhisperDownloader(GObject.Object, Pt.Downloader):
         if Gio.Cancellable.is_cancelled(self.cancellable):
             return 1
 
-        if download_done - self.current > 64000:
-            self.set_current(download_done)
+        combined_download = self.offset + download_done
+        if combined_download - self.current > 64000:
+            self.set_current(combined_download)
 
         return 0
 
@@ -69,11 +70,11 @@ class WhisperDownloader(GObject.Object, Pt.Downloader):
 
         tempfile = self.dest + '.part'
         try:
-            offset = os.path.getsize(tempfile) if os.path.exists(tempfile) else 0
-            if offset > self.size:
+            self.offset = os.path.getsize(tempfile) if os.path.exists(tempfile) else 0
+            if self.offset > self.size:
                 os.remove(tempfile)
-                offset = 0;
-            self.set_current(offset)
+                self.offset = 0;
+            self.set_current(self.offset)
 
             with open(tempfile, 'ab') as file:
                 c = pycurl.Curl()
@@ -85,8 +86,8 @@ class WhisperDownloader(GObject.Object, Pt.Downloader):
                     c.setopt(c.XFERINFOFUNCTION, self.progress_cb)
                     c.setopt(c.MAXFILESIZE_LARGE, self.size)
                     c.setopt(c.WRITEDATA, file)
-                    if offset:
-                        c.setopt(c.RESUME_FROM_LARGE, offset)
+                    if self.offset:
+                        c.setopt(c.RESUME_FROM_LARGE, self.offset)
                     c.perform()
                 finally:
                     c.close()
