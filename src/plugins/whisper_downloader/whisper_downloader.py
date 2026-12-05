@@ -55,14 +55,16 @@ class WhisperDownloader(GObject.Object, Pt.Downloader):
         try:
             with open(self.dest, 'wb') as file:
                 c = pycurl.Curl()
-                c.setopt(c.URL, self.url)
-                c.setopt(c.FOLLOWLOCATION, True)
-                c.setopt(c.FAILONERROR, True)
-                c.setopt(c.NOPROGRESS, False)
-                c.setopt(c.XFERINFOFUNCTION, self.progress_cb)
-                c.setopt(c.WRITEDATA, file)
-                c.perform()
-                c.close()
+                try:
+                    c.setopt(c.URL, self.url)
+                    c.setopt(c.FOLLOWLOCATION, True)
+                    c.setopt(c.FAILONERROR, True)
+                    c.setopt(c.NOPROGRESS, False)
+                    c.setopt(c.XFERINFOFUNCTION, self.progress_cb)
+                    c.setopt(c.WRITEDATA, file)
+                    c.perform()
+                finally:
+                    c.close()
 
             if not self.checksum():
                 raise ValueError(_("Checksum doesn't match"))
