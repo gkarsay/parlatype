@@ -59,8 +59,9 @@ class WhisperDownloader(GObject.Object, Pt.Downloader):
         # https://pycurl.github.io/docs/latest/quickstart.html
         # https://curl.se/libcurl/c/easy_setopt_options.html
 
+        tempfile = self.dest + '.part'
         try:
-            with open(self.dest, 'wb') as file:
+            with open(tempfile, 'wb') as file:
                 c = pycurl.Curl()
                 try:
                     c.setopt(c.URL, self.url)
@@ -73,9 +74,10 @@ class WhisperDownloader(GObject.Object, Pt.Downloader):
                 finally:
                     c.close()
 
-            if not self.checksum():
+            if not self.checksum(tempfile):
                 raise ValueError(_("Checksum doesn't match"))
 
+            os.replace(tempfile, self.dest)
         except Exception as e:
             if isinstance(e, pycurl.error):
                 message = e.args[1]
@@ -110,9 +112,9 @@ class WhisperDownloader(GObject.Object, Pt.Downloader):
 
         task.run_in_thread(self.download)
 
-    def checksum(self):
+    def checksum(self, path):
         h = hashlib.sha256()
-        with open(self.dest, 'rb') as file:
+        with open(path, 'rb') as file:
             while True:
                 data = file.read(4096)
                 if len(data) == 0:
