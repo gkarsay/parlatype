@@ -45,12 +45,20 @@ class WhisperDownloader(GObject.Object, Pt.Downloader):
     def progress(self, *args):
         pass
 
+    def set_current_idle(self, value):
+        self.current = value
+        return GLib.SOURCE_REMOVE
+
+    def set_current(self, value):
+        GLib.idle_add(self.set_current_idle, value,
+                      priority=GLib.PRIORITY_DEFAULT)
+
     def progress_cb(self, download_total, download_done, upload_t, upload_d):
         if Gio.Cancellable.is_cancelled(self.cancellable):
             return 1
 
-        if download_done - self.current > 1000:
-            self.current = download_done;
+        if download_done - self.current > 64000:
+            self.set_current(download_done)
 
         return 0
 
@@ -65,7 +73,7 @@ class WhisperDownloader(GObject.Object, Pt.Downloader):
             if offset > self.size:
                 os.remove(tempfile)
                 offset = 0;
-            self.current = offset
+            self.set_current(offset)
 
             with open(tempfile, 'ab') as file:
                 c = pycurl.Curl()
@@ -83,7 +91,8 @@ class WhisperDownloader(GObject.Object, Pt.Downloader):
                 finally:
                     c.close()
 
-            self.current = self.size
+            self.set_current(self.size)
+
             if not self.checksum(tempfile):
                 raise ValueError(_("Checksum doesn't match"))
 
