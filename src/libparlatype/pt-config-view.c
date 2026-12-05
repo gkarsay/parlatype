@@ -131,7 +131,8 @@ pt_download_button_new (gchar *link)
 
   /* Translators: Fallback label for a download location */
   link_button = gtk_link_button_new_with_label (link, host ? host : _ ("Link"));
-  g_uri_unref (uri);
+
+  g_clear_pointer (&uri, g_uri_unref);
   return link_button;
 }
 
