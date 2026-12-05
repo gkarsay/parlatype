@@ -67,9 +67,6 @@ struct _PtConfigView
   gulong    conn_id_downloader;
   gulong    conn_id_download;
   gulong    conn_id_config;
-  GSource  *progress_source;
-
-  gboolean in_disposal;
 };
 
 enum
@@ -231,8 +228,10 @@ get_remaining_time (guint64 content_length,
     }
 }
 
-static gboolean
-update_download_progress (gpointer user_data)
+static void
+downloader_progress_cb (PtDownloader *downloader,
+                        GParamSpec   *spec,
+                        gpointer      user_data)
 {
   PtConfigView  *self = PT_CONFIG_VIEW (user_data);
   PtDownloadRow *row = PT_DOWNLOAD_ROW (self->download_row);
@@ -243,58 +242,25 @@ update_download_progress (gpointer user_data)
   char          *progress_label = NULL;
   char          *remaining_label = NULL;
 
-  if (self->in_disposal)
-    goto out;
+  g_assert (g_main_context_is_owner (NULL));
   g_object_get (self->downloader, "current", &received_bytes, NULL);
   progress = received_bytes / (float) self->download_total;
-  if (self->in_disposal)
-    goto out;
   pt_download_row_set_progress_bar (row, progress);
 
   received = g_format_size (received_bytes);
   total = g_format_size (self->download_total);
   progress_label = g_strdup_printf ("%s / %s", received, total);
-  if (self->in_disposal)
-    goto out;
   pt_download_row_set_progress_label (row, progress_label);
 
-  if (self->in_disposal)
-    goto out;
   remaining_label = get_remaining_time (self->download_total,
                                         received_bytes,
                                         pt_download_get_elapsed_time (self->download));
-  if (self->in_disposal)
-    goto out;
   pt_download_row_set_remaining_label (row, remaining_label);
 
-out:
   g_free (progress_label);
   g_free (remaining_label);
   g_free (total);
   g_free (received);
-
-  g_source_destroy (self->progress_source);
-  g_source_unref (self->progress_source);
-  self->progress_source = NULL;
-
-  return G_SOURCE_REMOVE;
-}
-
-static void
-downloader_progress_cb (PtDownloader *downloader,
-                        GParamSpec   *spec,
-                        gpointer      user_data)
-{
-  PtConfigView *self = PT_CONFIG_VIEW (user_data);
-
-  /* Skip this update, if source is currently dispatched */
-  if (self->progress_source != NULL || self->in_disposal)
-    return;
-
-  self->progress_source = g_idle_source_new ();
-  g_source_set_callback (self->progress_source, (GSourceFunc) update_download_progress, self, NULL);
-  g_source_set_static_name (self->progress_source, "progress-update-source");
-  g_source_attach (self->progress_source, NULL);
 }
 
 static void
@@ -389,7 +355,6 @@ pt_config_view_dispose (GObject *object)
 {
   PtConfigView *self = PT_CONFIG_VIEW (object);
 
-  self->in_disposal = TRUE;
   g_clear_signal_handler (&self->conn_id_downloader, self->downloader);
   g_clear_signal_handler (&self->conn_id_config, self->config);
   if (self->download != NULL)
@@ -397,8 +362,8 @@ pt_config_view_dispose (GObject *object)
       g_clear_signal_handler (&self->conn_id_download, self->download);
       g_clear_object (&self->download);
     }
-  g_binding_unbind (self->binding1);
-  g_binding_unbind (self->binding2);
+  g_clear_pointer (&self->binding1, g_binding_unbind);
+  g_clear_pointer (&self->binding2, g_binding_unbind);
   g_clear_object (&self->config);
   gtk_widget_dispose_template (GTK_WIDGET (self), PT_TYPE_CONFIG_VIEW);
 
@@ -501,8 +466,6 @@ static void
 pt_config_view_init (PtConfigView *self)
 {
   gtk_widget_init_template (GTK_WIDGET (self));
-
-  self->in_disposal = FALSE;
 }
 
 static void
