@@ -1,4 +1,17 @@
-# whisper_downloader.py
+# Copyright 2026 Gabor Karsay <gabor.karsay@gmx.at>
+#
+# This program is free software: you can redistribute it and/or
+# modify it under the terms of the GNU General Public License as published
+# by the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+# See the GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License along
+# with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import gi
 import pycurl
@@ -42,16 +55,10 @@ class WhisperDownloader(GObject.Object, Pt.Downloader):
         return 0
 
     def download(self, task, other_self, user_data, cancellable):
-        '''
-        print("self: ", self)
-        print("task: ", task)
-        print("other_self: ", other_self)
-        print("data: ", user_data)
-        print("cancellable: ", cancellable)
-        '''
 
         # https://pycurl.github.io/docs/latest/quickstart.html
         # https://curl.se/libcurl/c/easy_setopt_options.html
+
         try:
             with open(self.dest, 'wb') as file:
                 c = pycurl.Curl()
@@ -84,12 +91,6 @@ class WhisperDownloader(GObject.Object, Pt.Downloader):
         return result.propagate_boolean()
 
     def do_download_async(self, cancellable, callback, userdata):
-        '''
-        print("download_async: self: ", self)
-        print("download_async: cancellable: ", cancellable)
-        print("download_async: callback: ", callback)
-        print("download_async: userdata: ", userdata)
-        '''
         self.cancellable = cancellable
         task = Gio.Task.new(self, cancellable, callback)
 
@@ -107,17 +108,9 @@ class WhisperDownloader(GObject.Object, Pt.Downloader):
             task.return_error(error)
             return
 
-        '''
-        print("downloading " + self.url)
-        print("saving to " + self.dest)
-        print("checksum " + self.sha256)
-        print("size {}".format(self.size))
-        '''
-
         task.run_in_thread(self.download)
 
     def checksum(self):
-        print("checking sum...")
         h = hashlib.sha256()
         with open(self.dest, 'rb') as file:
             while True:
