@@ -63,8 +63,12 @@ class WhisperDownloader(GObject.Object, Pt.Downloader):
                 c.setopt(c.WRITEDATA, file)
                 c.perform()
                 c.close()
-        except pycurl.error as e:
-            error = GLib.Error(e.args[1], "g-io-error-quark", Gio.IOErrorEnum.FAILED)
+        except Exception as e:
+            if isinstance(e, pycurl.error):
+                message = e.args[1]
+            else:
+                message = str(e)
+            error = GLib.Error(message, "g-io-error-quark", Gio.IOErrorEnum.FAILED)
             task.return_error(error)
             return
 
