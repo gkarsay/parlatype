@@ -62,7 +62,11 @@ class WhisperDownloader(GObject.Object, Pt.Downloader):
         tempfile = self.dest + '.part'
         try:
             offset = os.path.getsize(tempfile) if os.path.exists(tempfile) else 0
+            if offset > self.size:
+                os.remove(tempfile)
+                offset = 0;
             self.current = offset
+
             with open(tempfile, 'ab') as file:
                 c = pycurl.Curl()
                 try:
@@ -71,6 +75,7 @@ class WhisperDownloader(GObject.Object, Pt.Downloader):
                     c.setopt(c.FAILONERROR, True)
                     c.setopt(c.NOPROGRESS, False)
                     c.setopt(c.XFERINFOFUNCTION, self.progress_cb)
+                    c.setopt(c.MAXFILESIZE_LARGE, self.size)
                     c.setopt(c.WRITEDATA, file)
                     if offset:
                         c.setopt(c.RESUME_FROM_LARGE, offset)
