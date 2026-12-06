@@ -188,6 +188,7 @@ pt_download_dispose (GObject *object)
   peas_engine_unload_plugin (self->engine, self->plugin_info);
   g_cancellable_cancel (self->cancellable);
   g_clear_object (&self->cancellable);
+  g_clear_object (&self->downloader);
   if (self->timer != NULL)
     {
       g_timer_destroy (self->timer);
