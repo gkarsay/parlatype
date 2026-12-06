@@ -55,12 +55,13 @@ is_installed_cb (PtConfig   *config,
                  gpointer    user_data)
 {
   PtPrefsInstallRow *self = PT_PREFS_INSTALL_ROW (user_data);
-
-  gchar *title, *subtitle;
+  const gchar       *title;
+  const gchar       *subtitle;
+  gboolean           old_installed = self->installed;
 
   g_free (self->current_path);
   self->current_path = g_strdup (pt_config_get_base_folder (self->config));
-  self->installed = self->current_path && self->current_path[0] && pt_config_is_installed (self->config);
+  self->installed = pt_config_is_installed (self->config);
 
   if (self->installed)
     {
@@ -75,6 +76,11 @@ is_installed_cb (PtConfig   *config,
 
   adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self), title);
   adw_action_row_set_subtitle (ADW_ACTION_ROW (self), subtitle);
+
+  if (self->installed != old_installed)
+    {
+      g_object_notify_by_pspec (G_OBJECT (self), props[PROP_INSTALLED]);
+    }
 }
 
 static void
@@ -102,16 +108,6 @@ dialog_open_cb (GObject      *source,
 
   if (pt_config_set_base_folder (self->config, path))
     {
-      if (g_strcmp0 (path, self->current_path) != 0)
-        {
-          g_free (self->current_path);
-          self->current_path = g_strdup (path);
-        }
-      if (!self->installed)
-        {
-          self->installed = TRUE;
-          g_object_notify_by_pspec (G_OBJECT (self), props[PROP_INSTALLED]);
-        }
       is_installed_cb (self->config, NULL, self);
     }
   else
@@ -296,6 +292,8 @@ pt_prefs_install_row_class_init (PtPrefsInstallRowClass *klass)
 GtkWidget *
 pt_prefs_install_row_new (PtConfig *config)
 {
+  g_return_val_if_fail (PT_IS_CONFIG (config), NULL);
+
   return GTK_WIDGET (g_object_new (PT_TYPE_PREFS_INSTALL_ROW,
                                    "config", config,
                                    NULL));
