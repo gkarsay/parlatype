@@ -30,10 +30,11 @@ struct _PtPrefsInstallRow
 {
   AdwActionRow parent;
 
-  PtConfig  *config;
-  gboolean   installed;
-  gchar     *current_path;
-  GtkWindow *parent_window;
+  PtConfig     *config;
+  gboolean      installed;
+  gchar        *current_path;
+  GtkWindow    *parent_window;
+  GCancellable *cancellable;
 
   gulong conn_id;
 };
@@ -88,22 +89,35 @@ dialog_open_cb (GObject      *source,
                 GAsyncResult *result,
                 gpointer      user_data)
 {
-  PtPrefsInstallRow *self = PT_PREFS_INSTALL_ROW (user_data);
-  GFile             *folder;
-  gchar             *path = NULL;
-  GtkAlertDialog    *alert;
+  PtPrefsInstallRow *self;
+  g_autofree char   *path = NULL;
+  g_autoptr (GFile) folder = NULL;
+  g_autoptr (GtkAlertDialog) alert = NULL;
+  g_autoptr (GError) error = NULL;
 
   folder = gtk_file_dialog_select_folder_finish (GTK_FILE_DIALOG (source),
                                                  result,
-                                                 NULL);
+                                                 &error);
 
-  if (folder)
+  if (error != NULL)
     {
-      path = g_file_get_path (folder);
-      g_object_unref (folder);
+      if (g_error_matches (error, GTK_DIALOG_ERROR, GTK_DIALOG_ERROR_DISMISSED) ||
+          g_error_matches (error, GTK_DIALOG_ERROR, GTK_DIALOG_ERROR_CANCELLED))
+        {
+          return;
+        }
+      self = PT_PREFS_INSTALL_ROW (user_data);
+      alert = gtk_alert_dialog_new (_ ("Error"));
+      gtk_alert_dialog_set_detail (alert, error->message);
+      gtk_alert_dialog_show (alert, self->parent_window);
+      return;
     }
 
-  if (!path)
+  self = PT_PREFS_INSTALL_ROW (user_data);
+  if (folder != NULL)
+    path = g_file_get_path (folder);
+
+  if (path == NULL)
     return;
 
   if (pt_config_set_base_folder (self->config, path))
@@ -116,10 +130,7 @@ dialog_open_cb (GObject      *source,
       gtk_alert_dialog_set_detail (alert,
                                    _ ("The chosen folder does not contain data for this configuration."));
       gtk_alert_dialog_show (alert, self->parent_window);
-      g_object_unref (alert);
     }
-
-  g_free (path);
 }
 
 static void
@@ -143,7 +154,7 @@ folder_button_clicked_cb (GtkButton *widget,
   gtk_file_dialog_set_initial_folder (dialog, initial_folder);
 
   gtk_file_dialog_select_folder (dialog, self->parent_window,
-                                 NULL, /* cancellable */
+                                 self->cancellable,
                                  dialog_open_cb,
                                  self);
 
@@ -180,6 +191,8 @@ pt_prefs_install_row_dispose (GObject *object)
 {
   PtPrefsInstallRow *self = PT_PREFS_INSTALL_ROW (object);
 
+  g_cancellable_cancel (self->cancellable);
+  g_clear_object (&self->cancellable);
   g_clear_signal_handler (&self->conn_id, self->config);
   g_clear_object (&self->config);
   gtk_widget_dispose_template (GTK_WIDGET (self), PT_TYPE_PREFS_INSTALL_ROW);
@@ -241,6 +254,7 @@ static void
 pt_prefs_install_row_init (PtPrefsInstallRow *self)
 {
   gtk_widget_init_template (GTK_WIDGET (self));
+  self->cancellable = g_cancellable_new ();
 }
 
 static void
