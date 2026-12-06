@@ -144,7 +144,7 @@ ptp_whisper_finalize_utt (PtpWhisper *self)
 {
   if (whisper_full_parallel (self->whisper_ctx, self->wparams, self->buffer, self->buffer_index, 1) != 0)
     {
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_ERROR,
+      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_CRITICAL,
                         "MESSAGE", "failed to process audio");
       return;
     }
@@ -172,7 +172,7 @@ new_sample_cb (GstAppSink *sink,
     {
       if (whisper_full (self->whisper_ctx, self->wparams, self->buffer, self->buffer_index) != 0)
         {
-          g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_ERROR,
+          g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_CRITICAL,
                             "MESSAGE", "failed to process audio");
           gst_buffer_unmap (buffer, &info);
           gst_sample_unref (sample);

@@ -189,7 +189,7 @@ pt_player_seek_internal_locked (PtPlayer *self)
       state_ret = gst_element_set_state (self->play, GST_STATE_PAUSED);
       if (state_ret == GST_STATE_CHANGE_FAILURE)
         {
-          g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_ERROR,
+          g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_CRITICAL,
                             "MESSAGE", "Failed to seek");
           /* on error */
         }
@@ -512,7 +512,7 @@ bus_call (GstBus     *bus,
                     state_ret = gst_element_set_state (self->play, GST_STATE_PLAYING);
                     if (state_ret == GST_STATE_CHANGE_FAILURE)
                       {
-                        g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_ERROR,
+                        g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_CRITICAL,
                                           "MESSAGE", "Failed to play");
                       }
                   }
