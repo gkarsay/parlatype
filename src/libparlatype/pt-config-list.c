@@ -557,6 +557,8 @@ pt_config_list_constructed (GObject *object)
 {
   PtConfigList *self = PT_CONFIG_LIST (object);
 
+  G_OBJECT_CLASS (pt_config_list_parent_class)->constructed (object);
+
   pt_config_list_load_active_from_settings (self);
 
   if (pt_utils_upgraded ())
@@ -576,8 +578,6 @@ pt_config_list_constructed (GObject *object)
     {
       create_file_list (self);
     }
-
-  G_OBJECT_CLASS (pt_config_list_parent_class)->constructed (object);
 }
 
 static void

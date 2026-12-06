@@ -2211,6 +2211,8 @@ pt_player_constructed (GObject *object)
 {
   PtPlayer *self = PT_PLAYER (object);
 
+  G_OBJECT_CLASS (pt_player_parent_class)->constructed (object);
+
   /* Setup pipeline */
   self->play = _pt_make_element ("playbin3", "play", NULL);
   self->scaletempo = _pt_make_element ("scaletempo", "tempo", NULL);
@@ -2230,8 +2232,6 @@ pt_player_constructed (GObject *object)
   /* Forward current-uri changes */
   g_signal_connect (G_OBJECT (self->play),
                     "notify::current-uri", G_CALLBACK (uri_changed), self);
-
-  G_OBJECT_CLASS (pt_player_parent_class)->constructed (object);
 }
 
 static void

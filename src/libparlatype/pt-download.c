@@ -247,6 +247,8 @@ pt_download_constructed (GObject *object)
 {
   PtDownload *self = PT_DOWNLOAD (object);
 
+  G_OBJECT_CLASS (pt_download_parent_class)->constructed (object);
+
   self->plugin_info = peas_engine_get_plugin_info (self->engine, self->plugin_name);
 
   g_assert (PEAS_IS_PLUGIN_INFO (self->plugin_info));
@@ -256,8 +258,6 @@ pt_download_constructed (GObject *object)
                                                                   self->plugin_info,
                                                                   PT_TYPE_DOWNLOADER,
                                                                   NULL));
-
-  G_OBJECT_CLASS (pt_download_parent_class)->constructed (object);
 }
 
 static void

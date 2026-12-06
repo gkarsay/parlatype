@@ -199,10 +199,10 @@ pt_model_dialog_constructed (GObject *object)
 {
   PtModelDialog *self = PT_MODEL_DIALOG (object);
 
+  G_OBJECT_CLASS (pt_model_dialog_parent_class)->constructed (object);
+
   items_changed_cb (G_LIST_MODEL (self->config_list), 0, 1, 0, self);
   self->list_handler = g_signal_connect (self->config_list, "items-changed", G_CALLBACK (items_changed_cb), self);
-
-  G_OBJECT_CLASS (pt_model_dialog_parent_class)->constructed (object);
 }
 
 static void
