@@ -352,6 +352,9 @@ pt_config_set_name (PtConfig    *self,
  * @name: the new base folder
  *
  * Sets the configuration’s base folder.
+ * @name can be NULL or an empty string to reset the base folder.
+ *
+ * If set to a folder it must contain model data, otherwise this returns FALSE.
  *
  * Returns: TRUE on success, otherwise FALSE
  *
@@ -363,6 +366,7 @@ pt_config_set_base_folder (PtConfig    *self,
 {
   gboolean result;
   gboolean installed;
+  char    *old_name;
 
   g_return_val_if_fail (PT_IS_CONFIG (self), FALSE);
   g_return_val_if_fail (self->is_valid, FALSE);
@@ -370,13 +374,22 @@ pt_config_set_base_folder (PtConfig    *self,
   if (name == NULL)
     name = "";
 
+  old_name = g_strdup (pt_config_get_base_folder (self));
+
   result = pt_config_set_string (self, "Model", "BaseFolder", name);
   if (result)
     {
       g_free (self->base_folder);
       self->base_folder = g_strdup (name);
       installed = pt_config_verify_install (self);
-      if (installed != self->is_installed)
+
+      if (!installed && g_strcmp0 (name, "") != 0)
+        {
+          g_free (self->base_folder);
+          self->base_folder = g_strdup (old_name);
+          result = FALSE;
+        }
+      else if (installed != self->is_installed)
         {
           self->is_installed = installed;
           g_object_notify_by_pspec (G_OBJECT (self),
@@ -384,6 +397,7 @@ pt_config_set_base_folder (PtConfig    *self,
         }
     }
 
+  g_free (old_name);
   return result;
 }
 

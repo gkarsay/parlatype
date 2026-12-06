@@ -95,18 +95,6 @@ main_methods (void)
   base = pt_config_get_base_folder (config);
   g_assert_cmpstr (base, ==, "/home/me/model");
 
-  /* Change base folder */
-  success = pt_config_set_base_folder (config, "/home/me/somewhere_else");
-  g_assert_true (success);
-  base = pt_config_get_base_folder (config);
-  g_assert_cmpstr (base, ==, "/home/me/somewhere_else");
-
-  /* Reset base folder again for future tests */
-  success = pt_config_set_base_folder (config, "/home/me/model");
-  g_assert_true (success);
-  base = pt_config_get_base_folder (config);
-  g_assert_cmpstr (base, ==, "/home/me/model");
-
   id = pt_config_get_id (config);
   g_assert_cmpstr (id, ==, "config-test");
 
@@ -129,6 +117,91 @@ main_methods (void)
   g_object_unref (config);
   g_object_unref (testfile);
   g_free (testpath);
+}
+
+static void
+base_folder (void)
+{
+  PtConfig    *config;
+  GFile       *sourcefile, *testfile;
+  char        *config_path;
+  char        *sourcepath, *testpath;
+  char        *modelfolderpath, *modelfilepath;
+  const gchar *base;
+  gboolean     installed, success;
+  GError      *error = NULL;
+
+  /* Setup testbed */
+
+  config_path = g_build_filename (g_get_user_config_dir (), "parlatype", NULL);
+  g_assert_cmpint (g_mkdir_with_parents (config_path, 0700), ==, 0);
+  testpath = g_build_filename (config_path, "config-basefolder-test.asr", NULL);
+  testfile = g_file_new_for_path (testpath);
+
+  sourcepath = g_test_build_filename (G_TEST_DIST, "data", "config-basefolder-test.asr", NULL);
+  sourcefile = g_file_new_for_path (sourcepath);
+  if (!g_file_copy (sourcefile, testfile, G_FILE_COPY_NONE, NULL, NULL, NULL, &error))
+    {
+      g_printerr ("%s\n", error->message);
+      g_error_free (error);
+      g_assert_true (FALSE);
+    }
+
+  modelfolderpath = g_build_filename (g_get_user_data_dir (), "parlatype", "config-basefolder-test", NULL);
+  g_assert_cmpint (g_mkdir_with_parents (modelfolderpath, 0700), ==, 0);
+  modelfilepath = g_build_filename (modelfolderpath, "model.bin", NULL);
+  if (!g_file_set_contents (modelfilepath, "test", -1, &error))
+    {
+      g_printerr ("%s\n", error->message);
+      g_error_free (error);
+      g_assert_true (FALSE);
+    }
+
+  g_free (config_path);
+  g_free (sourcepath);
+  g_object_unref (sourcefile);
+  g_free (testpath);
+  g_free (modelfilepath);
+
+  /* Actual test */
+
+  config = pt_config_new (testfile);
+  g_object_unref (testfile);
+
+  /* Base folder is initially set to the path specified in key file.
+   * There is no check whether the model is actually installed there. */
+  base = pt_config_get_base_folder (config);
+  g_assert_cmpstr (base, ==, "/home/me/model");
+
+  installed = pt_config_is_installed (config);
+  g_assert_false (installed);
+
+  /* Base folder can not be changed to a folder without model data. */
+  success = pt_config_set_base_folder (config, "/home/me/somewhere_else");
+  g_assert_false (success);
+  base = pt_config_get_base_folder (config);
+  g_assert_cmpstr (base, ==, "/home/me/model");
+
+  /* Base folder can be reset with NULL. */
+  success = pt_config_set_base_folder (config, NULL);
+  g_assert_true (success);
+  base = pt_config_get_base_folder (config);
+  g_assert_cmpstr (base, ==, "");
+
+  /* Base folder can be set to folder with model data. */
+  success = pt_config_set_base_folder (config, modelfolderpath);
+  g_assert_true (success);
+  base = pt_config_get_base_folder (config);
+  g_assert_cmpstr (base, ==, modelfolderpath);
+
+  /* Base folder can be reset with "". */
+  success = pt_config_set_base_folder (config, "");
+  g_assert_true (success);
+  base = pt_config_get_base_folder (config);
+  g_assert_cmpstr (base, ==, "");
+
+  g_object_unref (config);
+  g_free (modelfolderpath);
 }
 
 static void
@@ -377,10 +450,11 @@ no_download_size (void)
 int
 main (int argc, char *argv[])
 {
-  g_test_init (&argc, &argv, NULL);
+  g_test_init (&argc, &argv, G_TEST_OPTION_ISOLATE_DIRS, NULL);
 
   g_test_add_func ("/config/construct", construct);
   g_test_add_func ("/config/main_methods", main_methods);
+  g_test_add_func ("/config/base_folder", base_folder);
   g_test_add_func ("/config/unknown_language", unknown_language);
   g_test_add_func ("/config/crafted_valid", crafted_valid);
   g_test_add_func ("/config/dist_valid", dist_valid);

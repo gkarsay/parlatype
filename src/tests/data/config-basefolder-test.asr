@@ -1,0 +1,15 @@
+[Model]
+Version=1.0
+Name=Test Model
+Plugin=unknown-plugin
+BaseFolder=/home/me/model
+Language=de
+URL=
+
+[Files]
+File=model.bin
+
+[Parameters]
+Number=42
+String=Some String
+Boolean=true
