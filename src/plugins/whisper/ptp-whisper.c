@@ -174,6 +174,8 @@ new_sample_cb (GstAppSink *sink,
         {
           g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_ERROR,
                             "MESSAGE", "failed to process audio");
+          gst_buffer_unmap (buffer, &info);
+          gst_sample_unref (sample);
           return GST_FLOW_ERROR;
         }
       ptp_whisper_get_segment_text (self);
