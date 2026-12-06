@@ -68,7 +68,7 @@ struct _PtpWhisper
 typedef struct
 {
   PtpWhisper *self;
-  const char *text;
+  char       *text;
 } TextData;
 
 enum
@@ -108,7 +108,8 @@ static gboolean
 insert_text_cb (TextData *data)
 {
   pt_text_view_insert_asr_final (data->self->text_view, (void *) data->text);
-  g_slice_free (TextData, data);
+  g_free (data->text);
+  g_free (data);
   return G_SOURCE_REMOVE;
 }
 
@@ -133,7 +134,7 @@ ptp_whisper_get_segment_text (PtpWhisper *self)
       // pt_text_view_insert_timestamp (self->text_view, (int)t0 * 10);
       data = g_new (TextData, 1);
       data->self = self;
-      data->text = text;
+      data->text = g_strdup (text);
       self->source_handler = g_idle_add (G_SOURCE_FUNC (insert_text_cb), data);
     }
 }
