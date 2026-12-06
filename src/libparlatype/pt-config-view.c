@@ -28,16 +28,12 @@
 
 #include "pt-config-view.h"
 
-#include "pt-config-list.h"
 #include "pt-download-row.h"
 #include "pt-downloader.h"
-#include "pt-preferences.h"
 #include "pt-prefs-install-row.h"
 #include "pt-utils.h"
 
 #include <glib/gi18n.h>
-#include <gtk/gtk.h>
-#include <libpeas.h>
 #include <parlatype.h>
 
 struct _PtConfigView
@@ -45,7 +41,6 @@ struct _PtConfigView
   AdwBin parent_instance;
 
   PtConfig     *config;
-  PtConfigList *config_list;
   PtDownload   *download;
   PtDownloader *downloader;
 
@@ -73,7 +68,6 @@ enum
 {
   PROP_0,
   PROP_CONFIG,
-  PROP_CONFIG_LIST,
   N_PROPERTIES
 };
 
@@ -169,23 +163,6 @@ add_info_row (PtConfigView *self,
   adw_action_row_set_subtitle (ADW_ACTION_ROW (row), subtitle);
   gtk_widget_add_css_class (row, "property");
   adw_preferences_group_add (self->info_group, row);
-}
-
-/**
- * pt_config_view_set_config_list:
- * @self: a `PtConfigView`
- * @config_list: a `PtConfigList`
- *
- * Needs to be set before operating on configs.
- */
-void
-pt_config_view_set_config_list (PtConfigView *self,
-                                PtConfigList *config_list)
-{
-  g_return_if_fail (PT_IS_CONFIG_VIEW (self));
-  g_return_if_fail (PT_IS_CONFIG_LIST (config_list));
-
-  self->config_list = config_list;
 }
 
 /* from ephy-download-widget.c */
@@ -343,9 +320,6 @@ pt_config_view_set_property (GObject      *object,
       g_clear_object (&self->config);
       self->config = g_value_dup_object (value);
       break;
-    case PROP_CONFIG_LIST:
-      self->config_list = g_value_get_object (value);
-      break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, property_id, pspec);
       break;
@@ -384,6 +358,8 @@ pt_config_view_constructed (GObject *object)
   GtkWidget           *url2_row;
   GtkWidget           *link;
   GtkWidget           *install_row;
+
+  G_OBJECT_CLASS (pt_config_view_parent_class)->constructed (object);
 
   self->binding1 = g_object_bind_property (self->config, "name",
                                            self->title, "label",
@@ -460,8 +436,6 @@ pt_config_view_constructed (GObject *object)
   self->conn_id_config = g_signal_connect (self->config, "notify::is-installed",
                                            G_CALLBACK (installed_cb), self);
   installed_cb (self->config, NULL, self);
-
-  G_OBJECT_CLASS (pt_config_view_parent_class)->constructed (object);
 }
 
 static void
@@ -506,17 +480,6 @@ pt_config_view_class_init (PtConfigViewClass *klass)
           PT_TYPE_CONFIG,
           G_PARAM_WRITABLE | G_PARAM_CONSTRUCT_ONLY | G_PARAM_STATIC_STRINGS);
 
-  /**
-   * PtConfigView:config-list:
-   *
-   * A reference on a PtPlayer is needed, so that ASR plugins get audio input.
-   */
-  obj_properties[PROP_CONFIG_LIST] =
-      g_param_spec_object (
-          "config-list", NULL, NULL,
-          PT_TYPE_CONFIG_LIST,
-          G_PARAM_WRITABLE | G_PARAM_CONSTRUCT_ONLY | G_PARAM_STATIC_STRINGS);
-
   g_object_class_install_properties (
       G_OBJECT_CLASS (klass),
       N_PROPERTIES,
@@ -526,20 +489,17 @@ pt_config_view_class_init (PtConfigViewClass *klass)
 /**
  * pt_config_view_new:
  * @config: a `PtConfig`
- * @config_list: xxx
  *
  * Creates a `PtConfigView` for a particular config to be shown in `PtModelDialog`.
  *
  * Returns: a newly created `PtConfigView`.
  */
 PtConfigView *
-pt_config_view_new (PtConfig     *config,
-                    PtConfigList *config_list)
+pt_config_view_new (PtConfig *config)
 {
   g_return_val_if_fail (PT_IS_CONFIG (config), NULL);
 
   return g_object_new (PT_TYPE_CONFIG_VIEW,
                        "config", config,
-                       "config-list", config_list,
                        NULL);
 }

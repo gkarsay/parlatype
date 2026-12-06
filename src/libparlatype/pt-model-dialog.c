@@ -109,7 +109,7 @@ pt_model_dialog_set_content (PtModelDialog *self)
   else
     {
       PtConfig *config = pt_config_item_get_config (PT_CONFIG_ITEM (item));
-      content_view = GTK_WIDGET (pt_config_view_new (config, self->config_list));
+      content_view = GTK_WIDGET (pt_config_view_new (config));
     }
 
   page = adw_navigation_page_new (content_view, "Title");
