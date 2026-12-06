@@ -143,20 +143,14 @@ base_folder (void)
 
   sourcepath = g_test_build_filename (G_TEST_DIST, "data", "config-basefolder-test.asr", NULL);
   sourcefile = g_file_new_for_path (sourcepath);
-  if (!g_file_copy (sourcefile, testfile, G_FILE_COPY_NONE, NULL, NULL, NULL, &error))
-    {
-      g_printerr ("%s\n", error->message);
-      g_assert_true (FALSE);
-    }
+  g_file_copy (sourcefile, testfile, G_FILE_COPY_NONE, NULL, NULL, NULL, &error);
+  g_assert_no_error (error);
 
   modelfolderpath = g_build_filename (g_get_user_data_dir (), "parlatype", "config-basefolder-test", NULL);
   g_assert_cmpint (g_mkdir_with_parents (modelfolderpath, 0700), ==, 0);
   modelfilepath = g_build_filename (modelfolderpath, "model.bin", NULL);
-  if (!g_file_set_contents (modelfilepath, "test", -1, &error))
-    {
-      g_printerr ("%s\n", error->message);
-      g_assert_true (FALSE);
-    }
+  g_file_set_contents (modelfilepath, "test", -1, &error);
+  g_assert_no_error (error);
 
   /* Actual test */
 
