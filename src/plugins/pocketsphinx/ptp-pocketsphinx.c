@@ -208,6 +208,7 @@ new_sample_cb (GstAppSink *sink,
   GstBuffer *buffer = gst_sample_get_buffer (sample);
   GstMapInfo info;
   gboolean   in_speech;
+  TextData  *data;
 
   if (!gst_buffer_map (buffer, &info, GST_MAP_READ))
     {
@@ -253,7 +254,7 @@ new_sample_cb (GstAppSink *sink,
             {
               g_free (self->last_result);
               self->last_result = g_strdup (hyp);
-              TextData *data = g_new (TextData, 1);
+              data = g_new (TextData, 1);
               data->self = self;
               data->text = g_strdup (hyp);
               data->final = FALSE;
@@ -289,18 +290,19 @@ ptp_pocketsphinx_start (PtSpeechRecognizer *recognizer)
 }
 
 static void
-ptp_pocketsphinx_load (PtSpeechRecognizer *pt_speech_recognizer,
-                       PtPlayer           *player,
-                       PtTextView         *text_view,
-                       GtkWidget          *options_box)
+ptp_pocketsphinx_load (PtSpeechRecognizer  *pt_speech_recognizer,
+                       PtPlayer            *player,
+                       PtTextView          *text_view,
+                       AdwPreferencesGroup *options_box)
 {
+  PtpPocketsphinx *self;
+  GstCaps         *caps;
+
   g_return_if_fail (PT_IS_SPEECH_RECOGNIZER (pt_speech_recognizer));
   g_return_if_fail (PT_IS_PLAYER (player));
   g_return_if_fail (PT_IS_TEXT_VIEW (text_view));
 
-  PtpPocketsphinx *self = PTP_POCKETSPHINX (pt_speech_recognizer);
-  GstCaps         *caps;
-
+  self = PTP_POCKETSPHINX (pt_speech_recognizer);
   self->player = player;
   self->text_view = text_view;
   self->appsink = pt_player_get_appsink (self->player);
