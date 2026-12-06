@@ -422,7 +422,6 @@ pt_app_load_builtin_plugins (PtApp *app)
 
       g_object_unref (plugin_info);
     }
-  g_object_unref (engine);
 }
 
 static void
