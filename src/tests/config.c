@@ -122,14 +122,17 @@ main_methods (void)
 static void
 base_folder (void)
 {
-  PtConfig    *config;
-  GFile       *sourcefile, *testfile;
-  char        *config_path;
-  char        *sourcepath, *testpath;
-  char        *modelfolderpath, *modelfilepath;
+  g_autoptr (PtConfig) config = NULL;
+  g_autoptr (GFile) sourcefile = NULL;
+  g_autoptr (GFile) testfile = NULL;
+  g_autofree char *config_path = NULL;
+  g_autofree char *sourcepath = NULL;
+  g_autofree char *testpath = NULL;
+  g_autofree char *modelfolderpath = NULL;
+  g_autofree char *modelfilepath = NULL;
+  g_autoptr (GError) error = NULL;
   const gchar *base;
   gboolean     installed, success;
-  GError      *error = NULL;
 
   /* Setup testbed */
 
@@ -143,7 +146,6 @@ base_folder (void)
   if (!g_file_copy (sourcefile, testfile, G_FILE_COPY_NONE, NULL, NULL, NULL, &error))
     {
       g_printerr ("%s\n", error->message);
-      g_error_free (error);
       g_assert_true (FALSE);
     }
 
@@ -153,20 +155,12 @@ base_folder (void)
   if (!g_file_set_contents (modelfilepath, "test", -1, &error))
     {
       g_printerr ("%s\n", error->message);
-      g_error_free (error);
       g_assert_true (FALSE);
     }
-
-  g_free (config_path);
-  g_free (sourcepath);
-  g_object_unref (sourcefile);
-  g_free (testpath);
-  g_free (modelfilepath);
 
   /* Actual test */
 
   config = pt_config_new (testfile);
-  g_object_unref (testfile);
 
   /* Base folder is initially set to the path specified in key file.
    * There is no check whether the model is actually installed there. */
@@ -199,9 +193,6 @@ base_folder (void)
   g_assert_true (success);
   base = pt_config_get_base_folder (config);
   g_assert_cmpstr (base, ==, "");
-
-  g_object_unref (config);
-  g_free (modelfolderpath);
 }
 
 static void
