@@ -15,6 +15,7 @@
  */
 
 #define G_LOG_DOMAIN "ptp-whisper"
+#define BUFFER_ELEMENTS 160000
 
 #include "config.h"
 
@@ -32,7 +33,6 @@ struct _PtpWhisper
 {
   GObject parent_instance;
 
-  PtPlayer            *player;
   PtTextView          *text_view;
   GstElement          *appsink;
   AdwPreferencesGroup *options_group;
@@ -51,18 +51,7 @@ struct _PtpWhisper
   gulong   sample_handler, eos_handler;
 
   GtkWidget *lang_switcher;
-
-  /* Voice Activity Detection (VAD) */
-  gint    quiet_bufs;
-  gdouble silence_threshold;
-
-  guint64      silence_time;
-  gint         vad_min_silence;
-  gboolean     in_speech;
-  GstClockTime last_result_time; /* timestamp of last partial result */
-
-  char *result;
-  uint  source_handler;
+  uint       source_handler;
 };
 
 typedef struct
@@ -166,9 +155,9 @@ new_sample_cb (GstAppSink *sink,
     {
       gst_sample_unref (sample);
       return GST_FLOW_ERROR;
-    };
+    }
 
-  if (self->buffer_index >= 160000 - info.size * 2)
+  if (self->buffer_index >= BUFFER_ELEMENTS - info.size * 2)
     {
       if (whisper_full (self->whisper_ctx, self->wparams, self->buffer, self->buffer_index) != 0)
         {
@@ -181,9 +170,9 @@ new_sample_cb (GstAppSink *sink,
       ptp_whisper_get_segment_text (self);
       self->buffer_index = 0;
     }
+  raw_ptr = (gint16 *) info.data;
   for (uint i = 0; i < info.size / sizeof (gint16); i++)
     {
-      raw_ptr = (gint16 *) info.data;
       self->buffer[self->buffer_index] = raw_ptr[i] / 32768.0;
       self->buffer_index += 1;
     }
@@ -259,10 +248,9 @@ ptp_whisper_load (PtSpeechRecognizer  *recognizer,
   g_return_if_fail (PT_IS_TEXT_VIEW (text_view));
   g_return_if_fail (ADW_IS_PREFERENCES_GROUP (options_group));
 
-  self->player = player;
   self->text_view = text_view;
   self->options_group = g_object_ref (options_group);
-  self->appsink = pt_player_get_appsink (self->player);
+  self->appsink = pt_player_get_appsink (player);
   caps = gst_caps_new_simple ("audio/x-raw",
                               "format", G_TYPE_STRING, GST_AUDIO_NE (S16),
                               "channels", G_TYPE_INT, 1,
@@ -272,7 +260,7 @@ ptp_whisper_load (PtSpeechRecognizer  *recognizer,
 
   self->lang_switcher = adw_combo_row_new ();
   adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->lang_switcher), "Language");
-  adw_preferences_group_add (ADW_PREFERENCES_GROUP (self->options_group), self->lang_switcher);
+  adw_preferences_group_add (self->options_group, self->lang_switcher);
 
   lang_list = gtk_string_list_new (NULL);
 
@@ -404,13 +392,9 @@ ptp_whisper_dispose (GObject *object)
 static void
 ptp_whisper_init (PtpWhisper *self)
 {
-  self->in_speech = FALSE;
   self->model_loaded = FALSE;
   self->busy = FALSE;
-  self->silence_time = 0;
-  self->last_result_time = GST_CLOCK_TIME_NONE;
-  self->buffer = g_new0 (float, 160000);
-  self->buffer_index = 0;
+  self->buffer = g_new0 (float, BUFFER_ELEMENTS);
   ggml_backend_load_all ();
 }
 
@@ -440,7 +424,7 @@ ptp_whisper_class_init (PtpWhisperClass *klass)
   obj_properties[PROP_BUSY] =
       g_param_spec_boolean (
           "busy", NULL, NULL, FALSE,
-          G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
+          G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
 
   g_object_class_install_properties (
       G_OBJECT_CLASS (klass),
