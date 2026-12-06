@@ -123,6 +123,7 @@ static void
 base_folder (void)
 {
   g_autoptr (PtConfig) config = NULL;
+  g_autoptr (PtConfig) config2 = NULL;
   g_autoptr (GFile) sourcefile = NULL;
   g_autoptr (GFile) testfile = NULL;
   g_autofree char *config_path = NULL;
@@ -168,6 +169,11 @@ base_folder (void)
   success = pt_config_set_base_folder (config, "/home/me/somewhere_else");
   g_assert_false (success);
   base = pt_config_get_base_folder (config);
+  g_assert_cmpstr (base, ==, "/home/me/model");
+
+  /* Make sure folder was not changed in file */
+  config2 = pt_config_new (testfile);
+  base = pt_config_get_base_folder (config2);
   g_assert_cmpstr (base, ==, "/home/me/model");
 
   /* Base folder can be reset with NULL. */

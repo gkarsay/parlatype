@@ -364,9 +364,8 @@ gboolean
 pt_config_set_base_folder (PtConfig    *self,
                            const gchar *name)
 {
-  gboolean result;
-  gboolean installed;
-  char    *old_name;
+  gboolean         installed;
+  g_autofree char *old_name = NULL;
 
   g_return_val_if_fail (PT_IS_CONFIG (self), FALSE);
   g_return_val_if_fail (self->is_valid, FALSE);
@@ -376,29 +375,34 @@ pt_config_set_base_folder (PtConfig    *self,
 
   old_name = g_strdup (pt_config_get_base_folder (self));
 
-  result = pt_config_set_string (self, "Model", "BaseFolder", name);
-  if (result)
+  g_free (self->base_folder);
+  self->base_folder = g_strdup (name);
+
+  installed = pt_config_verify_install (self);
+
+  if (!installed && g_strcmp0 (name, "") != 0)
     {
       g_free (self->base_folder);
-      self->base_folder = g_strdup (name);
-      installed = pt_config_verify_install (self);
-
-      if (!installed && g_strcmp0 (name, "") != 0)
-        {
-          g_free (self->base_folder);
-          self->base_folder = g_strdup (old_name);
-          result = FALSE;
-        }
-      else if (installed != self->is_installed)
-        {
-          self->is_installed = installed;
-          g_object_notify_by_pspec (G_OBJECT (self),
-                                    obj_properties[PROP_IS_INSTALLED]);
-        }
+      self->base_folder = g_strdup (old_name);
+      return FALSE;
     }
 
-  g_free (old_name);
-  return result;
+  if (!pt_config_set_string (self, "Model", "BaseFolder", name))
+    {
+      g_key_file_set_string (self->keyfile, "Model", "BaseFolder", old_name);
+      g_free (self->base_folder);
+      self->base_folder = g_strdup (old_name);
+      return FALSE;
+    }
+
+  if (installed != self->is_installed)
+    {
+      self->is_installed = installed;
+      g_object_notify_by_pspec (G_OBJECT (self),
+                                obj_properties[PROP_IS_INSTALLED]);
+    }
+
+  return TRUE;
 }
 
 /**
