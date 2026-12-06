@@ -85,7 +85,6 @@ dialog_open_cb (GObject      *source,
   PtPrefsInstallRow *self = PT_PREFS_INSTALL_ROW (user_data);
   GFile             *folder;
   gchar             *path = NULL;
-  gboolean           installed;
   GtkAlertDialog    *alert;
 
   folder = gtk_file_dialog_select_folder_finish (GTK_FILE_DIALOG (source),
@@ -101,9 +100,7 @@ dialog_open_cb (GObject      *source,
   if (!path)
     return;
 
-  pt_config_set_base_folder (self->config, path);
-  installed = pt_config_is_installed (self->config);
-  if (installed)
+  if (pt_config_set_base_folder (self->config, path))
     {
       if (g_strcmp0 (path, self->current_path) != 0)
         {
@@ -117,19 +114,15 @@ dialog_open_cb (GObject      *source,
         }
       is_installed_cb (self->config, NULL, self);
     }
-
-  if (!installed)
+  else
     {
-      /* If model data was installed before, reset to known good path again. */
-      if (self->installed)
-        pt_config_set_base_folder (self->config, self->current_path);
-
       alert = gtk_alert_dialog_new (_ ("Model Data Not Found"));
       gtk_alert_dialog_set_detail (alert,
                                    _ ("The chosen folder does not contain data for this configuration."));
       gtk_alert_dialog_show (alert, self->parent_window);
       g_object_unref (alert);
     }
+
   g_free (path);
 }
 
