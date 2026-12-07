@@ -95,7 +95,7 @@ editor_theme_selector_dispose (GObject *object)
 
 static void
 editor_theme_selector_get_property (GObject    *object,
-                                    guint       prop_id,
+                                    unsigned int       prop_id,
                                     GValue     *value,
                                     GParamSpec *pspec)
 {
@@ -114,7 +114,7 @@ editor_theme_selector_get_property (GObject    *object,
 
 static void
 editor_theme_selector_set_property (GObject      *object,
-                                    guint         prop_id,
+                                    unsigned int         prop_id,
                                     const GValue *value,
                                     GParamSpec   *pspec)
 {

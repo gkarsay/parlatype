@@ -66,10 +66,10 @@ struct _PtPlayer
 {
   GObject parent_instance;
 
-  GstElement *play;
-  GstElement *scaletempo;
-  GstElement *audio_bin;
-  guint       bus_watch_id;
+  GstElement  *play;
+  GstElement  *scaletempo;
+  GstElement  *audio_bin;
+  unsigned int bus_watch_id;
 
   PtMediaInfo         *info;
   GstStreamCollection *collection;
@@ -105,9 +105,9 @@ struct _PtPlayer
   GstClockTime segend;
 
   GCancellable *c;
-  guint         vol_changed_id;
-  guint         mute_changed_id;
-  guint         uri_changed_id;
+  unsigned int  vol_changed_id;
+  unsigned int  mute_changed_id;
+  unsigned int  uri_changed_id;
 
   PtPrecisionType timestamp_precision;
   gboolean        timestamp_fixed;
@@ -263,7 +263,7 @@ pt_player_seek (PtPlayer *self,
         }
       else
         {
-          guint delay = 250000 - (now - self->last_seek_time) / 1000;
+          unsigned int delay = 250000 - (now - self->last_seek_time) / 1000;
           self->seek_source = g_timeout_source_new (delay);
           g_source_set_callback (self->seek_source, (GSourceFunc) pt_player_seek_internal, self, NULL);
           g_source_set_callback (self->seek_source, (GSourceFunc) pt_player_seek_internal, self, NULL);
@@ -418,7 +418,7 @@ bus_call (GstBus     *bus,
   GstState             old_state, new_state, pending_state;
   GstStreamCollection *collection = NULL;
   gboolean             found_stream = FALSE;
-  guint                i, len;
+  unsigned int         i, len;
 
   switch (GST_MESSAGE_TYPE (msg))
     {
@@ -2065,7 +2065,7 @@ pt_player_finalize (GObject *object)
 
 static void
 pt_player_set_property (GObject      *object,
-                        guint         property_id,
+                        unsigned int  property_id,
                         const GValue *value,
                         GParamSpec   *pspec)
 {
@@ -2146,10 +2146,10 @@ pt_player_set_property (GObject      *object,
 }
 
 static void
-pt_player_get_property (GObject    *object,
-                        guint       property_id,
-                        GValue     *value,
-                        GParamSpec *pspec)
+pt_player_get_property (GObject     *object,
+                        unsigned int property_id,
+                        GValue      *value,
+                        GParamSpec  *pspec)
 {
   PtPlayer *self = PT_PLAYER (object);
   char     *uri;

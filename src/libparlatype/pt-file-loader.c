@@ -71,7 +71,7 @@ enum
   LAST_SIGNAL
 };
 
-static guint signals[LAST_SIGNAL] = { 0 };
+static unsigned int signals[LAST_SIGNAL] = { 0 };
 
 G_DEFINE_TYPE (PtFileLoader, pt_file_loader, G_TYPE_OBJECT)
 
@@ -397,7 +397,7 @@ pt_file_loader_load (PtFileLoader *self,
 
 static void
 pt_file_loader_set_property (GObject      *object,
-                             guint         prop_id,
+                             unsigned int  prop_id,
                              const GValue *value,
                              GParamSpec   *pspec)
 {
@@ -429,10 +429,10 @@ pt_file_loader_set_property (GObject      *object,
 }
 
 static void
-pt_file_loader_get_property (GObject    *object,
-                             guint       prop_id,
-                             GValue     *value,
-                             GParamSpec *pspec)
+pt_file_loader_get_property (GObject     *object,
+                             unsigned int prop_id,
+                             GValue      *value,
+                             GParamSpec  *pspec)
 {
   PtFileLoader *self = PT_FILE_LOADER (object);
 

@@ -48,7 +48,7 @@ struct _PtMediaInfo
   GStrv  artist;
   gchar *title;
 
-  guint dispatch_id;
+  unsigned int dispatch_id;
 };
 
 G_DEFINE_TYPE (PtMediaInfo, pt_media_info, G_TYPE_OBJECT)
@@ -113,12 +113,12 @@ build_array (const GstTagList *list,
 {
   GStrv         result;
   GStrvBuilder *builder;
-  guint         size;
+  unsigned int  size;
   gchar        *string;
 
   builder = g_strv_builder_new ();
   size = gst_tag_list_get_tag_size (list, tag);
-  for (guint i = 0; i < size; i++)
+  for (unsigned int i = 0; i < size; i++)
     {
       gst_tag_list_get_string_index (list, tag, i, &string);
       g_strv_builder_add (builder, string);

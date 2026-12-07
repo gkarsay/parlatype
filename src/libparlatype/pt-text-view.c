@@ -77,14 +77,14 @@ possible_anchor (gunichar ch,
 
 static gboolean
 key_pressed (GtkEventController *controller,
-             guint               keyval,
-             guint               keycode,
+             unsigned int        keyval,
+             unsigned int        keycode,
              GdkModifierType     modifiers,
              PtTextView         *self)
 {
   GtkTextIter         iter;
   GtkTextChildAnchor *anchor;
-  guint               out_len;
+  unsigned int        out_len;
   GtkWidget         **list;
 
   gtk_text_buffer_get_iter_at_mark (GTK_TEXT_BUFFER (self->buffer), &iter,
@@ -425,7 +425,7 @@ delete_range_cb (GtkTextBuffer     *buffer,
   GtkTextIter         search = *start;
   GtkTextChildAnchor *anchor;
   GtkWidget         **widgets;
-  guint               out_len;
+  unsigned int        out_len;
   gboolean            check_me;
   GList              *link;
 
@@ -827,7 +827,7 @@ pt_text_view_get_is_modified (PtTextView *self)
 
 static void
 pt_text_view_set_property (GObject      *object,
-                           guint         prop_id,
+                           unsigned int  prop_id,
                            const GValue *value,
                            GParamSpec   *pspec)
 {
@@ -854,10 +854,10 @@ pt_text_view_set_property (GObject      *object,
 }
 
 static void
-pt_text_view_get_property (GObject    *object,
-                           guint       prop_id,
-                           GValue     *value,
-                           GParamSpec *pspec)
+pt_text_view_get_property (GObject     *object,
+                           unsigned int prop_id,
+                           GValue      *value,
+                           GParamSpec  *pspec)
 {
   PtTextView *self = PT_TEXT_VIEW (object);
 

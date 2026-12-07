@@ -45,16 +45,16 @@ enum
   LAST_SIGNAL
 };
 
-static guint signals[LAST_SIGNAL] = { 0 };
+static unsigned int signals[LAST_SIGNAL] = { 0 };
 
 typedef struct _ClipboardRequest ClipboardRequest;
 
 struct _ClipboardRequest
 {
   PtTextBuffer *buffer;
-  guint         interactive : 1;
-  guint         default_editable : 1;
-  guint         replace_selection : 1;
+  unsigned int  interactive : 1;
+  unsigned int  default_editable : 1;
+  unsigned int  replace_selection : 1;
 };
 
 G_DEFINE_TYPE (PtTextBuffer, pt_text_buffer, GTK_TYPE_TEXT_BUFFER)
@@ -203,7 +203,7 @@ insert_range_untagged (GtkTextBuffer     *buffer,
   GtkTextIter         range_end;
   GtkTextIter         start, end;
   GtkTextChildAnchor *anchor;
-  guint               out_len;
+  unsigned int        out_len;
   Range              *r;
 
   if (gtk_text_iter_equal (orig_start, orig_end))

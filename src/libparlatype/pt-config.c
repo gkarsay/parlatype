@@ -95,7 +95,7 @@ enum
   LAST_SIGNAL
 };
 
-static guint signals[LAST_SIGNAL];
+static unsigned int signals[LAST_SIGNAL];
 
 static gboolean pt_config_verify_install (PtConfig *self);
 
@@ -1289,7 +1289,7 @@ pt_config_finalize (GObject *object)
 
 static void
 pt_config_set_property (GObject      *object,
-                        guint         property_id,
+                        unsigned int  property_id,
                         const GValue *value,
                         GParamSpec   *pspec)
 {
@@ -1307,10 +1307,10 @@ pt_config_set_property (GObject      *object,
 }
 
 static void
-pt_config_get_property (GObject    *object,
-                        guint       property_id,
-                        GValue     *value,
-                        GParamSpec *pspec)
+pt_config_get_property (GObject     *object,
+                        unsigned int property_id,
+                        GValue      *value,
+                        GParamSpec  *pspec)
 {
   PtConfig *self = PT_CONFIG (object);
 

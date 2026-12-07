@@ -39,13 +39,13 @@ struct _PtpMpris
 
   GDBusConnection *connection;
   GDBusNodeInfo   *node_info;
-  guint            name_own_id;
-  guint            root_id;
-  guint            player_id;
+  unsigned int     name_own_id;
+  unsigned int     root_id;
+  unsigned int     player_id;
 
-  GHashTable *player_property_changes;
-  guint       property_emit_id;
-  GMutex      lock;
+  GHashTable  *player_property_changes;
+  unsigned int property_emit_id;
+  GMutex       lock;
 };
 
 static void pt_window_addin_iface_init (PtWindowAddinInterface *iface);

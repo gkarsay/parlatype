@@ -87,7 +87,7 @@ pt_timestamp_button_set_timestamp (PtTimestampButton *self,
 
 static void
 pt_timestamp_button_set_property (GObject      *object,
-                                  guint         prop_id,
+                                  unsigned int  prop_id,
                                   const GValue *value,
                                   GParamSpec   *pspec)
 {
@@ -106,10 +106,10 @@ pt_timestamp_button_set_property (GObject      *object,
 }
 
 static void
-pt_timestamp_button_get_property (GObject    *object,
-                                  guint       prop_id,
-                                  GValue     *value,
-                                  GParamSpec *pspec)
+pt_timestamp_button_get_property (GObject     *object,
+                                  unsigned int prop_id,
+                                  GValue      *value,
+                                  GParamSpec  *pspec)
 {
   PtTimestampButton *self = PT_TIMESTAMP_BUTTON (object);
 

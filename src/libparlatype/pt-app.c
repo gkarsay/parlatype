@@ -391,8 +391,8 @@ style_variant_to_color_scheme (GValue   *value,
 static void
 pt_app_load_builtin_plugins (PtApp *app)
 {
-  PeasEngine *engine;
-  uint        n_items;
+  PeasEngine  *engine;
+  unsigned int n_items;
 
   engine = peas_engine_get_default ();
   peas_engine_add_search_path (engine,
@@ -401,7 +401,7 @@ pt_app_load_builtin_plugins (PtApp *app)
   peas_engine_rescan_plugins (engine);
   n_items = g_list_model_get_n_items (G_LIST_MODEL (engine));
 
-  for (uint i = 0; i < n_items; i++)
+  for (unsigned int i = 0; i < n_items; i++)
     {
       PeasPluginInfo *plugin_info = g_list_model_get_item (G_LIST_MODEL (engine), i);
       const char     *module_name = peas_plugin_info_get_module_name (plugin_info);

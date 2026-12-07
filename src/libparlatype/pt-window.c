@@ -79,7 +79,7 @@ struct _PtWindow
 
   gint64 last_time; // last time to compare if it changed
 
-  guint timer;
+  unsigned int timer;
 };
 
 enum
@@ -986,8 +986,8 @@ _pt_window_get_settings (PtWindow *self)
 
 static gboolean
 f10_ctrl_cb (GtkEventControllerKey *self,
-             guint                  keyval,
-             guint                  keycode,
+             unsigned int           keyval,
+             unsigned int           keycode,
              GdkModifierType        state,
              gpointer               user_data)
 {
@@ -1100,10 +1100,10 @@ pt_window_dispose (GObject *object)
 }
 
 static void
-pt_window_get_property (GObject    *object,
-                        guint       prop_id,
-                        GValue     *value,
-                        GParamSpec *pspec)
+pt_window_get_property (GObject     *object,
+                        unsigned int prop_id,
+                        GValue      *value,
+                        GParamSpec  *pspec)
 {
   PtWindow *self = PT_WINDOW (object);
 

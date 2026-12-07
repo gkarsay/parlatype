@@ -65,7 +65,7 @@ enum
   LAST_SIGNAL
 };
 
-static guint signals[LAST_SIGNAL];
+static unsigned int signals[LAST_SIGNAL];
 
 G_DEFINE_TYPE (PtDownload, pt_download, G_TYPE_OBJECT)
 
@@ -200,7 +200,7 @@ pt_download_dispose (GObject *object)
 
 static void
 pt_download_set_property (GObject      *object,
-                          guint         property_id,
+                          unsigned int  property_id,
                           const GValue *value,
                           GParamSpec   *pspec)
 {
@@ -221,10 +221,10 @@ pt_download_set_property (GObject      *object,
 }
 
 static void
-pt_download_get_property (GObject    *object,
-                          guint       property_id,
-                          GValue     *value,
-                          GParamSpec *pspec)
+pt_download_get_property (GObject     *object,
+                          unsigned int property_id,
+                          GValue      *value,
+                          GParamSpec  *pspec)
 {
   PtDownload *self = PT_DOWNLOAD (object);
 

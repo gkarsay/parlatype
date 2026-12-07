@@ -108,7 +108,7 @@ button_press_event (GtkGestureClick *gesture,
   /* Switch mute state on click with secondary button */
 
   PtVolumeButton *self = PT_VOLUME_BUTTON (user_data);
-  guint           button;
+  unsigned int    button;
   gboolean        current_mute;
 
   button = gtk_gesture_single_get_current_button (GTK_GESTURE_SINGLE (gesture));

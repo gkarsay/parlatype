@@ -176,12 +176,12 @@ pt_timestamp_to_string (int             time,
 int
 pt_timestamp_from_string (const char *timestamp)
 {
-  int      h, m, s, ms, result;
-  char    *cmp; /* timestamp without delimiters */
-  gboolean long_format;
-  gboolean fraction;
-  char   **split = NULL;
-  uint     n_split;
+  int          h, m, s, ms, result;
+  char        *cmp; /* timestamp without delimiters */
+  gboolean     long_format;
+  gboolean     fraction;
+  char       **split = NULL;
+  unsigned int n_split;
 
   g_return_val_if_fail (timestamp != NULL, -1);
 

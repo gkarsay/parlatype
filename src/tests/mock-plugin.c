@@ -66,7 +66,7 @@ pt_mock_plugin_finalize (GObject *object)
 
 static void
 pt_mock_plugin_set_property (GObject      *object,
-                             guint         property_id,
+                             unsigned int  property_id,
                              const GValue *value,
                              GParamSpec   *pspec)
 {
@@ -104,10 +104,10 @@ pt_mock_plugin_set_property (GObject      *object,
 }
 
 static void
-pt_mock_plugin_get_property (GObject    *object,
-                             guint       property_id,
-                             GValue     *value,
-                             GParamSpec *pspec)
+pt_mock_plugin_get_property (GObject     *object,
+                             unsigned int property_id,
+                             GValue      *value,
+                             GParamSpec  *pspec)
 {
   PtMockPlugin *self = PT_MOCK_PLUGIN (object);
 

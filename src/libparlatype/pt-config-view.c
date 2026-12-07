@@ -171,9 +171,9 @@ get_remaining_time (guint64 content_length,
                     guint64 received_length,
                     gdouble elapsed_time)
 {
-  gdouble remaining_time;
-  gdouble per_byte_time;
-  guint   seconds;
+  gdouble      remaining_time;
+  gdouble      per_byte_time;
+  unsigned int seconds;
 
   if (elapsed_time == 0)
     return NULL;
@@ -308,7 +308,7 @@ progress_row_cancelled_cb (PtConfigView *self,
 
 static void
 pt_config_view_set_property (GObject      *object,
-                             guint         property_id,
+                             unsigned int  property_id,
                              const GValue *value,
                              GParamSpec   *pspec)
 {

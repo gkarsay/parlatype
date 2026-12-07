@@ -24,7 +24,7 @@ G_BEGIN_DECLS
 G_DECLARE_FINAL_TYPE (PtConfigList, pt_config_list, PT, CONFIG_LIST, GObject)
 
 
-guint         pt_config_list_get_n_installed (PtConfigList *self);
+unsigned int  pt_config_list_get_n_installed (PtConfigList *self);
 
 PtConfig     *pt_config_list_get_active      (PtConfigList *self);
 

@@ -43,11 +43,11 @@ struct _PtWaveloader
   GstElement *pipeline;
   GstElement *fmt;
 
-  GArray *hires;
-  uint    hires_index;
-  GArray *lowres;
-  int     pps;
-  uint    lowres_index;
+  GArray      *hires;
+  unsigned int hires_index;
+  GArray      *lowres;
+  int          pps;
+  unsigned int lowres_index;
 
   gchar   *uri;
   gboolean load_pending;
@@ -55,9 +55,9 @@ struct _PtWaveloader
 
   gint64 duration;
 
-  guint   bus_watch_id;
-  guint   progress_timeout;
-  gdouble progress;
+  unsigned int bus_watch_id;
+  unsigned int progress_timeout;
+  gdouble      progress;
 };
 
 enum
@@ -73,8 +73,8 @@ enum
   LAST_SIGNAL
 };
 
-static GParamSpec *obj_properties[N_PROPERTIES];
-static guint       signals[LAST_SIGNAL] = { 0 };
+static GParamSpec  *obj_properties[N_PROPERTIES];
+static unsigned int signals[LAST_SIGNAL] = { 0 };
 
 G_DEFINE_FINAL_TYPE (PtWaveloader, pt_waveloader, G_TYPE_OBJECT)
 
@@ -130,11 +130,11 @@ calc_lowres_len (gint hires_len,
 }
 
 static void
-convert_one_second (GArray *in,
-                    GArray *out,
-                    uint   *index_in,
-                    uint   *index_out,
-                    int     pps)
+convert_one_second (GArray       *in,
+                    GArray       *out,
+                    unsigned int *index_in,
+                    unsigned int *index_out,
+                    int           pps)
 {
   gint   k, m;
   gint16 d;
@@ -301,10 +301,10 @@ check_progress (GTask *task)
 
   PtWaveloader *self = g_task_get_source_object (task);
 
-  gint64  dur;
-  gint64  pos;
-  gdouble temp;
-  uint    new_size;
+  gint64       dur;
+  gint64       pos;
+  gdouble      temp;
+  unsigned int new_size;
 
   /* Check if task was cancelled and reset pipeline */
 
@@ -593,9 +593,9 @@ pt_waveloader_resize_real (GTask        *task,
 {
   PtWaveloader *self = source_object;
   gint          pps = GPOINTER_TO_INT (task_data);
-  uint          lowres_len;
-  uint          index_in = 0;
-  uint          index_out = 0;
+  unsigned int  lowres_len;
+  unsigned int  index_in = 0;
+  unsigned int  index_out = 0;
   gboolean      result = TRUE;
 
   lowres_len = calc_lowres_len (self->hires->len, pps);
@@ -844,7 +844,7 @@ pt_waveloader_dispose (GObject *object)
 
 static void
 pt_waveloader_set_property (GObject      *object,
-                            guint         property_id,
+                            unsigned int  property_id,
                             const GValue *value,
                             GParamSpec   *pspec)
 {
@@ -863,10 +863,10 @@ pt_waveloader_set_property (GObject      *object,
 }
 
 static void
-pt_waveloader_get_property (GObject    *object,
-                            guint       property_id,
-                            GValue     *value,
-                            GParamSpec *pspec)
+pt_waveloader_get_property (GObject     *object,
+                            unsigned int property_id,
+                            GValue      *value,
+                            GParamSpec  *pspec)
 {
   PtWaveloader *self = PT_WAVELOADER (object);
 

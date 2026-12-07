@@ -193,7 +193,7 @@ pt_config_item_dispose (GObject *object)
 
 static void
 pt_config_item_set_property (GObject      *object,
-                             guint         property_id,
+                             unsigned int  property_id,
                              const GValue *value,
                              GParamSpec   *pspec)
 {
@@ -215,10 +215,10 @@ pt_config_item_set_property (GObject      *object,
 }
 
 static void
-pt_config_item_get_property (GObject    *object,
-                             guint       property_id,
-                             GValue     *value,
-                             GParamSpec *pspec)
+pt_config_item_get_property (GObject     *object,
+                             unsigned int property_id,
+                             GValue      *value,
+                             GParamSpec  *pspec)
 {
   PtConfigItem *self = PT_CONFIG_ITEM (object);
 

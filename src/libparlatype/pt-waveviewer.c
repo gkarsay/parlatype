@@ -106,7 +106,7 @@ struct _PtWaveviewer
   GtkEventController *key_ctrl;
   GtkEventController *focus_ctrl;
 
-  guint tick_handler;
+  unsigned int tick_handler;
 };
 
 enum
@@ -130,9 +130,9 @@ enum
   LAST_SIGNAL
 };
 
-static GParamSpec *obj_properties[N_PROPERTIES];
-static guint       signals[LAST_SIGNAL] = { 0 };
-static void        pt_waveviewer_set_pps (PtWaveviewer *self, int pps);
+static GParamSpec  *obj_properties[N_PROPERTIES];
+static unsigned int signals[LAST_SIGNAL] = { 0 };
+static void         pt_waveviewer_set_pps (PtWaveviewer *self, int pps);
 
 G_DEFINE_FINAL_TYPE (PtWaveviewer, pt_waveviewer, GTK_TYPE_WIDGET);
 
@@ -296,8 +296,8 @@ update_selection (PtWaveviewer *self)
 
 static gboolean
 pt_waveviewer_key_press_event (GtkEventControllerKey *ctrl,
-                               guint                  keyval,
-                               guint                  keycode,
+                               unsigned int           keyval,
+                               unsigned int           keycode,
                                GdkModifierType        state,
                                gpointer               user_data)
 {
@@ -405,7 +405,7 @@ pt_waveviewer_button_press_event (GtkGestureClick *gesture,
 {
   PtWaveviewer   *self = PT_WAVEVIEWER (user_data);
   GdkModifierType state;
-  guint           button;
+  unsigned int    button;
   gint64          pos; /* clicked sample’s position in milliseconds */
 
   if (self->peaks == NULL || self->peaks->len == 0)
@@ -1029,10 +1029,10 @@ pt_waveviewer_dispose (GObject *object)
 }
 
 static void
-pt_waveviewer_get_property (GObject    *object,
-                            guint       property_id,
-                            GValue     *value,
-                            GParamSpec *pspec)
+pt_waveviewer_get_property (GObject     *object,
+                            unsigned int property_id,
+                            GValue      *value,
+                            GParamSpec  *pspec)
 {
   PtWaveviewer *self = PT_WAVEVIEWER (object);
 
@@ -1070,7 +1070,7 @@ pt_waveviewer_get_property (GObject    *object,
 
 static void
 pt_waveviewer_set_property (GObject      *object,
-                            guint         property_id,
+                            unsigned int  property_id,
                             const GValue *value,
                             GParamSpec   *pspec)
 {

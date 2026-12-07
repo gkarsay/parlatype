@@ -144,12 +144,12 @@ pt_file_saver_save_thread (GTask        *task,
   int              indent = 0;
 
   /* Buffer processing */
-  GtkTextIter start, end;
-  GString    *string;
-  char       *character;
-  int         num_whitespace = 0;
-  gboolean    iterate = TRUE;
-  guint       out_len;
+  GtkTextIter  start, end;
+  GString     *string;
+  char        *character;
+  int          num_whitespace = 0;
+  gboolean     iterate = TRUE;
+  unsigned int out_len;
 
   const GFile *audio;
   char        *audio_url;
@@ -454,7 +454,7 @@ pt_file_saver_save_async (PtFileSaver        *self,
 
 static void
 pt_file_saver_set_property (GObject      *object,
-                            guint         prop_id,
+                            unsigned int  prop_id,
                             const GValue *value,
                             GParamSpec   *pspec)
 {
@@ -484,10 +484,10 @@ pt_file_saver_set_property (GObject      *object,
 }
 
 static void
-pt_file_saver_get_property (GObject    *object,
-                            guint       prop_id,
-                            GValue     *value,
-                            GParamSpec *pspec)
+pt_file_saver_get_property (GObject     *object,
+                            unsigned int prop_id,
+                            GValue      *value,
+                            GParamSpec  *pspec)
 {
   PtFileSaver *self = PT_FILE_SAVER (object);
 

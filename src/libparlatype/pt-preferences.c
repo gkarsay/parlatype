@@ -63,7 +63,7 @@ get_cursor_mapping (GValue   *value,
                     GVariant *variant,
                     gpointer  data)
 {
-  guint drop_down_position = g_variant_get_boolean (variant) ? 0 : 1;
+  unsigned int drop_down_position = g_variant_get_boolean (variant) ? 0 : 1;
   g_value_set_uint (value, drop_down_position);
   return TRUE;
 }

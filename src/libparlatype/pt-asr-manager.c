@@ -320,7 +320,7 @@ pt_asr_manager_dispose (GObject *object)
 
 static void
 pt_asr_manager_set_property (GObject      *object,
-                             guint         property_id,
+                             unsigned int  property_id,
                              const GValue *value,
                              GParamSpec   *pspec)
 {
@@ -341,10 +341,10 @@ pt_asr_manager_set_property (GObject      *object,
 }
 
 static void
-pt_asr_manager_get_property (GObject    *object,
-                             guint       property_id,
-                             GValue     *value,
-                             GParamSpec *pspec)
+pt_asr_manager_get_property (GObject     *object,
+                             unsigned int property_id,
+                             GValue      *value,
+                             GParamSpec  *pspec)
 {
   PtAsrManager *self = PT_ASR_MANAGER (object);
 
@@ -371,7 +371,7 @@ pt_asr_manager_get_property (GObject    *object,
 static void
 pt_asr_manager_init (PtAsrManager *self)
 {
-  uint n_items;
+  unsigned int n_items;
 
   self->engine = peas_engine_get_default ();
   peas_engine_add_search_path (self->engine,
@@ -385,7 +385,7 @@ pt_asr_manager_init (PtAsrManager *self)
   n_items = g_list_model_get_n_items (G_LIST_MODEL (self->engine));
   self->have_asr = FALSE;
 
-  for (uint i = 0; i < n_items; i++)
+  for (unsigned int i = 0; i < n_items; i++)
     {
       PeasPluginInfo *plugin_info = g_list_model_get_item (G_LIST_MODEL (self->engine), i);
       const char     *module_name = peas_plugin_info_get_module_name (plugin_info);

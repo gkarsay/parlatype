@@ -43,15 +43,15 @@ struct _PtpWhisper
   gchar                     *speech_model_path;
   gchar                     *language;
   float                     *buffer;
-  uint                       buffer_index;
+  unsigned int               buffer_index;
 
   gboolean multilingual_model;
   gboolean model_loaded;
   gboolean busy;
   gulong   sample_handler, eos_handler;
 
-  GtkWidget *lang_switcher;
-  uint       source_handler;
+  GtkWidget   *lang_switcher;
+  unsigned int source_handler;
 };
 
 typedef struct
@@ -171,7 +171,7 @@ new_sample_cb (GstAppSink *sink,
       self->buffer_index = 0;
     }
   raw_ptr = (gint16 *) info.data;
-  for (uint i = 0; i < info.size / sizeof (gint16); i++)
+  for (unsigned int i = 0; i < info.size / sizeof (gint16); i++)
     {
       self->buffer[self->buffer_index] = raw_ptr[i] / 32768.0;
       self->buffer_index += 1;
@@ -317,7 +317,7 @@ pt_speech_recognizer_iface_init (PtSpeechRecognizerInterface *iface)
 
 static void
 ptp_whisper_set_property (GObject      *object,
-                          guint         property_id,
+                          unsigned int  property_id,
                           const GValue *value,
                           GParamSpec   *pspec)
 {
@@ -343,10 +343,10 @@ ptp_whisper_set_property (GObject      *object,
 }
 
 static void
-ptp_whisper_get_property (GObject    *object,
-                          guint       property_id,
-                          GValue     *value,
-                          GParamSpec *pspec)
+ptp_whisper_get_property (GObject     *object,
+                          unsigned int property_id,
+                          GValue      *value,
+                          GParamSpec  *pspec)
 {
   PtpWhisper *self = PTP_WHISPER (object);
 

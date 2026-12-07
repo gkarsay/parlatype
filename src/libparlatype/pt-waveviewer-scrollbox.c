@@ -48,7 +48,7 @@ struct _PtWaveviewerScrollbox
 
   GdkPaintable  *paintable;
   GtkAdjustment *adjustment;
-  guint          hscroll_policy : 1;
+  unsigned int   hscroll_policy : 1;
   gint           fake_width;
 };
 
@@ -134,10 +134,10 @@ pt_waveviewer_scrollbox_realize (GtkWidget *widget)
 }
 
 static void
-pt_waveviewer_scrollbox_get_property (GObject    *object,
-                                      guint       property_id,
-                                      GValue     *value,
-                                      GParamSpec *pspec)
+pt_waveviewer_scrollbox_get_property (GObject     *object,
+                                      unsigned int property_id,
+                                      GValue      *value,
+                                      GParamSpec  *pspec)
 {
   PtWaveviewerScrollbox *self = PT_WAVEVIEWER_SCROLLBOX (object);
 
@@ -163,7 +163,7 @@ pt_waveviewer_scrollbox_get_property (GObject    *object,
 
 static void
 pt_waveviewer_scrollbox_set_property (GObject      *object,
-                                      guint         property_id,
+                                      unsigned int  property_id,
                                       const GValue *value,
                                       GParamSpec   *pspec)
 {

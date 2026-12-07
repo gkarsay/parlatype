@@ -177,8 +177,8 @@ void
 pt_goto_dialog_set_max (PtGotoDialog *self,
                         int           seconds)
 {
-  gchar *time_string;
-  guint  width;
+  gchar       *time_string;
+  unsigned int width;
 
   gtk_spin_button_set_range (GTK_SPIN_BUTTON (self->spin), 0, (gdouble) seconds);
   self->max = seconds * 1000;

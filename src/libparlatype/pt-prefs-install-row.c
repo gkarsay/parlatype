@@ -213,10 +213,10 @@ pt_prefs_install_row_constructed (GObject *object)
 }
 
 static void
-pt_prefs_install_row_get_property (GObject    *object,
-                                   guint       property_id,
-                                   GValue     *value,
-                                   GParamSpec *pspec)
+pt_prefs_install_row_get_property (GObject     *object,
+                                   unsigned int property_id,
+                                   GValue      *value,
+                                   GParamSpec  *pspec)
 {
   PtPrefsInstallRow *self = PT_PREFS_INSTALL_ROW (object);
 
@@ -233,7 +233,7 @@ pt_prefs_install_row_get_property (GObject    *object,
 
 static void
 pt_prefs_install_row_set_property (GObject      *object,
-                                   guint         property_id,
+                                   unsigned int  property_id,
                                    const GValue *value,
                                    GParamSpec   *pspec)
 {

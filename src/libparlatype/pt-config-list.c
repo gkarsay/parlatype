@@ -58,7 +58,7 @@ enum
   LAST_SIGNAL
 };
 
-static guint signals[LAST_SIGNAL];
+static unsigned int signals[LAST_SIGNAL];
 
 static void pt_config_list_iface_init (GListModelInterface *iface);
 
@@ -70,7 +70,7 @@ pt_config_list_get_item_type (GListModel *list)
   return PT_TYPE_CONFIG;
 }
 
-static guint
+static unsigned int
 pt_config_list_get_n_items (GListModel *list)
 {
   PtConfigList *self = PT_CONFIG_LIST (list);
@@ -78,8 +78,8 @@ pt_config_list_get_n_items (GListModel *list)
 }
 
 static gpointer
-pt_config_list_get_item (GListModel *list,
-                         guint       position)
+pt_config_list_get_item (GListModel  *list,
+                         unsigned int position)
 {
   PtConfigList *self = PT_CONFIG_LIST (list);
   return g_list_model_get_item (G_LIST_MODEL (self->store), position);
@@ -279,14 +279,14 @@ file_list_loading_cb (GObject    *object,
   GFile        *file;
   gchar        *path;
   PtConfig     *config;
-  guint         n_files;
-  guint         n_added = 0;
+  unsigned int  n_files;
+  unsigned int  n_added = 0;
 
   if (gtk_directory_list_is_loading (self->file_list))
     return;
 
   n_files = g_list_model_get_n_items (list);
-  for (uint i = 0; i < n_files; i++)
+  for (unsigned int i = 0; i < n_files; i++)
     {
       info = g_list_model_get_item (list, i);
       file = G_FILE (g_file_info_get_attribute_object (info, "standard::file"));
@@ -416,17 +416,17 @@ make_config_dir_cb (GObject      *source_object,
  *
  * Returns: the number of installed models.
  */
-guint
+unsigned int
 pt_config_list_get_n_installed (PtConfigList *self)
 {
-  guint     n_installed = 0;
-  guint     n_configs;
-  PtConfig *config;
+  unsigned int n_installed = 0;
+  unsigned int n_configs;
+  PtConfig    *config;
 
   g_return_val_if_fail (PT_IS_CONFIG_LIST (self), 0);
 
   n_configs = g_list_model_get_n_items (G_LIST_MODEL (self));
-  for (uint i = 0; i < n_configs; i++)
+  for (unsigned int i = 0; i < n_configs; i++)
     {
       config = g_list_model_get_item (G_LIST_MODEL (self), i);
       if (pt_config_is_installed (config))

@@ -58,8 +58,8 @@ enum
   LAST_SIGNAL
 };
 
-static GParamSpec *obj_properties[N_PROPERTIES];
-static guint       signals[LAST_SIGNAL] = { 0 };
+static GParamSpec  *obj_properties[N_PROPERTIES];
+static unsigned int signals[LAST_SIGNAL] = { 0 };
 
 G_DEFINE_FINAL_TYPE (PtTranscriptionDialog, pt_transcription_dialog, ADW_TYPE_WINDOW)
 
@@ -83,12 +83,12 @@ model_selector_changed (AdwComboRow *drop_down,
                         gpointer     user_data)
 {
   PtTranscriptionDialog *self = PT_TRANSCRIPTION_DIALOG (user_data);
-  guint                  selected = adw_combo_row_get_selected (drop_down);
+  unsigned int           selected = adw_combo_row_get_selected (drop_down);
 
   if (selected == GTK_INVALID_LIST_POSITION)
     return;
 
-  for (guint i = 0; i < g_list_model_get_n_items (G_LIST_MODEL (self->filtered_list)); i++)
+  for (unsigned int i = 0; i < g_list_model_get_n_items (G_LIST_MODEL (self->filtered_list)); i++)
     {
       PtConfig *item = g_list_model_get_item (G_LIST_MODEL (self->filtered_list), i);
       _pt_config_set_active (item, i == selected);
@@ -129,7 +129,7 @@ pt_transcription_dialog_constructed (GObject *object)
 {
   PtTranscriptionDialog *self = PT_TRANSCRIPTION_DIALOG (object);
   PtConfig              *config;
-  guint                  n_configs;
+  unsigned int           n_configs;
   GtkExpression         *filter_expr;
   GtkBoolFilter         *filter;
   GtkExpression         *expression;
@@ -152,7 +152,7 @@ pt_transcription_dialog_constructed (GObject *object)
   n_configs = g_list_model_get_n_items (G_LIST_MODEL (self->filtered_list));
   // g_return_if_fail (n_configs > 0);
 
-  for (guint i = 0; i < n_configs; i++)
+  for (unsigned int i = 0; i < n_configs; i++)
     {
       config = g_list_model_get_item (G_LIST_MODEL (self->filtered_list), i);
       if (pt_config_is_active (config))
@@ -178,7 +178,7 @@ pt_transcription_dialog_constructed (GObject *object)
 
 static void
 pt_transcription_dialog_set_property (GObject      *object,
-                                      guint         property_id,
+                                      unsigned int  property_id,
                                       const GValue *value,
                                       GParamSpec   *pspec)
 {

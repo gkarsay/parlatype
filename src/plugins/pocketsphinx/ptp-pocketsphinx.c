@@ -80,8 +80,8 @@ struct _PtpPocketsphinx
   char  *last_result; /* String of last partial result. */
   char  *result;
 
-  uint source_handler;
-  int  counter;
+  unsigned int source_handler;
+  int          counter;
 };
 
 typedef struct
@@ -375,7 +375,7 @@ ptp_pocketsphinx_set_double (PtpPocketsphinx *self,
 
 static void
 ptp_pocketsphinx_set_property (GObject      *object,
-                               guint         property_id,
+                               unsigned int  property_id,
                                const GValue *value,
                                GParamSpec   *pspec)
 {
@@ -502,10 +502,10 @@ ptp_pocketsphinx_set_property (GObject      *object,
 }
 
 static void
-ptp_pocketsphinx_get_property (GObject    *object,
-                               guint       property_id,
-                               GValue     *value,
-                               GParamSpec *pspec)
+ptp_pocketsphinx_get_property (GObject     *object,
+                               unsigned int property_id,
+                               GValue      *value,
+                               GParamSpec  *pspec)
 {
   PtpPocketsphinx *self = PTP_POCKETSPHINX (object);
 

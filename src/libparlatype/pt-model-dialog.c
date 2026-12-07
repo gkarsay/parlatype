@@ -72,7 +72,7 @@ installed_cb (PtConfigItem *item,
    * If it was selected, move selection to new position. */
 
   PtModelDialog *self = PT_MODEL_DIALOG (user_data);
-  guint          item_index, selected_index;
+  unsigned int   item_index, selected_index;
   gboolean       selected;
 
   if (!pt_config_item_is_installed (item))
@@ -87,8 +87,8 @@ installed_cb (PtConfigItem *item,
 
   if (selected)
     {
-      GListModel *items = adw_sidebar_section_get_items (self->installed_section);
-      guint       last_installed_item = g_list_model_get_n_items (items); // item 0 is overview
+      GListModel  *items = adw_sidebar_section_get_items (self->installed_section);
+      unsigned int last_installed_item = g_list_model_get_n_items (items); // item 0 is overview
       adw_sidebar_set_selected (self->sidebar, last_installed_item);
       g_object_unref (items);
     }
@@ -117,17 +117,17 @@ pt_model_dialog_set_content (PtModelDialog *self)
 }
 
 static void
-items_changed_cb (GListModel *list,
-                  guint       position, /* bogus */
-                  guint       added,    /* bogus */
-                  guint       removed,  /* bogus */
-                  gpointer    user_data)
+items_changed_cb (GListModel  *list,
+                  unsigned int position, /* bogus */
+                  unsigned int added,    /* bogus */
+                  unsigned int removed,  /* bogus */
+                  gpointer     user_data)
 {
   /* PtConfigList implements GListModel in a very simplified way.
    * This signal means that everything might have changed. */
 
   PtModelDialog     *self = PT_MODEL_DIALOG (user_data);
-  guint              n_configs = g_list_model_get_n_items (G_LIST_MODEL (self->config_list));
+  unsigned int       n_configs = g_list_model_get_n_items (G_LIST_MODEL (self->config_list));
   PtConfig          *config;
   PtConfigItem      *item;
   AdwSidebarSection *section;
@@ -135,7 +135,7 @@ items_changed_cb (GListModel *list,
   adw_sidebar_section_remove_all (self->installed_section);
   adw_sidebar_section_remove_all (self->uninstalled_section);
 
-  for (uint i = 0; i < n_configs; i++)
+  for (unsigned int i = 0; i < n_configs; i++)
     {
       config = g_list_model_get_item (G_LIST_MODEL (self->config_list), i);
 
@@ -153,7 +153,7 @@ items_changed_cb (GListModel *list,
 
 static void
 sidebar_activated_cb (PtModelDialog *self,
-                      guint          index)
+                      unsigned int   index)
 {
   pt_model_dialog_set_content (self);
   adw_navigation_split_view_set_show_content (self->split_view, TRUE);
@@ -161,7 +161,7 @@ sidebar_activated_cb (PtModelDialog *self,
 
 static void
 pt_model_dialog_set_property (GObject      *object,
-                              guint         property_id,
+                              unsigned int  property_id,
                               const GValue *value,
                               GParamSpec   *pspec)
 {
