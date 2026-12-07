@@ -290,6 +290,12 @@ pt_asr_manager_plugin_loaded (PtAsrManager *self)
 static void
 pt_asr_manager_dispose (GObject *object)
 {
+  PtAsrManager *self = PT_ASR_MANAGER (object);
+
+  pt_asr_manager_unload_plugin (self);
+  g_clear_object (&self->player);
+  g_clear_object (&self->text_view);
+
   G_OBJECT_CLASS (pt_asr_manager_parent_class)->dispose (object);
 }
 
@@ -304,10 +310,10 @@ pt_asr_manager_set_property (GObject      *object,
   switch (property_id)
     {
     case PROP_PLAYER:
-      self->player = g_value_get_object (value);
+      self->player = g_value_dup_object (value);
       break;
     case PROP_TEXT_VIEW:
-      self->text_view = g_value_get_object (value);
+      self->text_view = g_value_dup_object (value);
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, property_id, pspec);
