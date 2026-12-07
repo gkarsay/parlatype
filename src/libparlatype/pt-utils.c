@@ -156,7 +156,7 @@ static void
 copy_data_free (CopyData *copy_data)
 {
   g_free (copy_data->destination_folder);
-  g_slice_free (CopyData, copy_data);
+  g_free (copy_data);
 }
 
 static void
@@ -275,7 +275,7 @@ pt_utils_copy_configs_async (const char         *source_folder,
   g_return_if_fail (destination_folder != NULL);
 
   task = g_task_new (NULL, cancellable, callback, user_data);
-  copy_data = g_slice_new (CopyData);
+  copy_data = g_new (CopyData, 1);
   copy_data->source_folder = source_folder;
   copy_data->destination_folder = g_strdup (destination_folder);
 

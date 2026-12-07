@@ -99,7 +99,7 @@ save_and_reload (const char *filename,
   g_object_unref (test_data->view);
   g_object_unref (test_data->file);
   g_main_loop_unref (test_data->loop);
-  g_slice_free (TestData, test_data);
+  g_free (test_data);
 }
 
 static void

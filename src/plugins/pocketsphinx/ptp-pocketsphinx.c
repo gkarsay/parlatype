@@ -161,7 +161,7 @@ insert_text_cb (TextData *data)
       pt_text_view_insert_asr_hypothesis (data->self->text_view, (void *) data->text);
     }
   g_free ((void *) data->text);
-  g_slice_free (TextData, data);
+  g_free (data);
   return G_SOURCE_REMOVE;
 }
 
