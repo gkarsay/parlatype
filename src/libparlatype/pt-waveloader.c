@@ -138,7 +138,7 @@ convert_one_second (GArray       *in,
 {
   int    k, m;
   gint16 d;
-  gfloat vmin, vmax;
+  float  vmin, vmax;
   int    chunk_size;
   int    mod;
   int    correct;

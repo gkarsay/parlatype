@@ -28,7 +28,7 @@ struct _PtMockPlugin
   char    *prop_file;
   char    *prop_string;
   int      prop_int;
-  gfloat   prop_float;
+  float    prop_float;
   double   prop_double;
   gboolean prop_bool;
   gboolean prop_not_writable;

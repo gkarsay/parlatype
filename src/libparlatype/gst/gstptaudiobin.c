@@ -73,7 +73,7 @@ struct _GstPtAudioBin
   /* properties */
   gboolean player;
   gboolean asr;
-  gfloat   volume;
+  float    volume;
   gboolean mute;
 
   GstElement *audiosink;

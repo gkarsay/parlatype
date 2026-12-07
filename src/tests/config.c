@@ -309,7 +309,7 @@ apply (void)
   PtMockPlugin *plugin;
   char         *prop_file, *prop_string;
   int           prop_int;
-  gfloat        prop_float;
+  float         prop_float;
   double        prop_double;
   gboolean      prop_bool;
   GError       *error = NULL;

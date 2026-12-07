@@ -151,7 +151,7 @@ pt_config_get_value (PtConfig   *self,
   char       *string;
   int         integer;
   guint64     u_integer64;
-  gfloat      floaty;
+  float       floaty;
   double      doubly;
   gboolean    boolean;
 
