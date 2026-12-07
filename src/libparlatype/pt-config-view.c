@@ -169,10 +169,10 @@ add_info_row (PtConfigView *self,
 static char *
 get_remaining_time (guint64 content_length,
                     guint64 received_length,
-                    gdouble elapsed_time)
+                    double  elapsed_time)
 {
-  gdouble      remaining_time;
-  gdouble      per_byte_time;
+  double       remaining_time;
+  double       per_byte_time;
   unsigned int seconds;
 
   if (elapsed_time == 0)

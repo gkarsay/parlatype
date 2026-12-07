@@ -66,7 +66,7 @@ player_new (void)
   PtPlayer *testplayer;
 
   /* Construction properties */
-  gdouble  speed, volume;
+  double   speed, volume;
   gboolean t_fixed;
   int      precision;
   char    *t_delimiter, *t_separator;
@@ -397,7 +397,7 @@ notify_speed_cb (PtPlayer   *player,
                  gpointer    user_data)
 {
   LoopData *data = user_data;
-  gdouble   speed;
+  double    speed;
 
   g_object_get (player, "speed", &speed, NULL);
   g_assert_cmpfloat (speed, ==, 0.5);
@@ -419,7 +419,7 @@ player_speed (PtPlayerFixture *fixture,
   /* set speed properties */
 
   LoopData data;
-  gdouble  speed;
+  double   speed;
 
   pt_player_set_speed (fixture->testplayer, 0.7);
   g_object_get (fixture->testplayer, "speed", &speed, NULL);
@@ -440,7 +440,7 @@ notify_volume_cb (PtPlayer *player,
                   gpointer user_data)
 {
   LoopData *data = user_data;
-  gdouble volume;
+  double volume;
 
   g_object_get (player, "volume", &volume, NULL);
   g_assert_cmpfloat_with_epsilon (volume, 0.5, 0.01);
@@ -464,7 +464,7 @@ player_volume (PtPlayerFixture *fixture,
   /* set volume properties */
 
   //LoopData data;
-  gdouble volume;
+  double volume;
 
   pt_player_set_volume (fixture->testplayer, 0.7);
 

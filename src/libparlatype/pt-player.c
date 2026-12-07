@@ -92,8 +92,8 @@ struct _PtPlayer
   GstClockTime seek_position;
 
   gint64   dur;
-  gdouble  speed;
-  gdouble  volume;
+  double   speed;
+  double   volume;
   gboolean mute;
   int      pause;
   int      back;
@@ -174,7 +174,7 @@ pt_player_seek_internal_locked (PtPlayer *self)
 {
   gboolean             ret;
   GstClockTime         position;
-  gdouble              speed;
+  double               speed;
   gint64               stop;
   GstStateChangeReturn state_ret;
 
@@ -1118,7 +1118,7 @@ pt_player_jump_to_position (PtPlayer *self,
  *
  * Since: 3.1
  */
-gdouble
+double
 pt_player_get_speed (PtPlayer *self)
 {
   g_return_val_if_fail (PT_IS_PLAYER (self), 1);
@@ -1167,7 +1167,7 @@ pt_player_set_speed_internal (PtPlayer *self)
  */
 void
 pt_player_set_speed (PtPlayer *self,
-                     gdouble   speed)
+                     double    speed)
 {
   g_return_if_fail (PT_IS_PLAYER (self));
   g_return_if_fail (speed > 0);
@@ -1198,10 +1198,10 @@ pt_player_set_speed (PtPlayer *self,
  *
  * Since: 2.1
  */
-gdouble
+double
 pt_player_get_volume (PtPlayer *self)
 {
-  gdouble volume;
+  double volume;
 
   g_return_val_if_fail (PT_IS_PLAYER (self), -1);
 
@@ -1230,7 +1230,7 @@ pt_player_get_volume (PtPlayer *self)
  */
 void
 pt_player_set_volume (PtPlayer *self,
-                      gdouble   volume)
+                      double    volume)
 {
   g_return_if_fail (PT_IS_PLAYER (self));
   g_return_if_fail (volume >= 0 && volume <= 1);
@@ -1782,7 +1782,7 @@ static void
 notify_volume_idle_cb (gpointer user_data)
 {
   PtPlayer *self = PT_PLAYER (user_data);
-  gdouble   vol;
+  double    vol;
 
   g_object_get (self->play, "volume", &vol, NULL);
 

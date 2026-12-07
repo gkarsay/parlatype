@@ -81,8 +81,8 @@ struct _PtWaveviewer
   /* Selections, in milliseconds */
   gint64     sel_start;
   gint64     sel_end;
-  gdouble    drag_start_0;
-  gdouble    drag_start_x;
+  double     drag_start_0;
+  double     drag_start_x;
   gint64     drag_fixed_pos;
   gint64     drag_moving_pos;
   GdkCursor *arrows;
@@ -388,7 +388,7 @@ pt_waveviewer_key_press_event (GtkEventControllerKey *ctrl,
 
 static gboolean
 pointer_in_range (PtWaveviewer *self,
-                  gdouble       pointer,
+                  double        pointer,
                   gint64        pos)
 {
   /* Returns TRUE if @pointer (event->x) is not more than 3 pixels away from @pos */
@@ -399,8 +399,8 @@ pointer_in_range (PtWaveviewer *self,
 static gboolean
 pt_waveviewer_button_press_event (GtkGestureClick *gesture,
                                   int              n_press,
-                                  gdouble          x,
-                                  gdouble          y,
+                                  double           x,
+                                  double           y,
                                   gpointer         user_data)
 {
   PtWaveviewer   *self = PT_WAVEVIEWER (user_data);
@@ -451,8 +451,8 @@ pt_waveviewer_button_press_event (GtkGestureClick *gesture,
 
 static gboolean
 pt_waveviewer_scroll_event (GtkEventControllerScroll *ctrl,
-                            gdouble                   delta_x,
-                            gdouble                   delta_y,
+                            double                    delta_x,
+                            double                    delta_y,
                             gpointer                  user_data)
 {
   PtWaveviewer   *self = PT_WAVEVIEWER (user_data);
@@ -496,13 +496,13 @@ pt_waveviewer_scroll_event (GtkEventControllerScroll *ctrl,
 
 static void
 pt_waveviewer_motion_event (GtkEventControllerMotion *ctrl,
-                            gdouble                   x,
-                            gdouble                   y,
+                            double                    x,
+                            double                    y,
                             gpointer                  user_data)
 {
   PtWaveviewer *self = PT_WAVEVIEWER (user_data);
   gboolean      have_selection, currently_dragging;
-  gdouble       real_x;
+  double        real_x;
 
   if (self->peaks == NULL || self->peaks->len == 0)
     return;
@@ -528,13 +528,13 @@ pt_waveviewer_motion_event (GtkEventControllerMotion *ctrl,
 
 static void
 pt_waveviewer_drag_begin (GtkGestureDrag *ctrl,
-                          gdouble         start_x,
-                          gdouble         start_y,
+                          double          start_x,
+                          double          start_y,
                           gpointer        user_data)
 {
   PtWaveviewer *self = PT_WAVEVIEWER (user_data);
   gint64        pos; /* clicked sample’s position in milliseconds */
-  gdouble       x;
+  double        x;
 
   if (self->peaks == NULL || self->peaks->len == 0)
     return;
@@ -567,8 +567,8 @@ pt_waveviewer_drag_begin (GtkGestureDrag *ctrl,
 
 static void
 pt_waveviewer_drag_update (GtkGestureDrag *ctrl,
-                           gdouble         offset_x,
-                           gdouble         offset_y,
+                           double          offset_x,
+                           double          offset_y,
                            gpointer        user_data)
 {
   PtWaveviewer *self = PT_WAVEVIEWER (user_data);
@@ -587,8 +587,8 @@ pt_waveviewer_drag_update (GtkGestureDrag *ctrl,
 
 static void
 pt_waveviewer_drag_end (GtkGestureDrag *ctrl,
-                        gdouble         offset_x,
-                        gdouble         offset_y,
+                        double          offset_x,
+                        double          offset_y,
                         gpointer        user_data)
 {
   PtWaveviewer *self = PT_WAVEVIEWER (user_data);
@@ -608,8 +608,8 @@ pt_waveviewer_drag_end (GtkGestureDrag *ctrl,
 static gboolean
 scrollbar_button_press_event_cb (GtkGestureClick *gesture,
                                  int              n_press,
-                                 gdouble          x,
-                                 gdouble          y,
+                                 double           x,
+                                 double           y,
                                  gpointer         user_data)
 {
   /* If user clicks on scrollbar don’t follow cursor anymore.
@@ -623,8 +623,8 @@ scrollbar_button_press_event_cb (GtkGestureClick *gesture,
 
 static gboolean
 scrollbar_scroll_event_cb (GtkEventControllerScroll *ctrl,
-                           gdouble                   delta_x,
-                           gdouble                   delta_y,
+                           double                    delta_x,
+                           double                    delta_y,
                            gpointer                  user_data)
 {
   /* If user scrolls on scrollbar don’t follow cursor anymore.
@@ -845,7 +845,7 @@ pt_waveviewer_set_pps (PtWaveviewer *self,
 
 static void
 propagate_progress_cb (PtWaveloader *loader,
-                       gdouble       progress,
+                       double        progress,
                        PtWaveviewer *self)
 {
   g_signal_emit_by_name (self, "load-progress", progress);

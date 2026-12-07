@@ -85,7 +85,7 @@ pt_waveviewer_waveform_snapshot (GtkWidget   *widget,
   GArray *peaks = self->peaks;
   int     pixel;
   int     array;
-  gdouble min, max;
+  double  min, max;
   int     width, height, offset;
   int     half, middle;
 

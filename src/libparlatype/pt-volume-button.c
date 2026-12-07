@@ -64,14 +64,14 @@ button_update_volume (GObject    *gobject,
 {
   PtVolumeButton *self = PT_VOLUME_BUTTON (user_data);
   GtkScaleButton *volumebutton = GTK_SCALE_BUTTON (self->button);
-  gdouble         volume = pt_player_get_volume (self->player);
+  double          volume = pt_player_get_volume (self->player);
 
   gtk_scale_button_set_value (volumebutton, volume);
 }
 
 static gboolean
 button_value_changed_cb (GtkWidget *volumebutton,
-                         gdouble    value,
+                         double     value,
                          gpointer   user_data)
 {
   PtVolumeButton *self = PT_VOLUME_BUTTON (user_data);
@@ -101,8 +101,8 @@ button_event_cb (GtkEventControllerLegacy *ctrl,
 static gboolean
 button_press_event (GtkGestureClick *gesture,
                     int              n_press,
-                    gdouble          x,
-                    gdouble          y,
+                    double           x,
+                    double           y,
                     gpointer         user_data)
 {
   /* Switch mute state on click with secondary button */

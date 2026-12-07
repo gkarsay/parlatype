@@ -102,7 +102,7 @@ pt_waveviewer_ruler_snapshot (GtkWidget   *widget,
                               GtkSnapshot *snapshot)
 {
   PtWaveviewerRuler *self = (PtWaveviewerRuler *) widget;
-  gdouble            height = gtk_widget_get_height (widget);
+  double             height = gtk_widget_get_height (widget);
 
   int            i;      /* counter, pixel on x-axis in the view */
   int            sample; /* sample in the array */

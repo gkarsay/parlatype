@@ -57,7 +57,7 @@ struct _PtWaveloader
 
   unsigned int bus_watch_id;
   unsigned int progress_timeout;
-  gdouble      progress;
+  double       progress;
 };
 
 enum
@@ -303,7 +303,7 @@ check_progress (GTask *task)
 
   gint64       dur;
   gint64       pos;
-  gdouble      temp;
+  double       temp;
   unsigned int new_size;
 
   /* Check if task was cancelled and reset pipeline */
@@ -341,7 +341,7 @@ check_progress (GTask *task)
         }
     }
 
-  temp = (gdouble) pos / dur;
+  temp = (double) pos / dur;
 
   if (temp > self->progress && temp < 1)
     {

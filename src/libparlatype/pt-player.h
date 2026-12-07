@@ -101,10 +101,10 @@ void         pt_player_clear_selection          (PtPlayer       *self);
 gboolean     pt_player_has_selection            (PtPlayer       *self);
 
 gboolean     pt_player_open_uri                 (PtPlayer       *self,
-                                                 const char    *uri);
+                                                 const char     *uri);
 
 void         pt_player_jump_relative            (PtPlayer       *self,
-                                                 int            milliseconds);
+                                                 int             milliseconds);
 
 void         pt_player_jump_back                (PtPlayer       *self);
 
@@ -117,15 +117,15 @@ int          pt_player_get_forward              (PtPlayer       *self);
 void         pt_player_jump_to_position         (PtPlayer       *self,
                                                  int            milliseconds);
 
-gdouble      pt_player_get_speed                (PtPlayer       *self);
+double       pt_player_get_speed                (PtPlayer       *self);
 
 void         pt_player_set_speed                (PtPlayer       *self,
-                                                 gdouble         speed);
+                                                 double          speed);
 
-gdouble      pt_player_get_volume               (PtPlayer       *self);
+double       pt_player_get_volume               (PtPlayer       *self);
 
 void         pt_player_set_volume               (PtPlayer       *self,
-                                                 gdouble         volume);
+                                                 double          volume);
 
 gboolean     pt_player_get_mute                 (PtPlayer       *self);
 

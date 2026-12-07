@@ -108,7 +108,7 @@ output_cb (GtkSpinButton *spin,
 
 static int
 input_cb (GtkSpinButton *self,
-          gdouble       *new_value,
+          double        *new_value,
           gpointer       user_data)
 {
   gint64 val;
@@ -170,7 +170,7 @@ void
 pt_goto_dialog_set_pos (PtGotoDialog *self,
                         int           seconds)
 {
-  gtk_spin_button_set_value (GTK_SPIN_BUTTON (self->spin), (gdouble) seconds);
+  gtk_spin_button_set_value (GTK_SPIN_BUTTON (self->spin), (double) seconds);
 }
 
 void
@@ -180,7 +180,7 @@ pt_goto_dialog_set_max (PtGotoDialog *self,
   char        *time_string;
   unsigned int width;
 
-  gtk_spin_button_set_range (GTK_SPIN_BUTTON (self->spin), 0, (gdouble) seconds);
+  gtk_spin_button_set_range (GTK_SPIN_BUTTON (self->spin), 0, (double) seconds);
   self->max = seconds * 1000;
 
   /* Set the width of the entry according to the length of the longest string it’ll now accept */

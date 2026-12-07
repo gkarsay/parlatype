@@ -310,7 +310,7 @@ apply (void)
   char         *prop_file, *prop_string;
   int           prop_int;
   gfloat        prop_float;
-  gdouble       prop_double;
+  double        prop_double;
   gboolean      prop_bool;
   GError       *error = NULL;
   gboolean      success;

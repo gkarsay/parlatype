@@ -278,14 +278,14 @@ waveloader_load_unref (void)
   g_object_unref (wl);
 }
 
-static int     array_emit_count = 0;
-static int     progress_emit_count = 0;
-static gdouble first_progress = 0;
-static gdouble last_progress = 0;
+static int    array_emit_count = 0;
+static int    progress_emit_count = 0;
+static double first_progress = 0;
+static double last_progress = 0;
 
 static void
 progress_cb (PtWaveloader *wl,
-             gdouble       progress)
+             double        progress)
 {
   progress_emit_count++;
   if (progress_emit_count == 1)

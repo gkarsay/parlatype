@@ -139,8 +139,8 @@ handle_dnd_data (PtWindow *win,
 static gboolean
 drop_cb (GtkDropTarget *self,
          GValue        *value,
-         gdouble        x,
-         gdouble        y,
+         double         x,
+         double         y,
          gpointer       user_data)
 {
   PtWindow *win = PT_WINDOW (user_data);

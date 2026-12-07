@@ -152,7 +152,7 @@ pt_config_get_value (PtConfig   *self,
   int         integer;
   guint64     u_integer64;
   gfloat      floaty;
-  gdouble     doubly;
+  double      doubly;
   gboolean    boolean;
 
   g_assert (g_strcmp0 (group, "Files") == 0 ||

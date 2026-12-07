@@ -29,7 +29,7 @@ struct _PtMockPlugin
   char    *prop_string;
   int      prop_int;
   gfloat   prop_float;
-  gdouble  prop_double;
+  double   prop_double;
   gboolean prop_bool;
   gboolean prop_not_writable;
 };
