@@ -181,6 +181,17 @@ pt_asr_manager_load_plugin (PtAsrManager        *self,
 
   peas_engine_load_plugin (self->engine, plugin_info);
   extension = peas_engine_create_extension (self->engine, plugin_info, PT_TYPE_SPEECH_RECOGNIZER, NULL);
+  if (extension == NULL)
+    {
+      peas_engine_unload_plugin (self->engine, plugin_info);
+      if (replacing_other_plugin)
+        {
+          g_object_notify_by_pspec (G_OBJECT (self), obj_properties[PROP_PLUGIN_LOADED]);
+        }
+      g_set_error (error, PT_ERROR, PT_ERROR_PLUGIN_NOT_LOADABLE,
+                   "Plugin %s could not be loaded", plugin_name);
+      return FALSE;
+    }
 
   if (!pt_config_configure_plugin (config, G_OBJECT (extension), error))
     {
