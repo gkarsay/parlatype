@@ -254,7 +254,7 @@ zoom_default (GtkWidget  *widget,
   set_zoom (self->editor, 0);
 }
 
-void
+static void
 pt_window_transcribe_action (GSimpleAction *action,
                              GVariant      *state,
                              gpointer       user_data)
@@ -431,7 +431,7 @@ pt_window_jump_forward_action (GtkWidget  *widget,
   pt_player_jump_forward (self->player);
 }
 
-void
+static void
 pt_window_save_action (GtkWidget  *widget,
                        const char *action_name,
                        GVariant   *param)
