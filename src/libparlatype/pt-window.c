@@ -915,6 +915,7 @@ progressbar_cb (PtWaveviewer *viewer,
 PtPlayer *
 pt_window_get_player (PtWindow *self)
 {
+  g_return_val_if_fail (PT_IS_WINDOW (self), NULL);
   return self->player;
 }
 
@@ -929,6 +930,7 @@ pt_window_get_player (PtWindow *self)
 GtkWidget *
 pt_window_get_doc_controls (PtWindow *self)
 {
+  g_return_val_if_fail (PT_IS_WINDOW (self), NULL);
   return self->doc_controls;
 }
 
@@ -943,6 +945,7 @@ pt_window_get_doc_controls (PtWindow *self)
 PtAsrManager *
 pt_window_get_asr_manager (PtWindow *self)
 {
+  g_return_val_if_fail (PT_IS_WINDOW (self), NULL);
   return self->asr_manager;
 }
 
@@ -957,30 +960,35 @@ pt_window_get_asr_manager (PtWindow *self)
 PtTextView *
 pt_window_get_text_view (PtWindow *self)
 {
+  g_return_val_if_fail (PT_IS_WINDOW (self), NULL);
   return PT_TEXT_VIEW (self->text_view);
 }
 
 GtkRecentManager *
 _pt_window_get_recent_manager (PtWindow *self)
 {
+  g_return_val_if_fail (PT_IS_WINDOW (self), NULL);
   return self->recent;
 }
 
 GtkWidget *
 _pt_window_get_waveviewer (PtWindow *self)
 {
+  g_return_val_if_fail (PT_IS_WINDOW (self), NULL);
   return self->waveviewer;
 }
 
 GtkWidget *
 _pt_window_get_primary_menu_button (PtWindow *self)
 {
+  g_return_val_if_fail (PT_IS_WINDOW (self), NULL);
   return self->primary_menu_button;
 }
 
 GSettings *
 _pt_window_get_settings (PtWindow *self)
 {
+  g_return_val_if_fail (PT_IS_WINDOW (self), NULL);
   return self->editor;
 }
 
