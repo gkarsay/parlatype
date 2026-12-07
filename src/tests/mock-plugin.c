@@ -25,8 +25,8 @@
 struct _PtMockPlugin
 {
   GObject  parent_instance;
-  gchar   *prop_file;
-  gchar   *prop_string;
+  char    *prop_file;
+  char    *prop_string;
   int      prop_int;
   gfloat   prop_float;
   gdouble  prop_double;

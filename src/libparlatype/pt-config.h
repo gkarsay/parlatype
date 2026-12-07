@@ -58,30 +58,30 @@ typedef enum
 
 GQuark pt_error_quark (void);
 
-const gchar    *pt_config_get_id               (PtConfig    *self);
+const char     *pt_config_get_id               (PtConfig    *self);
 
-const gchar    *pt_config_get_name             (PtConfig    *self);
+const char     *pt_config_get_name             (PtConfig    *self);
 
 gboolean        pt_config_set_name             (PtConfig    *self,
-                                                const gchar *name);
+                                                const char  *name);
 
-const gchar    *pt_config_get_base_folder      (PtConfig    *self);
+const char     *pt_config_get_base_folder      (PtConfig    *self);
 
 gboolean        pt_config_set_base_folder      (PtConfig    *self,
-                                                const gchar *name);
+                                                const char  *name);
 
-gchar          *pt_config_get_plugin           (PtConfig    *self);
+char           *pt_config_get_plugin           (PtConfig    *self);
 
-const gchar    *pt_config_get_downloader       (PtConfig    *self);
+const char     *pt_config_get_downloader       (PtConfig    *self);
 
 guint64         pt_config_get_download_size    (PtConfig    *self);
 
-const gchar    *pt_config_get_lang_code        (PtConfig    *self);
+const char     *pt_config_get_lang_code        (PtConfig    *self);
 
-const gchar    *pt_config_get_lang_name        (PtConfig    *self);
+const char     *pt_config_get_lang_name        (PtConfig    *self);
 
-gchar          *pt_config_get_key              (PtConfig    *self,
-                                                const gchar *key);
+char           *pt_config_get_key              (PtConfig    *self,
+                                                const char  *key);
 
 GFile          *pt_config_get_file             (PtConfig    *self);
 

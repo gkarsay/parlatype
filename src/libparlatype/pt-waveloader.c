@@ -49,7 +49,7 @@ struct _PtWaveloader
   int          pps;
   unsigned int lowres_index;
 
-  gchar   *uri;
+  char    *uri;
   gboolean load_pending;
   gboolean data_pending;
 
@@ -365,7 +365,7 @@ bus_handler (GstBus     *bus,
     {
     case GST_MESSAGE_ERROR:
       {
-        gchar  *debug;
+        char   *debug;
         GError *error;
 
         g_clear_handle_id (&self->progress_timeout, g_source_remove);
@@ -957,7 +957,7 @@ pt_waveloader_class_init (PtWaveloaderClass *klass)
  * Since: 1.4
  */
 PtWaveloader *
-pt_waveloader_new (const gchar *uri)
+pt_waveloader_new (const char *uri)
 {
   return g_object_new (PT_TYPE_WAVELOADER,
                        "uri", uri,

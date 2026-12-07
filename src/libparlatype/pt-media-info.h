@@ -27,11 +27,11 @@ G_BEGIN_DECLS
 #define PT_TYPE_MEDIA_INFO (pt_media_info_get_type ())
 G_DECLARE_FINAL_TYPE (PtMediaInfo, pt_media_info, PT, MEDIA_INFO, GObject)
 
-gchar*   pt_media_info_get_album   (PtMediaInfo *self);
+char*    pt_media_info_get_album   (PtMediaInfo *self);
 GStrv    pt_media_info_get_artist  (PtMediaInfo *self);
-gchar*   pt_media_info_get_title   (PtMediaInfo *self);
+char*    pt_media_info_get_title   (PtMediaInfo *self);
 
-gchar*   pt_media_info_dump_caps   (PtMediaInfo *self);
-gchar*   pt_media_info_dump_tags   (PtMediaInfo *self);
+char*    pt_media_info_dump_caps   (PtMediaInfo *self);
+char*    pt_media_info_dump_tags   (PtMediaInfo *self);
 
 G_END_DECLS

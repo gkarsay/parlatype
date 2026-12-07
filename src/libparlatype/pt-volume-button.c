@@ -45,7 +45,7 @@ button_update_mute (GObject    *gobject,
 
   PtVolumeButton *self = PT_VOLUME_BUTTON (user_data);
   GtkScaleButton *volumebutton = GTK_SCALE_BUTTON (self->button);
-  const gchar    *mute_icon[] = { (gchar *) self->vol_icons[0], NULL };
+  const char     *mute_icon[] = { (char *) self->vol_icons[0], NULL };
 
   if (pt_player_get_mute (self->player))
     {
@@ -53,7 +53,7 @@ button_update_mute (GObject    *gobject,
     }
   else
     {
-      gtk_scale_button_set_icons (volumebutton, (const gchar **) self->vol_icons);
+      gtk_scale_button_set_icons (volumebutton, (const char **) self->vol_icons);
     }
 }
 

@@ -44,9 +44,9 @@ struct _PtMediaInfo
   GstTagList *tags;
   GstCaps    *caps;
 
-  gchar *album;
-  GStrv  artist;
-  gchar *title;
+  char *album;
+  GStrv artist;
+  char *title;
 
   unsigned int dispatch_id;
 };
@@ -63,7 +63,7 @@ G_DEFINE_TYPE (PtMediaInfo, pt_media_info, G_TYPE_OBJECT)
  *
  * Since: 4.3
  */
-gchar *
+char *
 pt_media_info_get_album (PtMediaInfo *self)
 {
   g_return_val_if_fail (PT_IS_MEDIA_INFO (self), NULL);
@@ -99,7 +99,7 @@ pt_media_info_get_artist (PtMediaInfo *self)
  *
  * Since: 4.3
  */
-gchar *
+char *
 pt_media_info_get_title (PtMediaInfo *self)
 {
   g_return_val_if_fail (PT_IS_MEDIA_INFO (self), NULL);
@@ -109,12 +109,12 @@ pt_media_info_get_title (PtMediaInfo *self)
 
 static GStrv
 build_array (const GstTagList *list,
-             const gchar      *tag)
+             const char       *tag)
 {
   GStrv         result;
   GStrvBuilder *builder;
   unsigned int  size;
-  gchar        *string;
+  char         *string;
 
   builder = g_strv_builder_new ();
   size = gst_tag_list_get_tag_size (list, tag);
@@ -131,7 +131,7 @@ build_array (const GstTagList *list,
 
 static void
 parse_tags (const GstTagList *list,
-            const gchar      *tag,
+            const char       *tag,
             gpointer          user_data)
 {
   PtMediaInfo *self = PT_MEDIA_INFO (user_data);
@@ -146,12 +146,12 @@ parse_tags (const GstTagList *list,
 
 static void
 build_tag_string (const GstTagList *list,
-                  const gchar      *tag,
+                  const char       *tag,
                   gpointer          user_data)
 {
   GString *string = (GString *) user_data;
   GValue   val = G_VALUE_INIT;
-  gchar   *valstr;
+  char    *valstr;
 
   gst_tag_list_copy_value (&val, list, tag);
 
@@ -181,7 +181,7 @@ build_tag_string (const GstTagList *list,
  *
  * Since: 4.3
  */
-gchar *
+char *
 pt_media_info_dump_tags (PtMediaInfo *self)
 {
   GString *string;
@@ -203,7 +203,7 @@ build_structure_string (GQuark        field,
                         gpointer      user_data)
 {
   GString *string = (GString *) user_data;
-  gchar   *str = gst_value_serialize (value);
+  char    *str = gst_value_serialize (value);
 
   g_string_append_printf (string, "  %s: %s\n", g_quark_to_string (field), str);
   g_free (str);
@@ -236,7 +236,7 @@ build_caps_string (GstCapsFeatures *features,
  *
  * Since: 4.3
  */
-gchar *
+char *
 pt_media_info_dump_caps (PtMediaInfo *self)
 {
   GString *string;

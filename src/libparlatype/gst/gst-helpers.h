@@ -18,9 +18,9 @@
 
 #include <gst/gst.h>
 
-GstElement *_pt_make_element (const gchar   *factoryname,
-                              const gchar   *name,
-                              GError **error);
+GstElement *_pt_make_element (const char  *factoryname,
+                              const char  *name,
+                              GError     **error);
 
-GstPadLinkReturn _pt_pad_link (GstPad *source,
-                               GstPad *sink);
+GstPadLinkReturn _pt_pad_link (GstPad     *source,
+                               GstPad     *sink);

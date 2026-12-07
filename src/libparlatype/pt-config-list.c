@@ -45,7 +45,7 @@ struct _PtConfigList
   GFile            *config_folder; /* user’s config folder             */
   GtkDirectoryList *file_list;     /* lists config files               */
   GSettings        *settings;      /* gets active config               */
-  gchar            *env_lang;      /* user’s locale for sorting        */
+  char             *env_lang;      /* user’s locale for sorting        */
   PeasEngine       *engine;
   PtConfig         *active;
   GCancellable     *cancellable;
@@ -153,7 +153,7 @@ static void
 pt_config_list_load_active_from_settings (PtConfigList *self)
 {
   GFile    *asr_file;
-  gchar    *asr_path;
+  char     *asr_path;
   PtConfig *config;
 
   asr_path = g_settings_get_string (self->settings, "asr-config");
@@ -181,7 +181,7 @@ sort_configs (gconstpointer p1,
   int           left = 0;
   int           right = 0;
   int           comp;
-  const gchar  *str1, *str2;
+  const char   *str1, *str2;
   gboolean      prefix1, prefix2;
 
   if (pt_config_is_active (c1))
@@ -277,7 +277,7 @@ file_list_loading_cb (GObject    *object,
   GListModel   *list = G_LIST_MODEL (object);
   GFileInfo    *info;
   GFile        *file;
-  gchar        *path;
+  char         *path;
   PtConfig     *config;
   unsigned int  n_files;
   unsigned int  n_added = 0;
@@ -583,7 +583,7 @@ pt_config_list_constructed (GObject *object)
 static void
 pt_config_list_init (PtConfigList *self)
 {
-  const gchar *const *env_langs;
+  const char *const *env_langs;
 
   self->cancellable = g_cancellable_new ();
   self->config_path = g_build_path (G_DIR_SEPARATOR_S,

@@ -32,7 +32,7 @@ struct _PtPrefsInstallRow
 
   PtConfig     *config;
   gboolean      installed;
-  gchar        *current_path;
+  char         *current_path;
   GtkWindow    *parent_window;
   GCancellable *cancellable;
 
@@ -56,8 +56,8 @@ is_installed_cb (PtConfig   *config,
                  gpointer    user_data)
 {
   PtPrefsInstallRow *self = PT_PREFS_INSTALL_ROW (user_data);
-  const gchar       *title;
-  const gchar       *subtitle;
+  const char        *title;
+  const char        *subtitle;
   gboolean           old_installed = self->installed;
 
   g_free (self->current_path);

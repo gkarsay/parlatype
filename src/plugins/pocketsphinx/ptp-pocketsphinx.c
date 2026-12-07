@@ -336,7 +336,7 @@ pt_speech_recognizer_iface_init (PtSpeechRecognizerInterface *iface)
 
 static void
 ptp_pocketsphinx_set_string (PtpPocketsphinx *self,
-                             const gchar     *key,
+                             const char      *key,
                              const GValue    *value)
 {
   if (value != NULL)
@@ -351,7 +351,7 @@ ptp_pocketsphinx_set_string (PtpPocketsphinx *self,
 
 static void
 ptp_pocketsphinx_set_int (PtpPocketsphinx *self,
-                          const gchar     *key,
+                          const char      *key,
                           const GValue    *value)
 {
   ps_config_set_int (self->config, key, g_value_get_int (value));
@@ -359,7 +359,7 @@ ptp_pocketsphinx_set_int (PtpPocketsphinx *self,
 
 static void
 ptp_pocketsphinx_set_boolean (PtpPocketsphinx *self,
-                              const gchar     *key,
+                              const char      *key,
                               const GValue    *value)
 {
   ps_config_set_bool (self->config, key, g_value_get_boolean (value));
@@ -367,7 +367,7 @@ ptp_pocketsphinx_set_boolean (PtpPocketsphinx *self,
 
 static void
 ptp_pocketsphinx_set_double (PtpPocketsphinx *self,
-                             const gchar     *key,
+                             const char      *key,
                              const GValue    *value)
 {
   ps_config_set_float (self->config, key, g_value_get_double (value));

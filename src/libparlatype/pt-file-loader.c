@@ -34,7 +34,7 @@
 #include <glib/gi18n.h>
 #include <libxml/xmlreader.h>
 
-#define CAST_BAD (gchar *)
+#define CAST_BAD (char *)
 
 struct _PtFileLoader
 {
@@ -319,7 +319,7 @@ pt_file_loader_load (PtFileLoader *self,
   xmlTextReaderPtr reader;
   xmlChar         *name;
   int              rc;
-  gchar           *file;
+  char            *file;
   GtkTextIter      begin;
 
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);

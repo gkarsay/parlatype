@@ -73,7 +73,7 @@ struct _PtPlayer
 
   PtMediaInfo         *info;
   GstStreamCollection *collection;
-  gchar               *stream_id;
+  char                *stream_id;
   gulong               stream_notify_id;
 
   PtPositionManager *pos_mgr;
@@ -111,9 +111,9 @@ struct _PtPlayer
 
   PtPrecisionType timestamp_precision;
   gboolean        timestamp_fixed;
-  gchar          *timestamp_left;
-  gchar          *timestamp_right;
-  gchar          *timestamp_sep;
+  char           *timestamp_left;
+  char           *timestamp_right;
+  char           *timestamp_sep;
 
   PtWaveviewer *wv;
   gboolean      set_follow_cursor;
@@ -280,7 +280,7 @@ pt_player_seek (PtPlayer *self,
 static GFile *
 pt_player_get_file (PtPlayer *self)
 {
-  gchar *uri = NULL;
+  char  *uri = NULL;
   GFile *result = NULL;
 
   g_object_get (G_OBJECT (self->play), "current-uri", &uri, NULL);
@@ -329,7 +329,7 @@ metadata_goto_position (PtPlayer *self)
   g_object_unref (file);
 }
 
-static const gchar *
+static const char *
 pt_player_get_state_name (PtStateType state)
 {
   switch (state)
@@ -374,10 +374,10 @@ stream_notify_cb (GstStreamCollection *collection,
                   GParamSpec          *pspec,
                   gpointer             user_data)
 {
-  PtPlayer    *self = (PtPlayer *) user_data;
-  const gchar *stream_id;
-  gboolean     our_stream;
-  gboolean     tags_changed;
+  PtPlayer   *self = (PtPlayer *) user_data;
+  const char *stream_id;
+  gboolean    our_stream;
+  gboolean    tags_changed;
 
   tags_changed = (G_PARAM_SPEC_VALUE_TYPE (pspec) == GST_TYPE_TAG_LIST);
   stream_id = gst_stream_get_stream_id (stream);
@@ -545,7 +545,7 @@ bus_call (GstBus     *bus,
       }
     case GST_MESSAGE_ERROR:
       {
-        gchar  *debug;
+        char   *debug;
         GError *error;
 
         gst_message_parse_error (msg, &error, &debug);
@@ -637,8 +637,8 @@ bus_call (GstBus     *bus,
  * Since: 2.0
  */
 gboolean
-pt_player_open_uri (PtPlayer    *self,
-                    const gchar *uri)
+pt_player_open_uri (PtPlayer   *self,
+                    const char *uri)
 {
   GstBus *bus;
   gint64  dur = 0;
@@ -1440,10 +1440,10 @@ pt_player_connect_waveviewer (PtPlayer     *self,
  *
  * Since: 1.4
  */
-gchar *
+char *
 pt_player_get_uri (PtPlayer *self)
 {
-  gchar *uri = NULL;
+  char *uri = NULL;
 
   g_return_val_if_fail (PT_IS_PLAYER (self), NULL);
 
@@ -1461,14 +1461,14 @@ pt_player_get_uri (PtPlayer *self)
  *
  * Since: 1.4
  */
-gchar *
+char *
 pt_player_get_filename (PtPlayer *self)
 {
-  GError      *error = NULL;
-  const gchar *filename = NULL;
-  GFile       *file = NULL;
-  GFileInfo   *info = NULL;
-  gchar       *result;
+  GError     *error = NULL;
+  const char *filename = NULL;
+  GFile      *file = NULL;
+  GFileInfo  *info = NULL;
+  char       *result;
 
   g_return_val_if_fail (PT_IS_PLAYER (self), NULL);
 
@@ -1525,7 +1525,7 @@ pt_player_get_filename (PtPlayer *self)
  *
  * Since: 1.4
  */
-gchar *
+char *
 pt_player_get_current_time_string (PtPlayer       *self,
                                    PtPrecisionType precision)
 {
@@ -1556,7 +1556,7 @@ pt_player_get_current_time_string (PtPlayer       *self,
  *
  * Since: 1.4
  */
-gchar *
+char *
 pt_player_get_duration_time_string (PtPlayer       *self,
                                     PtPrecisionType precision)
 {
@@ -1588,13 +1588,13 @@ pt_player_get_duration_time_string (PtPlayer       *self,
  *
  * Since: 1.6
  */
-gchar *
+char *
 pt_player_export_timestamp (PtPlayer *self,
                             int       time,
                             int       duration)
 {
-  int    h, m, s, ms, mod, fraction;
-  gchar *timestamp = NULL;
+  int   h, m, s, ms, mod, fraction;
+  char *timestamp = NULL;
 
   g_return_val_if_fail (PT_IS_PLAYER (self), NULL);
 
@@ -1727,9 +1727,9 @@ pt_player_get_timestamp (PtPlayer *self)
  * Since: 1.4
  */
 gboolean
-pt_player_string_is_timestamp (PtPlayer    *self,
-                               const gchar *string,
-                               gboolean     check_duration)
+pt_player_string_is_timestamp (PtPlayer   *self,
+                               const char *string,
+                               gboolean    check_duration)
 {
   int timestamp;
 
@@ -2069,8 +2069,8 @@ pt_player_set_property (GObject      *object,
                         const GValue *value,
                         GParamSpec   *pspec)
 {
-  PtPlayer    *self = PT_PLAYER (object);
-  const gchar *tmpchar;
+  PtPlayer   *self = PT_PLAYER (object);
+  const char *tmpchar;
 
   switch (property_id)
     {

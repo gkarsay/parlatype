@@ -539,7 +539,7 @@ on_notify_document_font_name_cb (PtTextView      *self,
                                  GParamSpec      *pspec,
                                  AdwStyleManager *style_manager)
 {
-  const gchar *font = adw_style_manager_get_document_font_name (style_manager);
+  const char *font = adw_style_manager_get_document_font_name (style_manager);
   g_clear_pointer (&self->font_desc, pango_font_description_free);
   self->font_desc = pango_font_description_from_string (font);
   pt_text_view_update_css (self);
@@ -909,7 +909,7 @@ pt_text_view_init (PtTextView *self)
   AdwStyleManager    *style_manager;
   GdkDisplay         *display;
   GtkEventController *controller;
-  const gchar        *font;
+  const char         *font;
 
   self->buffer = pt_text_buffer_new (NULL);
   gtk_text_view_set_buffer (GTK_TEXT_VIEW (self), GTK_TEXT_BUFFER (self->buffer));

@@ -56,6 +56,6 @@ gboolean      pt_waveloader_resize        (PtWaveloader       *self,
 
 GArray       *pt_waveloader_get_data      (PtWaveloader       *self);
 
-PtWaveloader *pt_waveloader_new           (const gchar        *uri);
+PtWaveloader *pt_waveloader_new           (const char         *uri);
 
 G_END_DECLS

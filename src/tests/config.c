@@ -28,8 +28,8 @@ construct (void)
   PtConfig *config;
   GFile    *testfile;
   GFile    *file;
-  gchar    *testpath;
-  gchar    *name;
+  char     *testpath;
+  char     *name;
   gboolean  is_valid;
   gboolean  is_installed;
 
@@ -60,12 +60,12 @@ construct (void)
 static void
 main_methods (void)
 {
-  PtConfig    *config;
-  GFile       *testfile, *cmpfile;
-  gchar       *testpath;
-  const gchar *id, *name, *plugin, *base, *lang_code, *lang_name;
-  gchar       *other;
-  gboolean     installed, success;
+  PtConfig   *config;
+  GFile      *testfile, *cmpfile;
+  char       *testpath;
+  const char *id, *name, *plugin, *base, *lang_code, *lang_name;
+  char       *other;
+  gboolean    installed, success;
 
   testpath = g_test_build_filename (G_TEST_BUILT, "config-test.asr", NULL);
   testfile = g_file_new_for_path (testpath);
@@ -132,8 +132,8 @@ base_folder (void)
   g_autofree char *modelfolderpath = NULL;
   g_autofree char *modelfilepath = NULL;
   g_autoptr (GError) error = NULL;
-  const gchar *base;
-  gboolean     installed, success;
+  const char *base;
+  gboolean    installed, success;
 
   /* Setup testbed */
 
@@ -198,10 +198,10 @@ base_folder (void)
 static void
 unknown_language (void)
 {
-  PtConfig    *config;
-  GFile       *testfile;
-  gchar       *testpath;
-  const gchar *lang_code, *lang_name;
+  PtConfig   *config;
+  GFile      *testfile;
+  char       *testpath;
+  const char *lang_code, *lang_name;
 
   testpath = g_test_build_filename (G_TEST_BUILT, "unknown-language.asr", NULL);
   testfile = g_file_new_for_path (testpath);
@@ -266,7 +266,7 @@ check_folder_for_configs (GFile *folder)
 static void
 crafted_valid (void)
 {
-  gchar *path;
+  char  *path;
   GFile *folder;
   int    num_tested;
 
@@ -282,7 +282,7 @@ crafted_valid (void)
 static void
 dist_valid (void)
 {
-  gchar *path;
+  char  *path;
   GFile *folder;
 
   path = g_test_build_filename (G_TEST_DIST, "..", "plugins", "whisper", "asr", NULL);
@@ -305,9 +305,9 @@ apply (void)
 {
   PtConfig     *config;
   GFile        *testfile;
-  gchar        *testpath;
+  char         *testpath;
   PtMockPlugin *plugin;
-  gchar        *prop_file, *prop_string;
+  char         *prop_file, *prop_string;
   int           prop_int;
   gfloat        prop_float;
   gdouble       prop_double;
@@ -392,7 +392,7 @@ get_download_size (void)
 {
   PtConfig *config;
   GFile    *testfile;
-  gchar    *testpath;
+  char     *testpath;
   guint64   size;
 
   testpath = g_test_build_filename (G_TEST_DIST, "data", "config-with-download-size.asr", NULL);
@@ -423,7 +423,7 @@ no_download_size (void)
 {
   PtConfig *config;
   GFile    *testfile;
-  gchar    *testpath;
+  char     *testpath;
   guint64   size;
 
   testpath = g_test_build_filename (G_TEST_DIST, "data", "config-test.asr", NULL);

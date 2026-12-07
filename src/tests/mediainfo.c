@@ -41,7 +41,7 @@ caps (void)
 {
   PtMediaInfo *info = _pt_media_info_new ();
   GstCaps     *caps1, *caps2;
-  gchar       *caps_dump;
+  char        *caps_dump;
 
   caps1 = gst_caps_from_string (
       "audio/mpeg, mpegversion=(int)1, mpegaudioversion=(int)1, layer=(int)3, rate=(int)48000,"
@@ -71,7 +71,7 @@ tags (void)
 {
   PtMediaInfo *info = _pt_media_info_new ();
   GstTagList  *tags1, *tags2;
-  gchar       *tags_dump;
+  char        *tags_dump;
 
   tags1 = gst_tag_list_new (GST_TAG_TRACK_NUMBER, 1,
                             GST_TAG_ARTIST, "Some Artist",

@@ -36,7 +36,7 @@ compare_buffer_content_with_string (GtkTextBuffer *buffer,
                                     const char    *string)
 {
   GtkTextIter start, end;
-  gchar      *content;
+  char       *content;
 
   gtk_text_buffer_get_start_iter (buffer, &start);
   gtk_text_buffer_get_end_iter (buffer, &end);

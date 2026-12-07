@@ -33,9 +33,9 @@ void           pt_window_load_document     (PtWindow    *self,
                                             GFile       *file);
 
 void           pt_window_open_file         (PtWindow    *self,
-                                            gchar       *uri);
+                                            char        *uri);
 
-gchar         *pt_window_get_uri           (PtWindow    *self);
+char          *pt_window_get_uri           (PtWindow    *self);
 
 PtPlayer      *pt_window_get_player        (PtWindow    *self);
 

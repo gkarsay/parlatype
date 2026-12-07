@@ -59,11 +59,11 @@ quit_loop_cb (PtWaveloader *wl,
 /* Other helpers------------------------------------------------------------- */
 
 static PtWaveloader *
-wl_with_test_uri (const gchar *name)
+wl_with_test_uri (const char *name)
 {
   PtWaveloader *wl;
-  gchar        *path;
-  gchar        *uri;
+  char         *path;
+  char         *uri;
   GFile        *file;
 
   path = g_test_build_filename (G_TEST_DIST, "data", name, NULL);
@@ -86,7 +86,7 @@ waveloader_new (void)
   /* Test construction and setting/getting properties */
 
   PtWaveloader *wl;
-  gchar        *uri;
+  char         *uri;
 
   wl = pt_waveloader_new (NULL);
   g_assert_true (PT_IS_WAVELOADER (wl));

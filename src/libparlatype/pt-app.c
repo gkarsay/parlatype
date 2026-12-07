@@ -64,7 +64,7 @@ dialog_open_audio_cb (GObject      *source,
 {
   PtWindow *win = PT_WINDOW (user_data);
   GFile    *file;
-  gchar    *uri = NULL;
+  char     *uri = NULL;
 
   file = gtk_file_dialog_open_finish (GTK_FILE_DIALOG (source), result, NULL);
 
@@ -108,7 +108,7 @@ open_cb (GSimpleAction *action,
   GtkFileDialog *dialog;
   GtkWindow     *parent;
   const char    *home_path;
-  gchar         *current_uri = NULL;
+  char          *current_uri = NULL;
   GFile         *current_file, *initial_folder;
   GListModel    *filters;
   gboolean       audio;
@@ -182,13 +182,13 @@ prefs_cb (GSimpleAction *action,
   adw_dialog_present (ADW_DIALOG (dlg), GTK_WIDGET (parent));
 }
 
-static gchar *
+static char *
 get_os_info (void)
 {
-  gchar *pretty_name;
-  gchar *name;
-  gchar *version_id;
-  gchar *result;
+  char *pretty_name;
+  char *name;
+  char *version_id;
+  char *result;
 
   pretty_name = g_get_os_info (G_OS_INFO_KEY_PRETTY_NAME);
   if (pretty_name)
@@ -212,16 +212,16 @@ get_debug_info (GtkApplication *app)
 {
   GString      *str = g_string_new (NULL);
   GtkSettings  *gtk_settings = gtk_settings_get_default ();
-  gchar        *theme_name;
-  gchar        *os_info;
+  char         *theme_name;
+  char         *os_info;
   PtWindow     *win;
   PtPlayer     *player;
   PtAsrManager *asr_manager;
   PtMediaInfo  *info;
-  gchar        *uri;
-  gchar        *gst_caps;
-  gchar        *gst_tags;
-  gchar        *asr_path;
+  char         *uri;
+  char         *gst_caps;
+  char         *gst_tags;
+  char         *asr_path;
 
   win = PT_WINDOW (gtk_application_get_active_window (app));
   player = pt_window_get_player (win);
@@ -309,20 +309,20 @@ about_cb (GSimpleAction *action,
   GtkApplication *app = GTK_APPLICATION (user_data);
   GtkWindow      *parent = gtk_application_get_active_window (app);
   AdwAboutDialog *about = ADW_ABOUT_DIALOG (adw_about_dialog_new ());
-  gchar          *debug_info = get_debug_info (app);
+  char           *debug_info = get_debug_info (app);
 
-  const gchar *developers[] = {
+  const char *developers[] = {
     "Gabor Karsay <gabor.karsay@gmx.at>",
     NULL
   };
 
-  const gchar *designers[] = {
+  const char *designers[] = {
     "GNOME Project http://www.gnome.org",
     "Gabor Karsay <gabor.karsay@gmx.at>",
     NULL
   };
 
-  const gchar *credits_for_copy_paste_code[] = {
+  const char *credits_for_copy_paste_code[] = {
     /* roughly in chronological order */
     "Frederik Elwert (Transcribe)",
     "Buzztrax team (Buzztrax)",
@@ -429,8 +429,8 @@ pt_app_startup (GApplication *app)
 {
   PtApp           *self = PT_APP (app);
   AdwStyleManager *style_manager;
-  const gchar     *quit_accels[2] = { "<Primary>Q", NULL };
-  const gchar     *open_accels[2] = { "<Primary>O", NULL };
+  const char      *quit_accels[2] = { "<Primary>Q", NULL };
+  const char      *open_accels[2] = { "<Primary>O", NULL };
 
   G_APPLICATION_CLASS (pt_app_parent_class)->startup (app);
 
@@ -479,10 +479,10 @@ static void
 pt_app_open (GApplication *app,
              GFile       **files,
              int           n_files,
-             const gchar  *hint)
+             const char   *hint)
 {
   GtkWindow *win;
-  gchar     *uri;
+  char      *uri;
 
   if (n_files > 1)
     {

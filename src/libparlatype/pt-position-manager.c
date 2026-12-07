@@ -59,7 +59,7 @@ pt_position_manager_save (PtPositionManager *self,
 {
   GError    *error = NULL;
   GFileInfo *info;
-  gchar      value[64];
+  char       value[64];
 
   if (!file)
     return;
@@ -112,7 +112,7 @@ pt_position_manager_load (PtPositionManager *self,
 {
   GError    *error = NULL;
   GFileInfo *info;
-  gchar     *value = NULL;
+  char      *value = NULL;
   gint64     pos = 0;
 
   if (!file)

@@ -25,14 +25,14 @@
 typedef struct
 {
   PtPlayer *testplayer;
-  gchar    *testuri;
+  char     *testuri;
 } PtPlayerFixture;
 
 static void
 pt_player_fixture_set_up (PtPlayerFixture *fixture,
                           gconstpointer    user_data)
 {
-  gchar   *path;
+  char    *path;
   GError  *error = NULL;
   gboolean success;
 
@@ -69,7 +69,7 @@ player_new (void)
   gdouble  speed, volume;
   gboolean t_fixed;
   int      precision;
-  gchar   *t_delimiter, *t_separator;
+  char    *t_delimiter, *t_separator;
 
   /* Read/write properties TODO why not construction? */
   gboolean repeat_all, repeat_selection;
@@ -141,9 +141,9 @@ player_open_fail (void)
   PtPlayer   *player;
   ErrorCBData data;
   gboolean    success;
-  gchar      *path;
+  char       *path;
   GFile      *file;
-  gchar      *uri;
+  char       *uri;
 
   player = pt_player_new ();
 
@@ -200,7 +200,7 @@ player_open_ogg (PtPlayerFixture *fixture,
 {
   /* open test file, get and check uri and filename */
 
-  gchar *getchar;
+  char *getchar;
 
   getchar = pt_player_get_uri (fixture->testplayer);
   g_assert_cmpstr (getchar, ==, fixture->testuri);
@@ -248,7 +248,7 @@ static void
 player_timestamps (PtPlayerFixture *fixture,
                    gconstpointer    user_data)
 {
-  gchar   *timestamp = NULL;
+  char    *timestamp = NULL;
   int      time;
   LoopData data;
 
@@ -499,7 +499,7 @@ player_timestrings (PtPlayerFixture *fixture,
                     gconstpointer    user_data)
 {
   LoopData data;
-  gchar   *timestring;
+  char    *timestring;
 
   data.loop = g_main_loop_new (g_main_context_default (), FALSE);
   g_signal_connect (fixture->testplayer, "seek-done", G_CALLBACK (seek_done_cb), &data);
@@ -543,7 +543,7 @@ player_config_loadable (void)
   PtPlayer *testplayer;
   PtConfig *good, *bad;
   GFile    *testfile;
-  gchar    *testpath;
+  char    *testpath;
   gboolean  success;
 
   /* Create player */

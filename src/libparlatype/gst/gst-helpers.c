@@ -23,9 +23,9 @@
 #include <gst/gst.h>
 
 GstElement *
-_pt_make_element (const gchar *factoryname,
-                  const gchar *name,
-                  GError     **error)
+_pt_make_element (const char *factoryname,
+                  const char *name,
+                  GError    **error)
 {
   GstElement *result;
 

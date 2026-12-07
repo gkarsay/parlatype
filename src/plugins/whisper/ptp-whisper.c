@@ -40,8 +40,8 @@ struct _PtpWhisper
   /* Whisper */
   struct whisper_context    *whisper_ctx;
   struct whisper_full_params wparams;
-  gchar                     *speech_model_path;
-  gchar                     *language;
+  char                      *speech_model_path;
+  char                      *language;
   float                     *buffer;
   unsigned int               buffer_index;
 

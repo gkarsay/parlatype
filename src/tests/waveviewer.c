@@ -100,8 +100,8 @@ waveviewer_loaded (void)
   GtkWidget *window;
   GtkWidget *viewer;
   GFile     *testfile;
-  gchar     *testpath;
-  gchar     *testuri;
+  char      *testpath;
+  char      *testuri;
   gboolean   success;
   SyncData   data;
 

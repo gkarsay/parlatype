@@ -38,7 +38,7 @@ gboolean   pt_waveviewer_load_wave_finish  (PtWaveviewer       *self,
                                             GError            **error);
 
 void       pt_waveviewer_load_wave_async   (PtWaveviewer       *self,
-                                            gchar              *uri,
+                                            char               *uri,
                                             GCancellable       *cancel,
                                             GAsyncReadyCallback callback,
                                             gpointer            user_data);

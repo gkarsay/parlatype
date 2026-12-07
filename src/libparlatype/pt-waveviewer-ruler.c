@@ -106,7 +106,7 @@ pt_waveviewer_ruler_snapshot (GtkWidget   *widget,
 
   int            i;      /* counter, pixel on x-axis in the view */
   int            sample; /* sample in the array */
-  gchar         *text;
+  char          *text;
   PangoLayout   *layout;
   PangoRectangle rect;
   int            halfwidth;
@@ -207,7 +207,7 @@ calculate_height (PtWaveviewerRuler *self)
   /* Calculate ruler height and time string width */
   PangoLayout   *layout;
   PangoRectangle rect;
-  gchar         *time_format;
+  char          *time_format;
   int            ruler_height;
 
   if (self->n_samples == 0)

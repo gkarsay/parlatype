@@ -25,11 +25,11 @@
 
 static gboolean
 handle_uri (PtWindow *win,
-            gchar    *data)
+            char     *data)
 {
   GFile   *file;
-  gchar  **split = NULL;
-  gchar   *uri;
+  char   **split = NULL;
+  char    *uri;
   gboolean success = FALSE;
 
   if (g_regex_match_simple ("^file:///.*", data, 0, 0))
@@ -74,13 +74,13 @@ handle_uri (PtWindow *win,
 
 static gboolean
 handle_filename (PtWindow *win,
-                 gchar    *data)
+                 char     *data)
 {
   gboolean          success;
   GList            *list;
   GtkRecentManager *recent;
   GtkRecentInfo    *info;
-  gchar            *uri;
+  char             *uri;
 
   success = FALSE;
 
@@ -103,7 +103,7 @@ handle_filename (PtWindow *win,
       /* GStreamer has problems with uris from recent chooser,
          as a workaround use GFile magic */
       GFile *file = g_file_new_for_uri (uri);
-      gchar *tmp = g_file_get_uri (file);
+      char  *tmp = g_file_get_uri (file);
       pt_window_open_file (PT_WINDOW (win), tmp);
       g_free (tmp);
       g_free (uri);
@@ -115,7 +115,7 @@ handle_filename (PtWindow *win,
 
 static gboolean
 handle_dnd_data (PtWindow *win,
-                 gchar    *data)
+                 char     *data)
 {
   PtPlayer *player = pt_window_get_player (win);
   int       timestamp;

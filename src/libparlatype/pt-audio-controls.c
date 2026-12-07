@@ -65,8 +65,8 @@ pt_audio_controls_direction_changed (GtkWidget       *widget,
 static void
 update_jump_back_tooltip (PtAudioControls *self)
 {
-  gchar *tooltip = NULL;
-  int    seconds;
+  char *tooltip = NULL;
+  int   seconds;
 
   if (pt_player_get_state (self->player) >= PT_STATE_PAUSED)
     {
@@ -86,8 +86,8 @@ update_jump_back_tooltip (PtAudioControls *self)
 static void
 update_jump_forward_tooltip (PtAudioControls *self)
 {
-  gchar *tooltip = NULL;
-  int    seconds;
+  char *tooltip = NULL;
+  int   seconds;
 
   if (pt_player_get_state (self->player) >= PT_STATE_PAUSED)
     {
@@ -107,7 +107,7 @@ update_jump_forward_tooltip (PtAudioControls *self)
 static void
 update_play_button_tooltip (PtAudioControls *self)
 {
-  gchar      *tooltip = NULL;
+  char       *tooltip = NULL;
   int         pause;
   gboolean    free_me = FALSE;
   PtStateType state;

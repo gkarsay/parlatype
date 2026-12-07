@@ -72,7 +72,7 @@ gst_audioasrbin (void)
   GstPtAudioAsrBin *asr;
   PtConfig         *good, *bad;
   GFile            *testfile;
-  gchar            *testpath;
+  char             *testpath;
   GError           *error = NULL;
   gboolean          success;
   SyncData          data;

@@ -40,7 +40,7 @@
 #include <glib/gi18n.h>
 #include <libxml/xmlwriter.h>
 
-#define CAST_BAD (gchar *)
+#define CAST_BAD (char *)
 
 /* We don’t have meaningful error messages and fail on every error. */
 
@@ -106,7 +106,7 @@ add_space_element (xmlTextWriterPtr writer,
 
   if (num_whitespace > 2)
     {
-      gchar *number = g_strdup_printf ("%d", num_whitespace - 1);
+      char *number = g_strdup_printf ("%d", num_whitespace - 1);
 
       rc = xmlTextWriterWriteAttribute (writer, BAD_CAST "text:c",
                                         BAD_CAST number);

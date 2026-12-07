@@ -96,7 +96,7 @@ static GParamSpec *properties[N_PROPS];
 
 static void
 pt_error_message (PtWindow *parent,
-                  gchar    *message)
+                  char     *message)
 {
   GtkAlertDialog *dialog;
 
@@ -453,7 +453,7 @@ static const GActionEntry win_actions[] = {
 static void
 update_time (PtWindow *self)
 {
-  gchar *text;
+  char  *text;
   gint64 time;
 
   time = pt_player_get_position (self->player);
@@ -590,7 +590,7 @@ open_cb (GObject      *source,
  *
  * Returns: (transfer full): URI of the currently open audio file.
  */
-gchar *
+char *
 pt_window_get_uri (PtWindow *self)
 {
   g_return_val_if_fail (PT_IS_WINDOW (self), NULL);
@@ -606,9 +606,9 @@ pt_window_get_uri (PtWindow *self)
  */
 void
 pt_window_open_file (PtWindow *self,
-                     gchar    *uri)
+                     char     *uri)
 {
-  gchar    *current_uri;
+  char     *current_uri;
   GFile    *audio_file;
   int       cmp = 1;
   GtkStack *stack = GTK_STACK (self->waveviewer_stack);

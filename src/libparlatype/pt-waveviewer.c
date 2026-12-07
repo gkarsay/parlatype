@@ -931,7 +931,7 @@ update_waveform_cb (GtkWidget     *widget,
  */
 void
 pt_waveviewer_load_wave_async (PtWaveviewer       *self,
-                               gchar              *uri,
+                               char               *uri,
                                GCancellable       *cancel,
                                GAsyncReadyCallback callback,
                                gpointer            user_data)
@@ -944,7 +944,7 @@ pt_waveviewer_load_wave_async (PtWaveviewer       *self,
   /* TODO think about doing this here or just returning error from waveloader.
    * this is meant for "nicer" error messages, requires translation
   GFile  *file;
-  gchar  *location = NULL;*/
+  char  *location = NULL;*/
 
   task = g_task_new (self, NULL, callback, user_data);
 

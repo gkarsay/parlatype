@@ -51,21 +51,21 @@ struct _PtConfig
   GObject parent_instance;
 
   /* Immutable properties */
-  gchar    *id;
-  gchar    *path;
+  char     *id;
+  char     *path;
   GFile    *file;
   GKeyFile *keyfile;
-  gchar    *lang_name;
-  gchar    *lang_code;
-  gchar    *plugin;
-  gchar    *downloader;
+  char     *lang_name;
+  char     *lang_code;
+  char     *plugin;
+  char     *downloader;
   int       major_version;
   int       minor_version;
   gboolean  is_valid;
 
   /* Directly changeable by user */
-  gchar *name;
-  gchar *base_folder;
+  char *name;
+  char *base_folder;
 
   /* Indirectly changeable by user */
   gboolean    is_installed;
@@ -137,23 +137,23 @@ pt_config_save (PtConfig *self)
 }
 
 static GValue
-pt_config_get_value (PtConfig    *self,
-                     const gchar *group,
-                     const gchar *key,
-                     GType        type)
+pt_config_get_value (PtConfig   *self,
+                     const char *group,
+                     const char *key,
+                     GType       type)
 {
-  GError      *error = NULL;
-  GValue       result = G_VALUE_INIT;
-  const gchar *base;
-  gchar      **pieces;
-  gchar       *relative;
-  gchar       *absolute;
-  gchar       *string;
-  int          integer;
-  guint64      u_integer64;
-  gfloat       floaty;
-  gdouble      doubly;
-  gboolean     boolean;
+  GError     *error = NULL;
+  GValue      result = G_VALUE_INIT;
+  const char *base;
+  char      **pieces;
+  char       *relative;
+  char       *absolute;
+  char       *string;
+  int         integer;
+  guint64     u_integer64;
+  gfloat      floaty;
+  gdouble     doubly;
+  gboolean    boolean;
 
   g_assert (g_strcmp0 (group, "Files") == 0 ||
             g_strcmp0 (group, "Parameters") == 0 ||
@@ -226,13 +226,13 @@ pt_config_get_value (PtConfig    *self,
   return result;
 }
 
-static gchar *
-pt_config_get_string (PtConfig    *self,
-                      const gchar *group,
-                      const gchar *parameter)
+static char *
+pt_config_get_string (PtConfig   *self,
+                      const char *group,
+                      const char *parameter)
 {
   GError *error = NULL;
-  gchar  *result;
+  char   *result;
 
   result = g_key_file_get_string (self->keyfile,
                                   group, parameter, &error);
@@ -249,10 +249,10 @@ pt_config_get_string (PtConfig    *self,
 }
 
 static gboolean
-pt_config_set_string (PtConfig    *self,
-                      const gchar *group,
-                      const gchar *parameter,
-                      const gchar *value)
+pt_config_set_string (PtConfig   *self,
+                      const char *group,
+                      const char *parameter,
+                      const char *value)
 {
   g_key_file_set_string (
       self->keyfile, group, parameter, value);
@@ -270,7 +270,7 @@ pt_config_set_string (PtConfig    *self,
  *
  * Since: 5.0
  */
-const gchar *
+const char *
 pt_config_get_id (PtConfig *self)
 {
   int length;
@@ -302,7 +302,7 @@ pt_config_get_id (PtConfig *self)
  *
  * Since: 3.0
  */
-const gchar *
+const char *
 pt_config_get_name (PtConfig *self)
 {
   g_return_val_if_fail (PT_IS_CONFIG (self), NULL);
@@ -326,8 +326,8 @@ pt_config_get_name (PtConfig *self)
  * Since: 3.0
  */
 gboolean
-pt_config_set_name (PtConfig    *self,
-                    const gchar *name)
+pt_config_set_name (PtConfig   *self,
+                    const char *name)
 {
   g_return_val_if_fail (PT_IS_CONFIG (self), FALSE);
   g_return_val_if_fail (name != NULL && g_strcmp0 (name, "") != 0, FALSE);
@@ -361,8 +361,8 @@ pt_config_set_name (PtConfig    *self,
  * Since: 3.0
  */
 gboolean
-pt_config_set_base_folder (PtConfig    *self,
-                           const gchar *name)
+pt_config_set_base_folder (PtConfig   *self,
+                           const char *name)
 {
   gboolean         installed;
   g_autofree char *old_name = NULL;
@@ -418,7 +418,7 @@ pt_config_set_base_folder (PtConfig    *self,
  *
  * Since: 3.0
  */
-const gchar *
+const char *
 pt_config_get_base_folder (PtConfig *self)
 {
   g_return_val_if_fail (PT_IS_CONFIG (self), NULL);
@@ -438,7 +438,7 @@ pt_config_get_base_folder (PtConfig *self)
  *
  * Since: 3.0
  */
-gchar *
+char *
 pt_config_get_plugin (PtConfig *self)
 {
   g_return_val_if_fail (PT_IS_CONFIG (self), NULL);
@@ -457,7 +457,7 @@ pt_config_get_plugin (PtConfig *self)
  *
  * Since: 5.0
  */
-const gchar *
+const char *
 pt_config_get_downloader (PtConfig *self)
 {
   g_return_val_if_fail (PT_IS_CONFIG (self), NULL);
@@ -500,7 +500,7 @@ pt_config_get_download_size (PtConfig *self)
  *
  * Since: 3.0
  */
-const gchar *
+const char *
 pt_config_get_lang_code (PtConfig *self)
 {
   g_return_val_if_fail (PT_IS_CONFIG (self), NULL);
@@ -519,7 +519,7 @@ pt_config_get_lang_code (PtConfig *self)
  *
  * Since: 3.0
  */
-const gchar *
+const char *
 pt_config_get_lang_name (PtConfig *self)
 {
   g_return_val_if_fail (PT_IS_CONFIG (self), NULL);
@@ -540,9 +540,9 @@ pt_config_get_lang_name (PtConfig *self)
  *
  * Since: 3.0
  */
-gchar *
-pt_config_get_key (PtConfig    *self,
-                   const gchar *key)
+char *
+pt_config_get_key (PtConfig   *self,
+                   const char *key)
 {
   g_return_val_if_fail (PT_IS_CONFIG (self), NULL);
   g_return_val_if_fail (self->is_valid, NULL);
@@ -621,8 +621,8 @@ pt_config_configure_plugin (PtConfig *self,
                             GObject  *plugin,
                             GError  **error)
 {
-  const gchar *groups[] = { "Parameters", "Files", NULL };
-  gchar      **keys = NULL;
+  const char *groups[] = { "Parameters", "Files", NULL };
+  char      **keys = NULL;
 
   g_return_val_if_fail (PT_IS_CONFIG (self), FALSE);
   g_return_val_if_fail (PT_IS_SPEECH_RECOGNIZER (plugin), FALSE);
@@ -838,11 +838,11 @@ pt_config_equal (PtConfig *config1,
 }
 
 static gboolean
-key_is_empty (PtConfig    *self,
-              const gchar *key)
+key_is_empty (PtConfig   *self,
+              const char *key)
 {
   gboolean result = FALSE;
-  gchar   *value;
+  char    *value;
 
   value = g_key_file_get_string (self->keyfile, "Model", key, NULL);
 
@@ -857,9 +857,9 @@ key_is_empty (PtConfig    *self,
 static void
 pt_config_parse_version (PtConfig *self)
 {
-  gchar  *version;
-  gchar **version_split;
-  gint64  major, minor;
+  char  *version;
+  char **version_split;
+  gint64 major, minor;
 
   self->major_version = -1;
   self->minor_version = -1;
@@ -1117,7 +1117,7 @@ is_valid (PtConfig *self)
 static gboolean
 pt_config_verify_install (PtConfig *self)
 {
-  gchar  **keys = NULL;
+  char   **keys = NULL;
   GValue   value;
   gboolean result = TRUE;
 

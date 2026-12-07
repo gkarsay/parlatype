@@ -80,8 +80,8 @@ name_row_apply_cb (GtkEditable *editable,
                    gpointer     user_data)
 {
   PtConfigView *self = PT_CONFIG_VIEW (user_data);
-  const gchar  *old_name;
-  gchar        *new_name;
+  const char   *old_name;
+  char         *new_name;
 
   old_name = pt_config_get_name (self->config);
   new_name = g_strdup (gtk_editable_get_text (editable));
@@ -104,18 +104,18 @@ name_row_apply_cb (GtkEditable *editable,
 }
 
 static gboolean
-have_string (gchar *str)
+have_string (char *str)
 {
   return (str && g_strcmp0 (str, "") != 0);
 }
 
 /* GtkLinkButton with label set to host */
 static GtkWidget *
-pt_download_button_new (gchar *link)
+pt_download_button_new (char *link)
 {
-  GtkWidget   *link_button;
-  GUri        *uri;
-  const gchar *host = NULL;
+  GtkWidget  *link_button;
+  GUri       *uri;
+  const char *host = NULL;
 
   uri = g_uri_parse (link, G_URI_FLAGS_NONE, NULL);
   if (uri)
@@ -154,8 +154,8 @@ installed_cb (PtConfig   *config,
 
 static void
 add_info_row (PtConfigView *self,
-              gchar        *title,
-              gchar        *subtitle)
+              char         *title,
+              char         *subtitle)
 {
   GtkWidget *row = adw_action_row_new ();
   adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (row), FALSE);
@@ -351,8 +351,8 @@ pt_config_view_constructed (GObject *object)
 {
   PtConfigView *self = PT_CONFIG_VIEW (object);
 
-  const gchar         *name;
-  gchar               *str;
+  const char          *name;
+  char                *str;
   AdwPreferencesGroup *group;
   GtkWidget           *url1_row;
   GtkWidget           *url2_row;

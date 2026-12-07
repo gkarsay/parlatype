@@ -289,9 +289,9 @@ build_track_metadata (PtpMpris        *self,
                       GVariantBuilder *builder,
                       PtPlayer        *player)
 {
-  gchar       *uri;
+  char        *uri;
   PtMediaInfo *info;
-  gchar       *str;
+  char        *str;
   GStrv        strv;
 
   uri = pt_player_get_uri (player);

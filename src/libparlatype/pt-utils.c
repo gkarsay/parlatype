@@ -166,8 +166,8 @@ copy_configs (GTask        *task,
               GCancellable *cancellable)
 {
   CopyData        *copy_data = (CopyData *) task_data;
-  gchar           *basename;
-  gchar           *dest_path;
+  char            *basename;
+  char            *dest_path;
   GFile           *source;
   GFile           *dest;
   GFile           *sys_folder;

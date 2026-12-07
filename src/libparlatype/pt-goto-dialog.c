@@ -91,7 +91,7 @@ static gboolean
 output_cb (GtkSpinButton *spin,
            PtGotoDialog  *self)
 {
-  gchar *text;
+  char *text;
 
   if (self->max == 0)
     return GTK_INPUT_ERROR;
@@ -177,7 +177,7 @@ void
 pt_goto_dialog_set_max (PtGotoDialog *self,
                         int           seconds)
 {
-  gchar       *time_string;
+  char        *time_string;
   unsigned int width;
 
   gtk_spin_button_set_range (GTK_SPIN_BUTTON (self->spin), 0, (gdouble) seconds);

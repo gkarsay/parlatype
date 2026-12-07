@@ -101,7 +101,7 @@ void         pt_player_clear_selection          (PtPlayer       *self);
 gboolean     pt_player_has_selection            (PtPlayer       *self);
 
 gboolean     pt_player_open_uri                 (PtPlayer       *self,
-                                                 const gchar    *uri);
+                                                 const char    *uri);
 
 void         pt_player_jump_relative            (PtPlayer       *self,
                                                  int            milliseconds);
@@ -136,24 +136,24 @@ gint64       pt_player_get_position             (PtPlayer       *self);
 
 gint64       pt_player_get_duration             (PtPlayer       *self);
 
-gchar       *pt_player_get_uri                  (PtPlayer       *self);
+char        *pt_player_get_uri                  (PtPlayer       *self);
 
-gchar       *pt_player_get_filename             (PtPlayer       *self);
+char        *pt_player_get_filename             (PtPlayer       *self);
 
-gchar       *pt_player_get_current_time_string  (PtPlayer       *self,
+char        *pt_player_get_current_time_string  (PtPlayer       *self,
                                                  PtPrecisionType precision);
 
-gchar       *pt_player_get_duration_time_string (PtPlayer       *self,
+char        *pt_player_get_duration_time_string (PtPlayer       *self,
                                                  PtPrecisionType precision);
 
-gchar       *pt_player_export_timestamp         (PtPlayer       *self,
+char        *pt_player_export_timestamp         (PtPlayer       *self,
                                                  int             time,
                                                  int             duration);
 
 int          pt_player_get_timestamp            (PtPlayer       *self);
 
 gboolean     pt_player_string_is_timestamp      (PtPlayer       *self,
-                                                 const gchar    *timestamp,
+                                                 const char     *timestamp,
                                                  gboolean        check_duration);
 
 gboolean     pt_player_goto_timestamp           (PtPlayer       *self,
