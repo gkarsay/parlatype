@@ -42,12 +42,12 @@ gboolean       pt_text_view_get_timestamps_visible (PtTextView        *self);
 void           pt_text_view_set_timestamps_visible (PtTextView        *self,
                                                     gboolean           visible);
 
-const GFile   *pt_text_view_get_text_file          (PtTextView         *self);
+GFile         *pt_text_view_get_text_file          (PtTextView         *self);
 
 void           pt_text_view_set_text_file          (PtTextView         *self,
                                                     GFile              *file);
 
-const GFile   *pt_text_view_get_audio_file         (PtTextView         *self);
+GFile         *pt_text_view_get_audio_file         (PtTextView         *self);
 
 void           pt_text_view_set_audio_file         (PtTextView         *self,
                                                     GFile              *file);

@@ -723,9 +723,9 @@ pt_text_view_load (PtTextView *self,
  *
  * Retrieve the audio file.
  *
- * Returns: The audio file associated with the view.
+ * Returns: (transfer none): The audio file associated with the view.
  */
-const GFile *
+GFile *
 pt_text_view_get_audio_file (PtTextView *self)
 {
   g_return_val_if_fail (PT_IS_TEXT_VIEW (self), NULL);
@@ -769,9 +769,9 @@ pt_text_view_set_audio_file (PtTextView *self,
  *
  * Retrieves the associated text file.
  *
- * Returns: The text file used for saving the view.
+ * Returns: (transfer none): The text file used for saving the view.
  */
-const GFile *
+GFile *
 pt_text_view_get_text_file (PtTextView *self)
 {
   g_return_val_if_fail (PT_IS_TEXT_VIEW (self), NULL);

@@ -95,8 +95,8 @@ G_DEFINE_TYPE (PtWindow, pt_window, ADW_TYPE_APPLICATION_WINDOW)
 static GParamSpec *properties[N_PROPS];
 
 static void
-pt_error_message (PtWindow *parent,
-                  char     *message)
+pt_error_message (PtWindow   *parent,
+                  const char *message)
 {
   GtkAlertDialog *dialog;
 
@@ -314,7 +314,7 @@ pt_window_save (PtWindow *self,
 
   if (file == NULL)
     {
-      file = (void *) pt_text_view_get_text_file (PT_TEXT_VIEW (self->text_view));
+      file = pt_text_view_get_text_file (PT_TEXT_VIEW (self->text_view));
     }
 
   if (file == NULL)
@@ -1172,15 +1172,15 @@ audio_file_cb (PtTextView *text_view,
                GParamSpec *pspec,
                gpointer    user_data)
 {
-  PtWindow    *self = PT_WINDOW (user_data);
-  const GFile *audio_file;
-  char        *uri;
+  PtWindow *self = PT_WINDOW (user_data);
+  GFile    *audio_file;
+  char     *uri;
 
   audio_file = pt_text_view_get_audio_file (text_view);
   if (audio_file == NULL)
     return;
 
-  uri = g_file_get_uri ((void *) audio_file);
+  uri = g_file_get_uri (audio_file);
   pt_window_open_file (self, uri);
   g_free (uri);
 }
