@@ -40,7 +40,7 @@ void          pt_asr_manager_unload_plugin          (PtAsrManager        *self);
 
 gboolean      pt_asr_manager_load_plugin            (PtAsrManager        *self,
                                                      PtConfig            *config,
-                                                     AdwPreferencesGroup *options_box,
+                                                     AdwPreferencesGroup *options_group,
                                                      GError             **error);
 
 gboolean      pt_asr_manager_plugin_is_available    (PtAsrManager        *self,
