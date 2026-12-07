@@ -39,7 +39,6 @@
  * - Thus it produces mostly non-final hypotheses that get longer and longer.
  * - I failed to implement the endpointer API which might solve those problems.
  * - Timestamps and probability/confidence are not implemented yet.
- * - It freezes when stopped and started again.
  * - Pocketsphinx is not a good choice for general ASR.
  */
 
@@ -72,6 +71,7 @@ struct _PtpPocketsphinx
   size_t frame_size;
 
   gboolean busy;
+  gulong   sample_handler, eos_handler;
   gboolean speech_started;
   gboolean listening_started;
   gint     uttno;
@@ -271,6 +271,9 @@ ptp_pocketsphinx_stop (PtSpeechRecognizer *recognizer)
 {
   PtpPocketsphinx *self = PTP_POCKETSPHINX (recognizer);
 
+  g_clear_signal_handler (&self->sample_handler, self->appsink);
+  g_clear_signal_handler (&self->eos_handler, self->appsink);
+
   self->busy = FALSE;
   g_object_notify_by_pspec (G_OBJECT (self),
                             obj_properties[PROP_BUSY]);
@@ -281,8 +284,8 @@ ptp_pocketsphinx_start (PtSpeechRecognizer *recognizer)
 {
   PtpPocketsphinx *self = PTP_POCKETSPHINX (recognizer);
 
-  g_signal_connect (self->appsink, "new-sample", G_CALLBACK (new_sample_cb), self);
-  g_signal_connect (self->appsink, "eos", G_CALLBACK (eos_cb), self);
+  self->sample_handler = g_signal_connect (self->appsink, "new-sample", G_CALLBACK (new_sample_cb), self);
+  self->eos_handler = g_signal_connect (self->appsink, "eos", G_CALLBACK (eos_cb), self);
 
   self->busy = TRUE;
   g_object_notify_by_pspec (G_OBJECT (self),
@@ -587,6 +590,17 @@ ptp_pocketsphinx_finalize (GObject *object)
 }
 
 static void
+ptp_pocketsphinx_dispose (GObject *object)
+{
+  PtpPocketsphinx *self = PTP_POCKETSPHINX (object);
+
+  g_clear_signal_handler (&self->sample_handler, self->appsink);
+  g_clear_signal_handler (&self->eos_handler, self->appsink);
+
+  G_OBJECT_CLASS (ptp_pocketsphinx_parent_class)->dispose (object);
+}
+
+static void
 ptp_pocketsphinx_init (PtpPocketsphinx *self)
 {
   self->adapter = gst_adapter_new ();
@@ -609,6 +623,7 @@ ptp_pocketsphinx_class_init (PtpPocketsphinxClass *klass)
 {
   G_OBJECT_CLASS (klass)->set_property = ptp_pocketsphinx_set_property;
   G_OBJECT_CLASS (klass)->get_property = ptp_pocketsphinx_get_property;
+  G_OBJECT_CLASS (klass)->dispose = ptp_pocketsphinx_dispose;
   G_OBJECT_CLASS (klass)->finalize = ptp_pocketsphinx_finalize;
 
   obj_properties[PROP_HMM_DIR] =

@@ -386,6 +386,11 @@ ptp_whisper_finalize (GObject *object)
 static void
 ptp_whisper_dispose (GObject *object)
 {
+  PtpWhisper *self = PTP_WHISPER (object);
+
+  g_clear_signal_handler (&self->sample_handler, self->appsink);
+  g_clear_signal_handler (&self->eos_handler, self->appsink);
+
   G_OBJECT_CLASS (ptp_whisper_parent_class)->dispose (object);
 }
 
