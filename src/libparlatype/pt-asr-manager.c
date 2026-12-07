@@ -150,7 +150,7 @@ pt_asr_manager_load_plugin (PtAsrManager        *self,
 {
   char           *plugin_name;
   PeasPluginInfo *plugin_info;
-  gboolean        change;
+  gboolean        replacing_other_plugin;
   const char     *language;
   GObject        *extension;
 
@@ -161,7 +161,7 @@ pt_asr_manager_load_plugin (PtAsrManager        *self,
   g_return_val_if_fail (self->player != NULL, FALSE);
   g_return_val_if_fail (self->text_view != NULL, FALSE);
 
-  change = !PT_IS_SPEECH_RECOGNIZER (self->plugin);
+  replacing_other_plugin = PT_IS_SPEECH_RECOGNIZER (self->plugin);
 
   plugin_name = pt_config_get_plugin (config);
   plugin_info = peas_engine_get_plugin_info (self->engine, plugin_name);
@@ -183,7 +183,15 @@ pt_asr_manager_load_plugin (PtAsrManager        *self,
   extension = peas_engine_create_extension (self->engine, plugin_info, PT_TYPE_SPEECH_RECOGNIZER, NULL);
 
   if (!pt_config_configure_plugin (config, G_OBJECT (extension), error))
-    return FALSE;
+    {
+      g_object_unref (extension);
+      peas_engine_unload_plugin (self->engine, plugin_info);
+      if (replacing_other_plugin)
+        {
+          g_object_notify_by_pspec (G_OBJECT (self), obj_properties[PROP_PLUGIN_LOADED]);
+        }
+      return FALSE;
+    }
 
   self->plugin_info = plugin_info;
   self->plugin = PT_SPEECH_RECOGNIZER (extension);
@@ -193,7 +201,7 @@ pt_asr_manager_load_plugin (PtAsrManager        *self,
 
   pt_speech_recognizer_load (self->plugin, self->player, self->text_view, options_group);
 
-  if (change)
+  if (!replacing_other_plugin)
     g_object_notify_by_pspec (G_OBJECT (self), obj_properties[PROP_PLUGIN_LOADED]);
   return TRUE;
 }
