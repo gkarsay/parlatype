@@ -83,11 +83,11 @@ pt_waveviewer_waveform_snapshot (GtkWidget   *widget,
   PtWaveviewerWaveform *self = (PtWaveviewerWaveform *) widget;
 
   GArray *peaks = self->peaks;
-  gint    pixel;
-  gint    array;
+  int     pixel;
+  int     array;
   gdouble min, max;
-  gint    width, height, offset;
-  gint    half, middle;
+  int     width, height, offset;
+  int     half, middle;
 
   if (peaks == NULL || peaks->len == 0)
     return;
@@ -97,7 +97,7 @@ pt_waveviewer_waveform_snapshot (GtkWidget   *widget,
   gtk_widget_get_color (widget, &self->wave_color);
 
   /* paint waveform */
-  offset = (gint) gtk_adjustment_get_value (self->adj);
+  offset = (int) gtk_adjustment_get_value (self->adj);
   half = height / 2 - 1;
   middle = height / 2;
   for (pixel = 0; pixel <= width; pixel += 1)

@@ -54,7 +54,7 @@ struct _PtWaveviewerCursor
 {
   GtkWidget parent;
   GdkRGBA   cursor_color;
-  gint      position;
+  int       position;
 };
 
 G_DEFINE_TYPE (PtWaveviewerCursor, pt_waveviewer_cursor, GTK_TYPE_WIDGET);
@@ -111,9 +111,9 @@ pt_waveviewer_cursor_state_flags_changed (GtkWidget    *widget,
 
 void
 pt_waveviewer_cursor_render (PtWaveviewerCursor *self,
-                             gint                position)
+                             int                 position)
 {
-  gint width;
+  int width;
 
   width = gtk_widget_get_width (GTK_WIDGET (self));
   position = CLAMP (position, -1, width + MARKER_BOX_W);

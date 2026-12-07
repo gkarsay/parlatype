@@ -89,15 +89,15 @@ on_wave_loader_new_pad (GstElement *bin,
     }
 }
 
-static gint
-calc_lowres_len (gint hires_len,
-                 gint pps)
+static int
+calc_lowres_len (int hires_len,
+                 int pps)
 {
   /* High resolution array has 8000 samples (single values) per second.
    * Convert to low resolution array with @pps × 2 values (min, max) per
    * second. */
 
-  gint i, ratio, mod, correct, remains, result;
+  int i, ratio, mod, correct, remains, result;
 
   /* First full seconds */
   result = hires_len / 8000 * pps;
@@ -136,12 +136,12 @@ convert_one_second (GArray       *in,
                     unsigned int *index_out,
                     int           pps)
 {
-  gint   k, m;
+  int    k, m;
   gint16 d;
   gfloat vmin, vmax;
-  gint   chunk_size;
-  gint   mod;
-  gint   correct;
+  int    chunk_size;
+  int    mod;
+  int    correct;
 
   g_return_if_fail (in != NULL);
   g_return_if_fail (out != NULL);
@@ -200,7 +200,7 @@ new_sample_cb (GstAppSink *sink,
   GstSample    *sample = gst_app_sink_pull_sample (sink);
   GstBuffer    *buffer = gst_sample_get_buffer (sample);
   GstMapInfo    map;
-  gint          pps;
+  int           pps;
 
   if (!gst_buffer_map (buffer, &map, GST_MAP_READ))
     {
@@ -359,7 +359,7 @@ bus_handler (GstBus     *bus,
 {
   GTask        *task = (GTask *) data;
   PtWaveloader *self = g_task_get_source_object (task);
-  gint          new_size;
+  int           new_size;
 
   switch (GST_MESSAGE_TYPE (msg))
     {
@@ -487,7 +487,7 @@ pt_waveloader_load_finish (PtWaveloader *self,
  */
 void
 pt_waveloader_load_async (PtWaveloader       *self,
-                          gint                pps,
+                          int                 pps,
                           GCancellable       *cancellable,
                           GAsyncReadyCallback callback,
                           gpointer            user_data)
@@ -592,7 +592,7 @@ pt_waveloader_resize_real (GTask        *task,
                            GCancellable *cancellable)
 {
   PtWaveloader *self = source_object;
-  gint          pps = GPOINTER_TO_INT (task_data);
+  int           pps = GPOINTER_TO_INT (task_data);
   unsigned int  lowres_len;
   unsigned int  index_in = 0;
   unsigned int  index_out = 0;
@@ -670,7 +670,7 @@ pt_waveloader_resize_real (GTask        *task,
  */
 void
 pt_waveloader_resize_async (PtWaveloader       *self,
-                            gint                pps,
+                            int                 pps,
                             GCancellable       *cancellable,
                             GAsyncReadyCallback callback,
                             gpointer            user_data)
@@ -742,7 +742,7 @@ quit_loop_cb (PtWaveloader *self,
  */
 gboolean
 pt_waveloader_resize (PtWaveloader *self,
-                      gint          pps,
+                      int           pps,
                       GError      **error)
 {
   gboolean      result;

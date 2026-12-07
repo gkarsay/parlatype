@@ -84,7 +84,7 @@ void         pt_player_pause                    (PtPlayer       *self);
 
 void         pt_player_pause_and_rewind         (PtPlayer       *self);
 
-gint         pt_player_get_pause                (PtPlayer       *self);
+int          pt_player_get_pause                (PtPlayer       *self);
 
 void         pt_player_play                     (PtPlayer       *self);
 
@@ -104,18 +104,18 @@ gboolean     pt_player_open_uri                 (PtPlayer       *self,
                                                  const gchar    *uri);
 
 void         pt_player_jump_relative            (PtPlayer       *self,
-                                                 gint            milliseconds);
+                                                 int            milliseconds);
 
 void         pt_player_jump_back                (PtPlayer       *self);
 
 void         pt_player_jump_forward             (PtPlayer       *self);
 
-gint         pt_player_get_back                 (PtPlayer       *self);
+int          pt_player_get_back                 (PtPlayer       *self);
 
-gint         pt_player_get_forward              (PtPlayer       *self);
+int          pt_player_get_forward              (PtPlayer       *self);
 
 void         pt_player_jump_to_position         (PtPlayer       *self,
-                                                 gint            milliseconds);
+                                                 int            milliseconds);
 
 gdouble      pt_player_get_speed                (PtPlayer       *self);
 
@@ -147,8 +147,8 @@ gchar       *pt_player_get_duration_time_string (PtPlayer       *self,
                                                  PtPrecisionType precision);
 
 gchar       *pt_player_export_timestamp         (PtPlayer       *self,
-                                                 gint            time,
-                                                 gint            duration);
+                                                 int             time,
+                                                 int             duration);
 
 int          pt_player_get_timestamp            (PtPlayer       *self);
 

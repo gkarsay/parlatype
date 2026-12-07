@@ -22,6 +22,6 @@
 G_DECLARE_FINAL_TYPE (PtWaveviewerCursor, pt_waveviewer_cursor, PT, WAVEVIEWER_CURSOR, GtkWidget)
 
 void       pt_waveviewer_cursor_render (PtWaveviewerCursor *self,
-                                        gint                position);
+                                        int                 position);
 
 GtkWidget *pt_waveviewer_cursor_new    (void);

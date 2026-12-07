@@ -64,7 +64,7 @@ struct _PtWaveviewer
   PtWaveloader *loader;
   GArray       *peaks;
   gint64        peaks_size; /* size of array */
-  gint          px_per_sec;
+  int           px_per_sec;
   gint64        duration; /* in milliseconds */
 
   /* Properties */
@@ -73,10 +73,10 @@ struct _PtWaveviewer
   gboolean fixed_cursor;
   gboolean show_ruler;
   gboolean has_selection;
-  gint     pps;
+  int      pps;
 
   gint64 zoom_time;
-  gint   zoom_pos;
+  int    zoom_pos;
 
   /* Selections, in milliseconds */
   gint64     sel_start;
@@ -165,15 +165,15 @@ pixel_to_time (PtWaveviewer *self,
 static void
 scroll_to_cursor (PtWaveviewer *self)
 {
-  gint cursor_pos;
-  gint first_visible;
-  gint last_visible;
-  gint page_width;
-  gint offset;
+  int cursor_pos;
+  int first_visible;
+  int last_visible;
+  int page_width;
+  int offset;
 
   cursor_pos = time_to_pixel (self, self->playback_cursor);
-  first_visible = (gint) gtk_adjustment_get_value (self->adj);
-  page_width = (gint) gtk_adjustment_get_page_size (self->adj);
+  first_visible = (int) gtk_adjustment_get_value (self->adj);
+  page_width = (int) gtk_adjustment_get_page_size (self->adj);
   last_visible = first_visible + page_width;
 
   /* Fixed cursor: always scroll,
@@ -198,7 +198,7 @@ static void
 render_cursor (PtWaveviewer *self)
 {
   PtWaveviewerCursor *cursor;
-  gint                offset, pixel;
+  int                 offset, pixel;
 
   cursor = PT_WAVEVIEWER_CURSOR (self->cursor);
   offset = gtk_adjustment_get_value (self->adj);
@@ -212,7 +212,7 @@ calculate_duration (PtWaveviewer *self)
 {
   gint64 result;
   gint64 samples;
-  gint   one_pixel;
+  int    one_pixel;
 
   one_pixel = 1000 / self->px_per_sec;
   samples = self->peaks_size / 2;
@@ -224,13 +224,13 @@ calculate_duration (PtWaveviewer *self)
 
 static gint64
 add_subtract_time (PtWaveviewer *self,
-                   gint          pixel,
+                   int           pixel,
                    gboolean      stay_in_selection)
 {
   /* add time to the cursor’s time so that the cursor is moved x pixels */
 
   gint64 result;
-  gint   one_pixel;
+  int    one_pixel;
 
   one_pixel = 1000 / self->px_per_sec;
   result = self->playback_cursor + pixel * one_pixel;
@@ -398,7 +398,7 @@ pointer_in_range (PtWaveviewer *self,
 
 static gboolean
 pt_waveviewer_button_press_event (GtkGestureClick *gesture,
-                                  gint             n_press,
+                                  int              n_press,
                                   gdouble          x,
                                   gdouble          y,
                                   gpointer         user_data)
@@ -413,7 +413,7 @@ pt_waveviewer_button_press_event (GtkGestureClick *gesture,
 
   state = gtk_event_controller_get_current_event_state (GTK_EVENT_CONTROLLER (gesture));
   button = gtk_gesture_single_get_current_button (GTK_GESTURE_SINGLE (gesture));
-  pos = pixel_to_time (self, (gint) x + gtk_adjustment_get_value (self->adj));
+  pos = pixel_to_time (self, (int) x + gtk_adjustment_get_value (self->adj));
 
   /* Single left click with Shift pressed and existing selection: change selection */
   if (n_press == 1 &&
@@ -607,7 +607,7 @@ pt_waveviewer_drag_end (GtkGestureDrag *ctrl,
 
 static gboolean
 scrollbar_button_press_event_cb (GtkGestureClick *gesture,
-                                 gint             n_press,
+                                 int              n_press,
                                  gdouble          x,
                                  gdouble          y,
                                  gpointer         user_data)
@@ -709,11 +709,11 @@ pt_waveviewer_set_follow_cursor (PtWaveviewer *self,
 static gboolean
 cursor_is_visible (PtWaveviewer *self)
 {
-  gint cursor_pos, left, right;
+  int cursor_pos, left, right;
 
   cursor_pos = time_to_pixel (self, self->playback_cursor);
-  left = (gint) gtk_adjustment_get_value (self->adj);
-  right = left + (gint) gtk_adjustment_get_page_size (self->adj);
+  left = (int) gtk_adjustment_get_value (self->adj);
+  right = left + (int) gtk_adjustment_get_page_size (self->adj);
 
   return (left <= cursor_pos && cursor_pos <= right);
 }
@@ -725,9 +725,9 @@ get_anchor_point (PtWaveviewer *self)
      middle of view. The anchor point is relative to the view.
      Get time of that anchor point = zoom_time. */
 
-  gint left;
+  int left;
 
-  left = (gint) gtk_adjustment_get_value (self->adj);
+  left = (int) gtk_adjustment_get_value (self->adj);
   if (cursor_is_visible (self))
     {
       self->zoom_time = self->playback_cursor;
@@ -735,7 +735,7 @@ get_anchor_point (PtWaveviewer *self)
     }
   else
     {
-      self->zoom_pos = (gint) gtk_adjustment_get_page_size (self->adj) / 2;
+      self->zoom_pos = (int) gtk_adjustment_get_page_size (self->adj) / 2;
       self->zoom_time = pixel_to_time (self, self->zoom_pos + left);
     }
 }
@@ -771,7 +771,7 @@ array_size_changed_cb (PtWaveloader *loader,
                        gpointer      user_data)
 {
   PtWaveviewer *self = PT_WAVEVIEWER (user_data);
-  gint          width;
+  int           width;
 
   if (self->peaks == NULL || self->peaks->len == 0)
     {

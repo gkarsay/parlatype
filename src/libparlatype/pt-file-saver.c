@@ -433,7 +433,7 @@ pt_file_saver_save_finish (PtFileSaver  *self,
  */
 void
 pt_file_saver_save_async (PtFileSaver        *self,
-                          gint                io_priority,
+                          int                 io_priority,
                           GCancellable       *cancellable,
                           GAsyncReadyCallback callback,
                           gpointer            user_data)

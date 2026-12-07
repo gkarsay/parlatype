@@ -57,16 +57,16 @@ struct _PtWaveviewerRuler
   GtkWidget parent;
 
   gint64 n_samples;
-  gint   px_per_sec;
+  int    px_per_sec;
   gint64 duration; /* in milliseconds */
 
   GtkAdjustment *adj; /* the parent PtWaveviewer’s adjustment */
 
   /* Ruler marks */
   gboolean time_format_long;
-  gint     time_string_width;
-  gint     primary_modulo;
-  gint     secondary_modulo;
+  int      time_string_width;
+  int      primary_modulo;
+  int      secondary_modulo;
 };
 
 G_DEFINE_TYPE (PtWaveviewerRuler, pt_waveviewer_ruler, GTK_TYPE_WIDGET);
@@ -104,23 +104,23 @@ pt_waveviewer_ruler_snapshot (GtkWidget   *widget,
   PtWaveviewerRuler *self = (PtWaveviewerRuler *) widget;
   gdouble            height = gtk_widget_get_height (widget);
 
-  gint           i;      /* counter, pixel on x-axis in the view */
-  gint           sample; /* sample in the array */
+  int            i;      /* counter, pixel on x-axis in the view */
+  int            sample; /* sample in the array */
   gchar         *text;
   PangoLayout   *layout;
   PangoRectangle rect;
-  gint           halfwidth;
+  int            halfwidth;
   gint64         tmp_time;
   GdkRGBA        text_color;
-  gint           width;
-  gint           offset;
-  gint           p_x, p_y;
+  int            width;
+  int            offset;
+  int            p_x, p_y;
 
   if (self->n_samples == 0)
     return;
 
   width = gtk_widget_get_width (widget);
-  offset = (gint) gtk_adjustment_get_value (self->adj);
+  offset = (int) gtk_adjustment_get_value (self->adj);
   gtk_widget_get_color (widget, &text_color);
 
   /* ruler marks */
@@ -208,7 +208,7 @@ calculate_height (PtWaveviewerRuler *self)
   PangoLayout   *layout;
   PangoRectangle rect;
   gchar         *time_format;
-  gint           ruler_height;
+  int            ruler_height;
 
   if (self->n_samples == 0)
     {
@@ -306,7 +306,7 @@ pt_waveviewer_ruler_root (GtkWidget *widget)
 void
 pt_waveviewer_ruler_set_ruler (PtWaveviewerRuler *self,
                                gint64             n_samples,
-                               gint               px_per_sec,
+                               int                px_per_sec,
                                gint64             duration)
 {
   self->n_samples = n_samples;

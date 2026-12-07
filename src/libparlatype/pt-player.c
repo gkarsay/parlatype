@@ -95,9 +95,9 @@ struct _PtPlayer
   gdouble  speed;
   gdouble  volume;
   gboolean mute;
-  gint     pause;
-  gint     back;
-  gint     forward;
+  int      pause;
+  int      back;
+  int      forward;
   gboolean repeat_all;
   gboolean repeat_selection;
 
@@ -738,7 +738,7 @@ pt_player_pause_and_rewind (PtPlayer *self)
  *
  * Since: 1.6
  */
-gint
+int
 pt_player_get_pause (PtPlayer *self)
 {
   g_return_val_if_fail (PT_IS_PLAYER (self), 0);
@@ -957,7 +957,7 @@ pt_player_has_selection (PtPlayer *self)
  */
 void
 pt_player_jump_relative (PtPlayer *self,
-                         gint      milliseconds)
+                         int       milliseconds)
 {
   gint64 pos, new;
 
@@ -998,7 +998,7 @@ pt_player_jump_relative (PtPlayer *self,
 void
 pt_player_jump_back (PtPlayer *self)
 {
-  gint back;
+  int back;
 
   g_return_if_fail (PT_IS_PLAYER (self));
 
@@ -1036,7 +1036,7 @@ pt_player_jump_forward (PtPlayer *self)
  *
  * Since: 1.6
  */
-gint
+int
 pt_player_get_back (PtPlayer *self)
 {
   g_return_val_if_fail (PT_IS_PLAYER (self), 0);
@@ -1054,7 +1054,7 @@ pt_player_get_back (PtPlayer *self)
  *
  * Since: 1.6
  */
-gint
+int
 pt_player_get_forward (PtPlayer *self)
 {
   g_return_val_if_fail (PT_IS_PLAYER (self), 0);
@@ -1075,7 +1075,7 @@ pt_player_get_forward (PtPlayer *self)
  */
 void
 pt_player_jump_to_position (PtPlayer *self,
-                            gint      milliseconds)
+                            int       milliseconds)
 {
   gint64 pos;
 
@@ -1590,10 +1590,10 @@ pt_player_get_duration_time_string (PtPlayer       *self,
  */
 gchar *
 pt_player_export_timestamp (PtPlayer *self,
-                            gint      time,
-                            gint      duration)
+                            int       time,
+                            int       duration)
 {
-  gint   h, m, s, ms, mod, fraction;
+  int    h, m, s, ms, mod, fraction;
   gchar *timestamp = NULL;
 
   g_return_val_if_fail (PT_IS_PLAYER (self), NULL);

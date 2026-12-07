@@ -49,7 +49,7 @@ struct _PtWaveviewerScrollbox
   GdkPaintable  *paintable;
   GtkAdjustment *adjustment;
   unsigned int   hscroll_policy : 1;
-  gint           fake_width;
+  int            fake_width;
 };
 
 enum
@@ -68,7 +68,7 @@ pt_waveviewer_scrollbox_set_adjustment_values (PtWaveviewerScrollbox *self)
   /* Set values depending on waveform array size */
 
   GtkAdjustment *adj = self->adjustment;
-  gint           width, max;
+  int            width, max;
 
   width = gtk_widget_get_width (GTK_WIDGET (self));
   max = MAX (self->fake_width, width);
@@ -111,7 +111,7 @@ scrollbox_set_adjustment (PtWaveviewerScrollbox *self,
 
 void
 pt_waveviewer_scrollbox_set (PtWaveviewerScrollbox *self,
-                             gint                   width)
+                             int                    width)
 {
   self->fake_width = width;
   pt_waveviewer_scrollbox_set_adjustment_values (self);

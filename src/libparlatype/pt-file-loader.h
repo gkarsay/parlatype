@@ -28,7 +28,7 @@ gboolean        pt_file_loader_load_finish (PtFileLoader         *self,
                                             GError             **error);
 
 void            pt_file_loader_load_async  (PtFileLoader        *self,
-                                            gint                 io_priority,
+                                            int                  io_priority,
                                             GCancellable        *cancellable,
                                             GAsyncReadyCallback  callback,
                                             gpointer             user_data);

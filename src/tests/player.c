@@ -68,12 +68,12 @@ player_new (void)
   /* Construction properties */
   gdouble  speed, volume;
   gboolean t_fixed;
-  gint     precision;
+  int      precision;
   gchar   *t_delimiter, *t_separator;
 
   /* Read/write properties TODO why not construction? */
   gboolean repeat_all, repeat_selection;
-  gint     pause, back, forward;
+  int      pause, back, forward;
 
   testplayer = pt_player_new ();
   g_assert_true (PT_IS_PLAYER (testplayer));
@@ -121,7 +121,7 @@ player_new (void)
 typedef struct
 {
   GQuark     domain;
-  gint       code;
+  int        code;
   GMainLoop *loop;
 } ErrorCBData;
 

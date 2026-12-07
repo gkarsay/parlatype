@@ -74,7 +74,7 @@ struct _PtpPocketsphinx
   gulong   sample_handler, eos_handler;
   gboolean speech_started;
   gboolean listening_started;
-  gint     uttno;
+  int      uttno;
 
   gint64 last_result_time;
   char  *last_result; /* String of last partial result. */

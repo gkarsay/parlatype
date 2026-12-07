@@ -278,8 +278,8 @@ waveloader_load_unref (void)
   g_object_unref (wl);
 }
 
-static gint    array_emit_count = 0;
-static gint    progress_emit_count = 0;
+static int     array_emit_count = 0;
+static int     progress_emit_count = 0;
 static gdouble first_progress = 0;
 static gdouble last_progress = 0;
 
@@ -405,7 +405,7 @@ waveloader_compare_load_resize (void)
   GError       *error = NULL;
   gboolean      success;
   GArray       *array;
-  gint          len;
+  int           len;
   float         value;
 
   data = create_sync_data ();

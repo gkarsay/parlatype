@@ -33,7 +33,7 @@ gboolean      pt_waveloader_load_finish   (PtWaveloader       *self,
                                            GError            **error);
 
 void          pt_waveloader_load_async    (PtWaveloader       *self,
-                                           gint                pps,
+                                           int                 pps,
                                            GCancellable       *cancellable,
                                            GAsyncReadyCallback callback,
                                            gpointer            user_data);
@@ -45,13 +45,13 @@ gboolean      pt_waveloader_resize_finish (PtWaveloader       *self,
                                            GError            **error);
 
 void          pt_waveloader_resize_async  (PtWaveloader       *self,
-                                           gint                pps,
+                                           int                 pps,
                                            GCancellable       *cancellable,
                                            GAsyncReadyCallback callback,
                                            gpointer            user_data);
 
 gboolean      pt_waveloader_resize        (PtWaveloader       *self,
-                                           gint                pps,
+                                           int                 pps,
                                            GError            **error);
 
 GArray       *pt_waveloader_get_data      (PtWaveloader       *self);

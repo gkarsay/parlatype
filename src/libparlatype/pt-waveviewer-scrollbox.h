@@ -22,6 +22,6 @@
 G_DECLARE_FINAL_TYPE (PtWaveviewerScrollbox, pt_waveviewer_scrollbox, PT, WAVEVIEWER_SCROLLBOX, GtkBox)
 
 void       pt_waveviewer_scrollbox_set (PtWaveviewerScrollbox *self,
-                                        gint                   width);
+                                        int                    width);
 
 GtkWidget *pt_waveviewer_scrollbox_new (void);

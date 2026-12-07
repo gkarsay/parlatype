@@ -23,7 +23,7 @@ G_DECLARE_FINAL_TYPE (PtWaveviewerRuler, pt_waveviewer_ruler, PT, WAVEVIEWER_RUL
 
 void       pt_waveviewer_ruler_set_ruler (PtWaveviewerRuler *self,
                                           gint64             n_samples,
-                                          gint               px_per_sec,
+                                          int                px_per_sec,
                                           gint64             duration);
 
 GtkWidget *pt_waveviewer_ruler_new       (void);

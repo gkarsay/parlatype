@@ -50,8 +50,8 @@ struct _PtWaveviewerSelection
   GtkAdjustment *adj; /* the parent PtWaveviewer’s adjustment */
 
   GdkRGBA selection_color;
-  gint    start;
-  gint    end;
+  int     start;
+  int     end;
 };
 
 G_DEFINE_TYPE (PtWaveviewerSelection, pt_waveviewer_selection, GTK_TYPE_WIDGET);
@@ -62,15 +62,15 @@ pt_waveviewer_selection_snapshot (GtkWidget   *widget,
 {
   PtWaveviewerSelection *self = (PtWaveviewerSelection *) widget;
 
-  gint height;
-  gint width;
-  gint offset;
-  gint left, right;
+  int height;
+  int width;
+  int offset;
+  int left, right;
 
   height = gtk_widget_get_height (widget);
   width = gtk_widget_get_width (widget);
 
-  offset = (gint) gtk_adjustment_get_value (self->adj);
+  offset = (int) gtk_adjustment_get_value (self->adj);
   left = CLAMP (self->start - offset, 0, width);
   right = CLAMP (self->end - offset, 0, width);
 
@@ -139,8 +139,8 @@ pt_waveviewer_selection_root (GtkWidget *widget)
 
 void
 pt_waveviewer_selection_set (PtWaveviewerSelection *self,
-                             gint                   start,
-                             gint                   end)
+                             int                    start,
+                             int                    end)
 {
   if (end < start)
     {

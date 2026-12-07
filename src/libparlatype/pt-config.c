@@ -149,7 +149,7 @@ pt_config_get_value (PtConfig    *self,
   gchar       *relative;
   gchar       *absolute;
   gchar       *string;
-  gint         integer;
+  int          integer;
   guint64      u_integer64;
   gfloat       floaty;
   gdouble      doubly;
