@@ -78,7 +78,7 @@ struct _PtpPocketsphinx
 typedef struct
 {
   PtpPocketsphinx *self;
-  const char      *text;
+  char            *text;
   gint32           prob;
   gboolean         final;
 } TextData;
@@ -145,13 +145,13 @@ insert_text_cb (TextData *data)
 {
   if (data->final)
     {
-      pt_text_view_insert_asr_final (data->self->text_view, (void *) data->text);
+      pt_text_view_insert_asr_final (data->self->text_view, data->text);
     }
   else
     {
-      pt_text_view_insert_asr_hypothesis (data->self->text_view, (void *) data->text);
+      pt_text_view_insert_asr_hypothesis (data->self->text_view, data->text);
     }
-  g_free ((void *) data->text);
+  g_free (data->text);
   g_free (data);
   return G_SOURCE_REMOVE;
 }
