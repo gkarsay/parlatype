@@ -143,6 +143,7 @@ G_DEFINE_FINAL_TYPE_WITH_CODE (PtpPocketsphinx, ptp_pocketsphinx, G_TYPE_OBJECT,
 static gboolean
 insert_text_cb (TextData *data)
 {
+
   if (data->final)
     {
       pt_text_view_insert_asr_final (data->self->text_view, data->text);
@@ -159,23 +160,23 @@ insert_text_cb (TextData *data)
 static void
 ptp_pocketsphinx_finalize_utt (PtpPocketsphinx *self)
 {
-  char const *hyp;
+  const char *hyp = NULL;
   int32       score;
-
-  hyp = NULL;
+  TextData   *data;
 
   ps_end_utt (self->ps);
   hyp = ps_get_hyp (self->ps, &score);
 
-  if (hyp)
-    {
-      TextData *data = g_new (TextData, 1);
-      data->self = self;
-      data->text = g_strdup (hyp);
-      data->prob = ps_get_prob (self->ps);
-      data->final = TRUE;
-      self->source_handler = g_idle_add (G_SOURCE_FUNC (insert_text_cb), data);
-    }
+  /* Always return something to let PtTextView know we are not in hypothesis mode anymore. */
+  if (hyp == NULL)
+    hyp = "";
+
+  data = g_new (TextData, 1);
+  data->self = self;
+  data->text = g_strdup_printf ("%s ", hyp);
+  data->prob = ps_get_prob (self->ps);
+  data->final = TRUE;
+  self->source_handler = g_idle_add (G_SOURCE_FUNC (insert_text_cb), data);
 }
 
 static GstFlowReturn
@@ -231,7 +232,7 @@ new_sample_cb (GstAppSink *sink,
                           self->last_result = g_strdup (hyp);
                           data = g_new (TextData, 1);
                           data->self = self;
-                          data->text = g_strdup (hyp);
+                          data->text = g_strdup_printf ("%s ", hyp);
                           data->final = FALSE;
                           self->source_handler = g_idle_add (G_SOURCE_FUNC (insert_text_cb), data);
                         }
@@ -255,6 +256,10 @@ ptp_pocketsphinx_stop (PtSpeechRecognizer *recognizer)
 
   g_clear_signal_handler (&self->sample_handler, self->appsink);
   g_clear_signal_handler (&self->eos_handler, self->appsink);
+
+  gst_adapter_clear (self->adapter);
+  g_clear_pointer (&self->last_result, g_free);
+  self->last_result_time = 0;
 
   self->busy = FALSE;
   g_object_notify_by_pspec (G_OBJECT (self),
@@ -576,7 +581,7 @@ ptp_pocketsphinx_finalize (GObject *object)
   ps_free (self->ps);
   ps_endpointer_free (self->ep);
   ps_config_free (self->config);
-  g_free (self->last_result);
+  g_clear_pointer (&self->last_result, g_free);
 
   G_OBJECT_CLASS (ptp_pocketsphinx_parent_class)->finalize (object);
 }
