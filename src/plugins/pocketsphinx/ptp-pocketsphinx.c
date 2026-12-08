@@ -35,9 +35,6 @@
  */
 
 /* This plugin has several issues:
- * - Utterances seem to be ended only at the very end of a file.
- * - Thus it produces mostly non-final hypotheses that get longer and longer.
- * - I failed to implement the endpointer API which might solve those problems.
  * - Timestamps and probability/confidence are not implemented yet.
  * - Pocketsphinx is not a good choice for general ASR.
  */
@@ -71,16 +68,11 @@ struct _PtpPocketsphinx
 
   gboolean busy;
   gulong   sample_handler, eos_handler;
-  gboolean speech_started;
-  gboolean listening_started;
-  int      uttno;
 
   gint64 last_result_time;
   char  *last_result; /* String of last partial result. */
-  char  *result;
 
   unsigned int source_handler;
-  int          counter;
 };
 
 typedef struct
@@ -171,11 +163,8 @@ ptp_pocketsphinx_finalize_utt (PtpPocketsphinx *self)
   int32       score;
 
   hyp = NULL;
-  if (!self->listening_started)
-    return;
 
   ps_end_utt (self->ps);
-  self->listening_started = FALSE;
   hyp = ps_get_hyp (self->ps, &score);
 
   if (hyp)
@@ -189,14 +178,6 @@ ptp_pocketsphinx_finalize_utt (PtpPocketsphinx *self)
     }
 }
 
-static void
-eos_cb (GstAppSink *sink,
-        gpointer    user_data)
-{
-  PtpPocketsphinx *self = PTP_POCKETSPHINX (user_data);
-  ptp_pocketsphinx_finalize_utt (self);
-}
-
 static GstFlowReturn
 new_sample_cb (GstAppSink *sink,
                gpointer    user_data)
@@ -205,62 +186,59 @@ new_sample_cb (GstAppSink *sink,
 
   GstSample *sample = gst_app_sink_pull_sample (sink);
   GstBuffer *buffer = gst_sample_get_buffer (sample);
-  GstMapInfo info;
-  gboolean   in_speech;
-  TextData  *data;
 
-  if (!gst_buffer_map (buffer, &info, GST_MAP_READ))
+  gst_adapter_push (self->adapter, gst_buffer_ref (buffer));
+  while (gst_adapter_available (self->adapter) >= self->frame_size)
     {
-      gst_sample_unref (sample);
-      return GST_FLOW_ERROR;
-    };
-
-  /* Start an utterance for the first buffer we get */
-  if (!self->listening_started)
-    {
-      self->listening_started = TRUE;
-      self->speech_started = FALSE;
-      ps_start_utt (self->ps);
-    }
-
-  ps_process_raw (self->ps,
-                  (short *) info.data,
-                  info.size / sizeof (short),
-                  FALSE, FALSE);
-
-  gst_buffer_unmap (buffer, &info);
-  gst_sample_unref (sample);
-
-  in_speech = ps_get_in_speech (self->ps);
-  if (in_speech && !self->speech_started)
-    {
-      self->speech_started = TRUE;
-    }
-  if (!in_speech && self->speech_started)
-    {
-      ptp_pocketsphinx_finalize_utt (self);
-    }
-  else if (self->last_result_time == 0 || (g_get_monotonic_time () - self->last_result_time) > 10000)
-    {
-      int32       score;
-      char const *hyp;
-
-      hyp = ps_get_hyp (self->ps, &score);
-      self->last_result_time = g_get_monotonic_time ();
-      if (hyp && strlen (hyp) > 0)
+      const int16 *frame = gst_adapter_map (self->adapter, self->frame_size);
+      gboolean     prev_in_speech = ps_endpointer_in_speech (self->ep);
+      const int16 *speech = ps_endpointer_process (self->ep, frame);
+      if (speech != NULL)
         {
-          if (self->last_result == NULL || 0 != strcmp (self->last_result, hyp))
+          if (!prev_in_speech)
+            ps_start_utt (self->ps);
+
+          ps_process_raw (self->ps,
+                          speech,
+                          self->frame_size / 2,
+                          FALSE, FALSE);
+
+          if (!ps_endpointer_in_speech (self->ep))
             {
-              g_free (self->last_result);
-              self->last_result = g_strdup (hyp);
-              data = g_new (TextData, 1);
-              data->self = self;
-              data->text = g_strdup (hyp);
-              data->final = FALSE;
-              self->source_handler = g_idle_add (G_SOURCE_FUNC (insert_text_cb), data);
+              ptp_pocketsphinx_finalize_utt (self);
+            }
+          else
+            {
+              gint64 current_time = g_get_monotonic_time ();
+              if (self->last_result_time == 0 || current_time - self->last_result_time > G_TIME_SPAN_MILLISECOND * 100)
+                {
+                  int32       score;
+                  char const *hyp;
+
+                  hyp = ps_get_hyp (self->ps, &score);
+                  self->last_result_time = current_time;
+                  if (hyp && strlen (hyp) > 0)
+                    {
+                      if (self->last_result == NULL || 0 != strcmp (self->last_result, hyp))
+                        {
+                          TextData *data;
+                          g_free (self->last_result);
+                          self->last_result = g_strdup (hyp);
+                          data = g_new (TextData, 1);
+                          data->self = self;
+                          data->text = g_strdup (hyp);
+                          data->final = FALSE;
+                          self->source_handler = g_idle_add (G_SOURCE_FUNC (insert_text_cb), data);
+                        }
+                    }
+                }
             }
         }
+      gst_adapter_unmap (self->adapter);
+      gst_adapter_flush (self->adapter, self->frame_size);
     }
+
+  gst_sample_unref (sample);
 
   return GST_FLOW_OK;
 }
@@ -276,6 +254,16 @@ ptp_pocketsphinx_stop (PtSpeechRecognizer *recognizer)
   self->busy = FALSE;
   g_object_notify_by_pspec (G_OBJECT (self),
                             obj_properties[PROP_BUSY]);
+}
+
+static void
+eos_cb (GstAppSink *sink,
+        gpointer    user_data)
+{
+  PtpPocketsphinx *self = PTP_POCKETSPHINX (user_data);
+  /* TODO process remaining adapter data */
+  ptp_pocketsphinx_finalize_utt (self);
+  ptp_pocketsphinx_stop (PT_SPEECH_RECOGNIZER (self));
 }
 
 static void
@@ -581,6 +569,7 @@ ptp_pocketsphinx_finalize (GObject *object)
   PtpPocketsphinx *self = PTP_POCKETSPHINX (object);
 
   ps_free (self->ps);
+  ps_endpointer_free (self->ep);
   ps_config_free (self->config);
   g_free (self->last_result);
 
@@ -594,6 +583,7 @@ ptp_pocketsphinx_dispose (GObject *object)
 
   g_clear_signal_handler (&self->sample_handler, self->appsink);
   g_clear_signal_handler (&self->eos_handler, self->appsink);
+  g_clear_object (&self->adapter);
 
   G_OBJECT_CLASS (ptp_pocketsphinx_parent_class)->dispose (object);
 }
