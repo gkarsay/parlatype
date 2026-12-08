@@ -183,9 +183,14 @@ new_sample_cb (GstAppSink *sink,
                gpointer    user_data)
 {
   PtpPocketsphinx *self = PTP_POCKETSPHINX (user_data);
+  GstSample       *sample;
+  GstBuffer       *buffer;
 
-  GstSample *sample = gst_app_sink_pull_sample (sink);
-  GstBuffer *buffer = gst_sample_get_buffer (sample);
+  sample = gst_app_sink_pull_sample (sink);
+  if (sample == NULL)
+    return gst_app_sink_is_eos (sink) ? GST_FLOW_EOS : GST_FLOW_ERROR;
+
+  buffer = gst_sample_get_buffer (sample);
 
   gst_adapter_push (self->adapter, gst_buffer_ref (buffer));
   while (gst_adapter_available (self->adapter) >= self->frame_size)
