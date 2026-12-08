@@ -50,7 +50,8 @@ struct _PtTextView
   GQueue   timestamps;
   gboolean timestamps_visible;
 
-  gboolean hypothesis;
+  GtkTextTag *hypothesis_tag;
+  gboolean    hypothesis;
 };
 
 enum
@@ -239,13 +240,15 @@ pt_text_view_action_zoom (GtkWidget  *widget,
  * @hypothesis: a string with a preliminary result from speech recognition
  *
  * If the last insert was an hypothesis, it will replaced with the new hypothesis or
- * eventually with a final result.
+ * eventually with a final result. Hypotheses are shown in a dimmed foreground color.
  */
 
 void
 pt_text_view_insert_asr_hypothesis (PtTextView *self,
                                     char       *hypothesis)
 {
+  GtkTextIter iter;
+
   g_return_if_fail (PT_IS_TEXT_VIEW (self));
 
   if (!g_atomic_int_compare_and_exchange (&self->hypothesis, FALSE, TRUE))
@@ -253,7 +256,12 @@ pt_text_view_insert_asr_hypothesis (PtTextView *self,
       gtk_text_buffer_undo (GTK_TEXT_BUFFER (self->buffer));
     }
 
-  gtk_text_buffer_insert_at_cursor (GTK_TEXT_BUFFER (self->buffer), hypothesis, -1);
+  gtk_text_buffer_get_iter_at_mark (GTK_TEXT_BUFFER (self->buffer), &iter,
+                                    gtk_text_buffer_get_insert (GTK_TEXT_BUFFER (self->buffer)));
+
+  gtk_text_buffer_insert_with_tags (GTK_TEXT_BUFFER (self->buffer), &iter,
+                                    hypothesis, -1,
+                                    self->hypothesis_tag, NULL);
 }
 
 /**
@@ -532,6 +540,19 @@ pt_text_view_insert_current_timestamp (PtTextView *self)
     return;
 
   pt_text_view_insert_timestamp (self, timestamp);
+}
+
+static void
+on_notify_dark_cb (PtTextView      *self,
+                   GParamSpec      *pspec,
+                   AdwStyleManager *style_manager)
+{
+  GdkRGBA rgba;
+
+  gtk_widget_get_color (GTK_WIDGET (self), &rgba);
+  rgba.alpha = 0.55;
+
+  g_object_set (self->hypothesis_tag, "foreground-rgba", &rgba, NULL);
 }
 
 static void
@@ -949,6 +970,16 @@ pt_text_view_init (PtTextView *self)
   g_signal_connect_object (style_manager,
                            "notify::document-font-name",
                            G_CALLBACK (on_notify_document_font_name_cb),
+                           self,
+                           G_CONNECT_SWAPPED);
+
+  /* Hypothesis tag with dimmed foreground color, depending on dark style */
+  self->hypothesis_tag = gtk_text_buffer_create_tag (GTK_TEXT_BUFFER (self->buffer),
+                                                     "hypothesis", NULL);
+  on_notify_dark_cb (self, NULL, style_manager);
+  g_signal_connect_object (style_manager,
+                           "notify::dark",
+                           G_CALLBACK (on_notify_dark_cb),
                            self,
                            G_CONNECT_SWAPPED);
 }
