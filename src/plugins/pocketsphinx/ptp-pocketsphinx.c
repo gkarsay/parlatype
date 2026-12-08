@@ -59,7 +59,6 @@ struct _PtpPocketsphinx
 {
   GObject parent_instance;
 
-  PtPlayer   *player;
   PtTextView *text_view;
   GstElement *appsink;
   GstAdapter *adapter;
@@ -306,9 +305,8 @@ ptp_pocketsphinx_load (PtSpeechRecognizer  *pt_speech_recognizer,
   g_return_if_fail (PT_IS_TEXT_VIEW (text_view));
 
   self = PTP_POCKETSPHINX (pt_speech_recognizer);
-  self->player = player;
   self->text_view = text_view;
-  self->appsink = pt_player_get_appsink (self->player);
+  self->appsink = pt_player_get_appsink (player);
   caps = gst_caps_new_simple ("audio/x-raw",
                               "format", G_TYPE_STRING, GST_AUDIO_NE (S16),
                               "channels", G_TYPE_INT, 1,
