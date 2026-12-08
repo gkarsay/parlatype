@@ -732,7 +732,7 @@ ptp_pocketsphinx_class_init (PtpPocketsphinxClass *klass)
   obj_properties[PROP_BUSY] =
       g_param_spec_boolean (
           "busy", NULL, NULL, FALSE,
-          G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
+          G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
 
   g_object_class_install_properties (
       G_OBJECT_CLASS (klass),
