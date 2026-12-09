@@ -199,12 +199,18 @@ ptp_whisper_stop (PtSpeechRecognizer *recognizer)
 }
 
 static void
+stop_cb (gpointer user_data)
+{
+  ptp_whisper_stop (PT_SPEECH_RECOGNIZER (user_data));
+}
+
+static void
 eos_cb (GstAppSink *sink,
         gpointer    user_data)
 {
   PtpWhisper *self = PTP_WHISPER (user_data);
   ptp_whisper_finalize_utt (self);
-  ptp_whisper_stop (PT_SPEECH_RECOGNIZER (self));
+  g_idle_add_once (stop_cb, self);
 }
 
 static void
