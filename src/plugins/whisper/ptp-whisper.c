@@ -15,7 +15,7 @@
  */
 
 #define G_LOG_DOMAIN "ptp-whisper"
-#define BUFFER_ELEMENTS 160000
+#define BUFFER_ELEMENTS 320000
 
 #include "config.h"
 
@@ -151,6 +151,7 @@ new_sample_cb (GstAppSink *sink,
   GstSample *sample = gst_app_sink_pull_sample (sink);
   GstBuffer *buffer = gst_sample_get_buffer (sample);
   GstMapInfo info;
+  gsize      n_samples;
 
   if (!gst_buffer_map (buffer, &info, GST_MAP_READ))
     {
@@ -158,7 +159,8 @@ new_sample_cb (GstAppSink *sink,
       return GST_FLOW_ERROR;
     }
 
-  if (self->buffer_index >= BUFFER_ELEMENTS - info.size * 2)
+  n_samples = info.size / sizeof (gint16);
+  if (self->buffer_index + n_samples > BUFFER_ELEMENTS)
     {
       if (whisper_full (self->whisper_ctx, self->wparams, self->buffer, self->buffer_index) != 0)
         {
@@ -172,7 +174,7 @@ new_sample_cb (GstAppSink *sink,
       self->buffer_index = 0;
     }
   raw_ptr = (gint16 *) info.data;
-  for (unsigned int i = 0; i < info.size / sizeof (gint16); i++)
+  for (unsigned int i = 0; i < n_samples; i++)
     {
       self->buffer[self->buffer_index] = raw_ptr[i] / 32768.0;
       self->buffer_index += 1;
