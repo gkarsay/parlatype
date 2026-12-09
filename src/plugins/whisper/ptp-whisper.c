@@ -25,6 +25,7 @@
 #include "parlatype.h"
 #include "pt-window-addin.h"
 
+#include <glib/gi18n.h>
 #include <gst/app/gstappsink.h>
 #include <gst/audio/audio.h>
 #include <whisper.h>
@@ -50,8 +51,7 @@ struct _PtpWhisper
   gboolean busy;
   gulong   sample_handler, eos_handler;
 
-  GtkWidget   *lang_switcher;
-  unsigned int source_handler;
+  GtkWidget *lang_switcher;
 };
 
 typedef struct
@@ -98,6 +98,7 @@ insert_text_cb (TextData *data)
 {
   pt_text_view_insert_asr_final (data->self->text_view, (void *) data->text);
   g_free (data->text);
+  g_object_unref (data->self);
   g_free (data);
   return G_SOURCE_REMOVE;
 }
@@ -122,9 +123,9 @@ ptp_whisper_get_segment_text (PtpWhisper *self)
       g_print ("%d - %s\n", (int) t0, text);
       // pt_text_view_insert_timestamp (self->text_view, (int)t0 * 10);
       data = g_new (TextData, 1);
-      data->self = self;
+      data->self = g_object_ref (self);
       data->text = g_strdup (text);
-      self->source_handler = g_idle_add (G_SOURCE_FUNC (insert_text_cb), data);
+      g_idle_add (G_SOURCE_FUNC (insert_text_cb), data);
     }
 }
 
@@ -218,6 +219,9 @@ ptp_whisper_start (PtSpeechRecognizer *recognizer)
 {
   PtpWhisper *self = PTP_WHISPER (recognizer);
 
+  if (self->busy)
+    return;
+
   if (!self->model_loaded)
     {
       self->model_loaded = ptp_whisper_load_model (self);
@@ -265,7 +269,7 @@ ptp_whisper_load (PtSpeechRecognizer  *recognizer,
   gst_caps_unref (caps);
 
   self->lang_switcher = adw_combo_row_new ();
-  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->lang_switcher), "Language");
+  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->lang_switcher), _ ("Language"));
   adw_preferences_group_add (self->options_group, self->lang_switcher);
 
   lang_list = gtk_string_list_new (NULL);
@@ -289,6 +293,7 @@ ptp_whisper_load (PtSpeechRecognizer  *recognizer,
     }
 
   adw_combo_row_set_model (ADW_COMBO_ROW (self->lang_switcher), G_LIST_MODEL (lang_list));
+  g_object_unref (lang_list);
 
   g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
                     "MESSAGE", "plugin whisper loaded");
@@ -304,6 +309,7 @@ ptp_whisper_unload (PtSpeechRecognizer *recognizer)
   if (self->options_group != NULL && self->lang_switcher != NULL)
     {
       adw_preferences_group_remove (self->options_group, self->lang_switcher);
+      self->lang_switcher = NULL;
     }
 
   g_clear_object (&self->options_group);
