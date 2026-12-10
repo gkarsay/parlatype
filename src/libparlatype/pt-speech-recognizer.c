@@ -42,6 +42,16 @@ pt_speech_recognizer_default_init (PtSpeechRecognizerInterface *iface)
                                                              "Busy",
                                                              FALSE,
                                                              G_PARAM_READABLE | G_PARAM_STATIC_STRINGS));
+
+  /**
+   * PtSpeechRecognizer:language
+   *
+   * Which language(s) the model knows. It is either an ISO 639 code (e.g. "en")
+   * or "*" for multilingual models.
+   */
+  g_object_interface_install_property (iface,
+                                       g_param_spec_string ("language", NULL, NULL, NULL,
+                                                            G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS));
 }
 
 /**

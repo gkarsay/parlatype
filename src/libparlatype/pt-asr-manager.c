@@ -154,7 +154,6 @@ pt_asr_manager_load_plugin (PtAsrManager        *self,
   PeasPluginInfo *plugin_info;
   gboolean        old_state;
   gboolean        loaded;
-  const char     *language;
   GObject        *extension = NULL;
 
   g_return_val_if_fail (PT_IS_ASR_MANAGER (self), FALSE);
@@ -215,9 +214,6 @@ pt_asr_manager_load_plugin (PtAsrManager        *self,
 
   self->plugin_info = plugin_info;
   self->plugin = PT_SPEECH_RECOGNIZER (extension);
-
-  language = pt_config_get_lang_name (config);
-  g_object_set (self->plugin, "language", language, NULL);
 
   pt_speech_recognizer_load (self->plugin, self->player, self->text_view, options_group);
 

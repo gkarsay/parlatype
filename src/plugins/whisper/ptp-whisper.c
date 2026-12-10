@@ -37,21 +37,20 @@ struct _PtpWhisper
   PtTextView          *text_view;
   GstElement          *appsink;
   AdwPreferencesGroup *options_group;
+  GtkWidget           *lang_switcher;
+  char                *language;
+  gboolean             multilingual_model;
 
   /* Whisper */
   struct whisper_context    *whisper_ctx;
   struct whisper_full_params wparams;
   char                      *speech_model_path;
-  char                      *language;
   float                     *buffer;
   unsigned int               buffer_index;
 
-  gboolean multilingual_model;
   gboolean model_loaded;
   gboolean busy;
   gulong   sample_handler, eos_handler;
-
-  GtkWidget *lang_switcher;
 };
 
 typedef struct
@@ -63,11 +62,10 @@ typedef struct
 enum
 {
   PROP_0,
-  PROP_LANGUAGE,
   PROP_SPEECH_MODEL,
-  PROP_MULTILINGUAL_MODEL,
   PROP_BUSY,
-  N_PROPERTIES
+  N_PROPERTIES,
+  PROP_LANGUAGE /* overridden property */
 };
 
 static GParamSpec *obj_properties[N_PROPERTIES];
@@ -291,7 +289,12 @@ ptp_whisper_load (PtSpeechRecognizer  *recognizer,
     }
   else
     {
-      gtk_string_list_append (lang_list, self->language);
+      char *lang = gnome_get_language_from_locale (self->language, NULL);
+      if (lang == NULL)
+        {
+          lang = g_strdup (self->language);
+        }
+      gtk_string_list_take (lang_list, lang);
     }
 
   adw_combo_row_set_model (ADW_COMBO_ROW (self->lang_switcher), G_LIST_MODEL (lang_list));
@@ -330,61 +333,6 @@ pt_speech_recognizer_iface_init (PtSpeechRecognizerInterface *iface)
 }
 
 static void
-ptp_whisper_set_property (GObject      *object,
-                          unsigned int  property_id,
-                          const GValue *value,
-                          GParamSpec   *pspec)
-{
-  PtpWhisper *self = PTP_WHISPER (object);
-
-  switch (property_id)
-    {
-    case PROP_LANGUAGE:
-      g_free (self->language);
-      self->language = g_value_dup_string (value);
-      break;
-    case PROP_SPEECH_MODEL:
-      g_free (self->speech_model_path);
-      self->speech_model_path = g_value_dup_string (value);
-      break;
-    case PROP_MULTILINGUAL_MODEL:
-      self->multilingual_model = g_value_get_boolean (value);
-      break;
-    default:
-      G_OBJECT_WARN_INVALID_PROPERTY_ID (object, property_id, pspec);
-      break;
-    }
-}
-
-static void
-ptp_whisper_get_property (GObject     *object,
-                          unsigned int property_id,
-                          GValue      *value,
-                          GParamSpec  *pspec)
-{
-  PtpWhisper *self = PTP_WHISPER (object);
-
-  switch (property_id)
-    {
-    case PROP_LANGUAGE:
-      g_value_set_string (value, self->language);
-      break;
-    case PROP_SPEECH_MODEL:
-      g_value_set_string (value, self->speech_model_path);
-      break;
-    case PROP_MULTILINGUAL_MODEL:
-      g_value_set_boolean (value, self->multilingual_model);
-      break;
-    case PROP_BUSY:
-      g_value_set_boolean (value, self->busy);
-      break;
-    default:
-      G_OBJECT_WARN_INVALID_PROPERTY_ID (object, property_id, pspec);
-      break;
-    }
-}
-
-static void
 ptp_whisper_finalize (GObject *object)
 {
   PtpWhisper *self = PTP_WHISPER (object);
@@ -409,6 +357,56 @@ ptp_whisper_dispose (GObject *object)
 }
 
 static void
+ptp_whisper_set_property (GObject      *object,
+                          unsigned int  property_id,
+                          const GValue *value,
+                          GParamSpec   *pspec)
+{
+  PtpWhisper *self = PTP_WHISPER (object);
+
+  switch (property_id)
+    {
+    case PROP_SPEECH_MODEL:
+      g_free (self->speech_model_path);
+      self->speech_model_path = g_value_dup_string (value);
+      break;
+    case PROP_LANGUAGE:
+      g_free (self->language);
+      self->language = g_value_dup_string (value);
+      self->multilingual_model = g_strcmp0 (self->language, "*") == 0;
+      break;
+    default:
+      G_OBJECT_WARN_INVALID_PROPERTY_ID (object, property_id, pspec);
+      break;
+    }
+}
+
+static void
+ptp_whisper_get_property (GObject     *object,
+                          unsigned int property_id,
+                          GValue      *value,
+                          GParamSpec  *pspec)
+{
+  PtpWhisper *self = PTP_WHISPER (object);
+
+  switch (property_id)
+    {
+    case PROP_SPEECH_MODEL:
+      g_value_set_string (value, self->speech_model_path);
+      break;
+    case PROP_BUSY:
+      g_value_set_boolean (value, self->busy);
+      break;
+    case PROP_LANGUAGE:
+      g_value_set_string (value, self->language);
+      break;
+    default:
+      G_OBJECT_WARN_INVALID_PROPERTY_ID (object, property_id, pspec);
+      break;
+    }
+}
+
+static void
 ptp_whisper_init (PtpWhisper *self)
 {
   self->model_loaded = FALSE;
@@ -425,19 +423,11 @@ ptp_whisper_class_init (PtpWhisperClass *klass)
   G_OBJECT_CLASS (klass)->dispose = ptp_whisper_dispose;
   G_OBJECT_CLASS (klass)->finalize = ptp_whisper_finalize;
 
-  obj_properties[PROP_LANGUAGE] =
-      g_param_spec_string (
-          "language", NULL, NULL, NULL,
-          G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
+  g_object_class_override_property (G_OBJECT_CLASS (klass), PROP_LANGUAGE, "language");
 
   obj_properties[PROP_SPEECH_MODEL] =
       g_param_spec_string (
           "speech-model", NULL, NULL, NULL,
-          G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
-
-  obj_properties[PROP_MULTILINGUAL_MODEL] =
-      g_param_spec_boolean (
-          "multilingual-model", NULL, NULL, FALSE,
           G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
 
   obj_properties[PROP_BUSY] =

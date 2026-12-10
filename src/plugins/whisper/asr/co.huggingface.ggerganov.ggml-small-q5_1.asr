@@ -19,4 +19,3 @@ size=190085487
 speech-model=ggml-small-q5_1.bin
 
 [Parameters]
-multilingual-model=true

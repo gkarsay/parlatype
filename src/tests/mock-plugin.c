@@ -32,6 +32,7 @@ struct _PtMockPlugin
   double   prop_double;
   gboolean prop_bool;
   gboolean prop_not_writable;
+  char    *language;
 };
 
 enum
@@ -45,7 +46,8 @@ enum
   PROP_DOUBLE,
   PROP_BOOL,
   PROP_NOT_WRITABLE,
-  N_PROPERTIES
+  N_PROPERTIES,
+  PROP_LANGUAGE /* overridden property */
 };
 
 static GParamSpec *obj_properties[N_PROPERTIES];
@@ -60,6 +62,7 @@ pt_mock_plugin_finalize (GObject *object)
 
   g_free (self->prop_file);
   g_free (self->prop_string);
+  g_free (self->language);
 
   G_OBJECT_CLASS (pt_mock_plugin_parent_class)->finalize (object);
 }
@@ -96,6 +99,10 @@ pt_mock_plugin_set_property (GObject      *object,
       break;
     case PROP_NOT_WRITABLE:
       self->prop_not_writable = g_value_get_int (value);
+      break;
+    case PROP_LANGUAGE:
+      g_free (self->language);
+      self->language = g_value_dup_string (value);
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, property_id, pspec);
@@ -137,6 +144,9 @@ pt_mock_plugin_get_property (GObject     *object,
     case PROP_NOT_WRITABLE:
       g_value_set_int (value, self->prop_not_writable);
       break;
+    case PROP_LANGUAGE:
+      g_value_set_string (value, self->language);
+      break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, property_id, pspec);
       break;
@@ -161,6 +171,8 @@ pt_mock_plugin_class_init (PtMockPluginClass *klass)
   object_class->set_property = pt_mock_plugin_set_property;
   object_class->get_property = pt_mock_plugin_get_property;
   object_class->finalize = pt_mock_plugin_finalize;
+
+  g_object_class_override_property (object_class, PROP_LANGUAGE, "language");
 
   obj_properties[PROP_BUSY] =
       g_param_spec_boolean (

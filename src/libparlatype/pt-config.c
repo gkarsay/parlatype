@@ -660,6 +660,8 @@ pt_config_configure_plugin (PtConfig *self,
       g_strfreev (keys);
     }
 
+  g_object_set (plugin, "language", self->lang_code, NULL);
+
   g_object_thaw_notify (plugin);
 
   return TRUE;

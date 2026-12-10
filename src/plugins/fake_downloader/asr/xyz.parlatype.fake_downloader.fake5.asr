@@ -19,4 +19,3 @@ fail-at-percent=0
 speech-model=ggml-base.en-q5_1.bin
 
 [Parameters]
-multilingual-model=false
