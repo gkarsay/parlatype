@@ -31,7 +31,4 @@ gboolean     pt_config_item_is_installed  (PtConfigItem *self);
 
 PtConfig    *pt_config_item_get_config    (PtConfigItem *self);
 
-void         pt_config_item_set_config    (PtConfigItem *self,
-                                           PtConfig    *config);
-
 PtConfigItem *pt_config_item_new          (PtConfig    *config);

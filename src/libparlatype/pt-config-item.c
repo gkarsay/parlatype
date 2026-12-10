@@ -157,30 +157,6 @@ pt_config_item_constructed (GObject *object)
       G_CALLBACK (config_is_installed_cb), self);
 }
 
-/**
- * pt_config_item_set_config:
- * @self: a `PtConfigItem`
- * @config: a `PtConfig`
- *
- * Set the config represented by the row. An existing config
- * will be replaced.
- */
-void
-pt_config_item_set_config (PtConfigItem *self,
-                           PtConfig     *config)
-{
-  g_return_if_fail (PT_IS_CONFIG_ITEM (self));
-  g_return_if_fail (PT_IS_CONFIG (config));
-
-  if (config == self->config)
-    {
-      return;
-    }
-  g_clear_object (&self->config);
-  self->config = g_object_ref (config);
-  pt_config_item_constructed (G_OBJECT (self));
-}
-
 static void
 pt_config_item_dispose (GObject *object)
 {
@@ -265,7 +241,7 @@ pt_config_item_class_init (PtConfigItemClass *klass)
       g_param_spec_object (
           "config", NULL, NULL,
           PT_TYPE_CONFIG,
-          G_PARAM_READWRITE | G_PARAM_CONSTRUCT | G_PARAM_STATIC_STRINGS);
+          G_PARAM_READWRITE | G_PARAM_CONSTRUCT_ONLY | G_PARAM_STATIC_STRINGS);
 
   /**
    * PtConfigItem:active:
