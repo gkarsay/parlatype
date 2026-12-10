@@ -139,9 +139,21 @@ config_is_installed_cb (PtConfig   *config,
 }
 
 static void
+pt_config_item_dispose (GObject *object)
+{
+  PtConfigItem *self = PT_CONFIG_ITEM (object);
+
+  g_clear_object (&self->config);
+
+  G_OBJECT_CLASS (pt_config_item_parent_class)->dispose (object);
+}
+
+static void
 pt_config_item_constructed (GObject *object)
 {
   PtConfigItem *self = PT_CONFIG_ITEM (object);
+
+  G_OBJECT_CLASS (pt_config_item_parent_class)->constructed (object);
 
   g_object_bind_property (
       self->config, "name",
@@ -152,19 +164,9 @@ pt_config_item_constructed (GObject *object)
                                  pt_config_get_lang_name (self->config));
 
   self->installed = pt_config_is_installed (self->config);
-  g_signal_connect (
+  g_signal_connect_object (
       self->config, "notify::is-installed",
-      G_CALLBACK (config_is_installed_cb), self);
-}
-
-static void
-pt_config_item_dispose (GObject *object)
-{
-  PtConfigItem *self = PT_CONFIG_ITEM (object);
-
-  g_clear_object (&self->config);
-
-  G_OBJECT_CLASS (pt_config_item_parent_class)->dispose (object);
+      G_CALLBACK (config_is_installed_cb), self, G_CONNECT_DEFAULT);
 }
 
 static void
