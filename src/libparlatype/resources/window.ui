@@ -161,7 +161,7 @@
                                 <property name="spacing">6</property>
                                 <property name="halign">fill</property>
                                 <property name="margin_bottom">12</property>
-                                <child>>
+                                <child>
                                   <object class="GtkButton" id="transcribe_button">
                                     <property name="icon_name">chat-bubble-text-symbolic</property>
                                     <property name="halign">fill</property>
@@ -195,7 +195,7 @@
                               <object class="GtkButton" id="timestamp_button">
                                 <property name="label" translatable="yes">Insert Timestamp</property>
                                 <property name="action_name">win.insert-timestamp</property>
-                                <property name="halign">fill</property>win.insert-timestamp
+                                <property name="halign">fill</property>
                               </object>
                             </child>
                             <child>
