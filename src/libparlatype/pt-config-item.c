@@ -17,28 +17,26 @@
 /**
  * PtConfigItem:
  *
- * An action row representing a config.
+ * A sidebar item representing a config.
  */
 
 #include "config.h"
 
 #include "pt-config-item.h"
 
-#include <glib/gi18n.h>
-
 struct _PtConfigItem
 {
   AdwSidebarItem parent_instance;
 
-  PtConfig  *config;
-  GtkWidget *active_image;
-  gboolean   active;
-  gboolean   installed;
+  PtConfig *config;
+  gboolean  active;
+  gboolean  installed;
 };
 
 enum
 {
-  PROP_CONFIG = 1,
+  PROP_0,
+  PROP_CONFIG,
   PROP_ACTIVE,
   PROP_INSTALLED,
   N_PROPERTIES
@@ -50,7 +48,7 @@ G_DEFINE_FINAL_TYPE (PtConfigItem, pt_config_item, ADW_TYPE_SIDEBAR_ITEM)
 
 /**
  * pt_config_item_is_installed:
- * self: a `PtConfigItem`
+ * @self: a `PtConfigItem`
  *
  * Whether the configuration is installed.
  *
@@ -59,12 +57,13 @@ G_DEFINE_FINAL_TYPE (PtConfigItem, pt_config_item, ADW_TYPE_SIDEBAR_ITEM)
 gboolean
 pt_config_item_is_installed (PtConfigItem *self)
 {
+  g_return_val_if_fail (PT_IS_CONFIG_ITEM (self), FALSE);
   return self->installed;
 }
 
 /**
  * pt_config_item_get_active:
- * self: a `PtConfigItem`
+ * @self: a `PtConfigItem`
  *
  * Whether the configuration is active.
  *
@@ -73,20 +72,22 @@ pt_config_item_is_installed (PtConfigItem *self)
 gboolean
 pt_config_item_get_active (PtConfigItem *self)
 {
+  g_return_val_if_fail (PT_IS_CONFIG_ITEM (self), FALSE);
   return self->active;
 }
 
 /**
  * pt_config_item_get_config:
- * self: a `PtConfigItem`
+ * @self: a `PtConfigItem`
  *
- * Each row is representing a config.
+ * Each item is representing a config.
  *
  * Returns: (transfer none): the `PtConfig`.
  */
 PtConfig *
 pt_config_item_get_config (PtConfigItem *self)
 {
+  g_return_val_if_fail (PT_IS_CONFIG_ITEM (self), NULL);
   return self->config;
 }
 
@@ -95,12 +96,14 @@ pt_config_item_get_config (PtConfigItem *self)
  * @self: a `PtConfigItem`
  * @active: activate or deactivate
  *
- * Activate or deactivate the config represented by this row.
+ * Activate or deactivate the config represented by this item.
  */
 void
 pt_config_item_set_active (PtConfigItem *self,
                            gboolean      active)
 {
+  g_return_if_fail (PT_IS_CONFIG_ITEM (self));
+
   if (self->active == active)
     return;
 
@@ -112,15 +115,6 @@ pt_config_item_set_active (PtConfigItem *self,
                             obj_properties[PROP_ACTIVE]);
 
   adw_sidebar_item_set_icon_name (ADW_SIDEBAR_ITEM (self), active ? "object-select-symbolic" : NULL);
-
-  /* The NULL image seems to be recognised by screen readers and needs a label.
-   * Therefore the image has the role "presentation" and its meaning is
-   * transferred to the suffix label. */
-
-  /*gtk_accessible_update_property (GTK_ACCESSIBLE (self->status_label),
-                                  GTK_ACCESSIBLE_PROPERTY_LABEL,
-                                  active ? "active" : NULL,
-                                  -1);*/
 }
 
 static void
@@ -136,6 +130,9 @@ config_is_installed_cb (PtConfig   *config,
 
   self->installed = installed;
   g_object_notify_by_pspec (G_OBJECT (self), obj_properties[PROP_INSTALLED]);
+
+  if (!installed)
+    pt_config_item_set_active (self, FALSE);
 }
 
 static void
@@ -184,7 +181,7 @@ pt_config_item_set_property (GObject      *object,
       self->config = g_value_dup_object (value);
       break;
     case PROP_ACTIVE:
-      self->active = g_value_get_boolean (value);
+      pt_config_item_set_active (self, g_value_get_boolean (value));
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, property_id, pspec);
@@ -254,7 +251,7 @@ pt_config_item_class_init (PtConfigItemClass *klass)
       g_param_spec_boolean (
           "active", NULL, NULL,
           FALSE,
-          G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
+          G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
 
   /**
    * PtConfigItem:installed:
