@@ -4,220 +4,224 @@
   <requires lib="parlatype" version="0.0"/>
   <template class="PtWindow" parent="AdwApplicationWindow">
     <property name="default_height">200</property>
-  <child>
-    <object class="AdwBreakpoint">
-      <condition>max-width: 510sp</condition>
-      <setter object="audio_split_view" property="collapsed">True</setter>
-      <setter object="text_split_view" property="collapsed">True</setter>
-    </object>
-  </child>
+    <child>
+      <object class="AdwBreakpoint">
+        <condition>max-width: 510sp</condition>
+        <setter object="audio_split_view" property="collapsed">True</setter>
+        <setter object="text_split_view" property="collapsed">True</setter>
+      </object>
+    </child>
     <property name="content">
-      <object class="AdwToolbarView">
-        <child type="top">
-          <object class="AdwHeaderBar" id="headerbar">
-            <child type="start">
-              <object class="GtkToggleButton" id="sidebar_button">
-                <property name="icon-name">view-sidebar-start-symbolic</property>
-                <property name="tooltip-text" translatable="yes" comments="Tooltip for a button which toggles a sidebar">Toggle Sidebar</property>
-                <property name="active">True</property>
-              </object>
-            </child>
-            <child type="title">
-              <object class="GtkBox">
-                <property name="hexpand">true</property>
-                <property name="valign">center</property>
-                <property name="orientation">vertical</property>
-                <property name="margin-start">12</property>
-                <property name="margin-end">12</property>
-                <child>
-                  <object class="GtkCenterBox">
+      <object class="AdwToastOverlay" id="toast_overlay">
+        <property name="child">
+          <object class="AdwToolbarView">
+            <child type="top">
+              <object class="AdwHeaderBar" id="headerbar">
+                <child type="start">
+                  <object class="GtkToggleButton" id="sidebar_button">
+                    <property name="icon-name">view-sidebar-start-symbolic</property>
+                    <property name="tooltip-text" translatable="yes" comments="Tooltip for a button which toggles a sidebar">Toggle Sidebar</property>
+                    <property name="active">True</property>
+                  </object>
+                </child>
+                <child type="title">
+                  <object class="GtkBox">
                     <property name="hexpand">true</property>
-                    <child type="start">
-                      <object class="GtkLabel" id="is_modified">
-                        <property name="halign">end</property>
+                    <property name="valign">center</property>
+                    <property name="orientation">vertical</property>
+                    <property name="margin-start">12</property>
+                    <property name="margin-end">12</property>
+                    <child>
+                      <object class="GtkCenterBox">
                         <property name="hexpand">true</property>
-                        <property name="label">•</property>
-                        <property name="margin-end">6</property>
-                        <property name="visible">false</property>
-                      </object>
-                    </child>
-                    <child type="center">
-                      <object class="GtkLabel" id="title">
-                        <property name="ellipsize">end</property>
-                        <property name="width-chars">3</property>
-                        <property name="label">Parlatype</property>
-                        <attributes>
-                          <attribute name="weight" value="bold"/>
-                        </attributes>
+                        <child type="start">
+                          <object class="GtkLabel" id="is_modified">
+                            <property name="halign">end</property>
+                            <property name="hexpand">true</property>
+                            <property name="label">•</property>
+                            <property name="margin-end">6</property>
+                            <property name="visible">false</property>
+                          </object>
+                        </child>
+                        <child type="center">
+                          <object class="GtkLabel" id="title">
+                            <property name="ellipsize">end</property>
+                            <property name="width-chars">3</property>
+                            <property name="label">Parlatype</property>
+                            <attributes>
+                              <attribute name="weight" value="bold"/>
+                            </attributes>
+                          </object>
+                        </child>
                       </object>
                     </child>
                   </object>
                 </child>
-              </object>
-            </child>
 
-            <child type="end">
-              <object class="GtkMenuButton" id="primary_menu_button">
-                <property name="menu-model">primary_menu</property>
-                <property name="tooltip-text" translatable="yes" comments="Tooltip for a button showing the main menu">Main Menu</property>
-                <property name="primary">True</property>
-                <property name="direction">none</property>
+                <child type="end">
+                  <object class="GtkMenuButton" id="primary_menu_button">
+                    <property name="menu-model">primary_menu</property>
+                    <property name="tooltip-text" translatable="yes" comments="Tooltip for a button showing the main menu">Main Menu</property>
+                    <property name="primary">True</property>
+                    <property name="direction">none</property>
+                  </object>
+                </child>
               </object>
             </child>
-          </object>
-        </child>
-        <property name="content">
-          <object class="GtkPaned" id="paned">
-            <property name="orientation">vertical</property>
-            <child>
-              <object class="GtkBox"> <!-- paned top child -->
-                <property name="css-name">main_box</property>
-                <property name="orientation">horizontal</property>
-                <property name="spacing">6</property>
+            <property name="content">
+              <object class="GtkPaned" id="paned">
+                <property name="orientation">vertical</property>
                 <child>
-                  <object class="AdwOverlaySplitView" id="audio_split_view">
+                  <object class="GtkBox"> <!-- paned top child -->
+                    <property name="css-name">main_box</property>
+                    <property name="orientation">horizontal</property>
+                    <property name="spacing">6</property>
+                    <child>
+                      <object class="AdwOverlaySplitView" id="audio_split_view">
+                        <property name="show-sidebar" bind-source="sidebar_button" bind-property="active" bind-flags="sync-create|bidirectional"/>
+                        <property name="sidebar">
+                          <object class="PtAudioControls" id="audio_controls"/>
+                        </property> <!-- sidebar -->
+                        <property name="content">
+                          <object class="GtkStack" id="waveviewer_stack">
+                            <child>
+                              <object class="GtkStackPage">
+                                <property name="name">empty</property>
+                                <property name="child">
+                                  <object class="AdwStatusPage">
+                                    <property name="title" translatable="yes">Audio File</property>
+                                    <property name="description" translatable="yes">Drag in or open an audio file.</property>
+                                      <child>
+                                        <object class="GtkButton">
+                                          <property name="label" translatable="yes">_Open</property>
+                                          <property name="halign">center</property>
+                                          <property name="can_focus">1</property>
+                                          <property name="receives_default">1</property>
+                                          <property name="tooltip_text" translatable="yes">Open a file</property>
+                                          <property name="action_name">app.open-audio</property>
+                                          <property name="use_underline">1</property>
+                                          <style>
+                                            <class name="suggested-action"/>
+                                            <class name="pill"/>
+                                          </style>
+                                        </object>
+                                      </child>
+                                  </object>  <!-- status page -->
+                                </property>
+                              </object> <!-- stack page empty -->
+                            </child>
+                            <child>
+                              <object class="GtkStackPage">
+                                <property name="name">waveviewer</property>
+                                <property name="child">
+                                  <object class="GtkOverlay">
+                                    <child>
+                                      <object class="PtWaveviewer" id="waveviewer">
+                                        <property name="can_focus">True</property>
+                                        <property name="hexpand">True</property>
+                                        <property name="vexpand">True</property>
+                                      </object>
+                                    </child>
+                                    <child type="overlay">
+                                      <object class="GtkProgressBar" id="progress">
+                                        <property name="valign">end</property>
+                                        <property name="accessible-role">presentation</property>
+                                      </object>
+                                    </child>
+                                  </object> <!-- waveviewer_overlay -->
+                                </property>
+                              </object> <!-- stack page -->
+                            </child>
+                          </object> <!-- stack -->
+                        </property> <!-- split view content -->
+                      </object> <!-- split view -->
+                    </child>
+                  </object>
+                </child> <!-- paned top child    -->
+                <child>  <!-- paned bottom child -->
+                  <object class="AdwOverlaySplitView" id="text_split_view">
                     <property name="show-sidebar" bind-source="sidebar_button" bind-property="active" bind-flags="sync-create|bidirectional"/>
                     <property name="sidebar">
-                      <object class="PtAudioControls" id="audio_controls"/>
-                    </property> <!-- sidebar -->
-                    <property name="content">
-                      <object class="GtkStack" id="waveviewer_stack">
-                        <child>
-                          <object class="GtkStackPage">
-                            <property name="name">empty</property>
-                            <property name="child">
-                              <object class="AdwStatusPage">
-                                <property name="title" translatable="yes">Audio File</property>
-                                <property name="description" translatable="yes">Drag in or open an audio file.</property>
-                                  <child>
-                                    <object class="GtkButton">
-                                      <property name="label" translatable="yes">_Open</property>
-                                      <property name="halign">center</property>
-                                      <property name="can_focus">1</property>
-                                      <property name="receives_default">1</property>
-                                      <property name="tooltip_text" translatable="yes">Open a file</property>
-                                      <property name="action_name">app.open-audio</property>
-                                      <property name="use_underline">1</property>
-                                      <style>
-                                        <class name="suggested-action"/>
-                                        <class name="pill"/>
-                                      </style>
-                                    </object>
-                                  </child>
-                              </object>  <!-- status page -->
-                            </property>
-                          </object> <!-- stack page empty -->
-                        </child>
-                        <child>
-                          <object class="GtkStackPage">
-                            <property name="name">waveviewer</property>
-                            <property name="child">
-                              <object class="GtkOverlay">
-                                <child>
-                                  <object class="PtWaveviewer" id="waveviewer">
-                                    <property name="can_focus">True</property>
-                                    <property name="hexpand">True</property>
-                                    <property name="vexpand">True</property>
-                                  </object>
-                                </child>
-                                <child type="overlay">
-                                  <object class="GtkProgressBar" id="progress">
-                                    <property name="valign">end</property>
-                                    <property name="accessible-role">presentation</property>
-                                  </object>
-                                </child>
-                              </object> <!-- waveviewer_overlay -->
-                            </property>
-                          </object> <!-- stack page -->
-                        </child>
-                      </object> <!-- stack -->
-                    </property> <!-- split view content -->
-                  </object> <!-- split view -->
-                </child>
-              </object>
-            </child> <!-- paned top child    -->
-            <child>  <!-- paned bottom child -->
-              <object class="AdwOverlaySplitView" id="text_split_view">
-                <property name="show-sidebar" bind-source="sidebar_button" bind-property="active" bind-flags="sync-create|bidirectional"/>
-                <property name="sidebar">
-                  <object class="GtkBox">
-                    <property name="orientation">vertical</property>
-                    <property name="spacing">6</property>
-                    <property name="halign">center</property>
-                    <property name="margin-top">12</property>
-                    <child>
-                      <object class="GtkBox" id="doc_controls">
+                      <object class="GtkBox">
                         <property name="orientation">vertical</property>
                         <property name="spacing">6</property>
-                        <property name="halign">fill</property>
+                        <property name="halign">center</property>
                         <property name="margin-top">12</property>
-                        <property name="margin-start">6</property>
-                        <property name="margin-end">6</property>
                         <child>
-                          <object class="GtkBox">
-                            <property name="orientation">horizontal</property>
+                          <object class="GtkBox" id="doc_controls">
+                            <property name="orientation">vertical</property>
                             <property name="spacing">6</property>
                             <property name="halign">fill</property>
-                            <property name="margin_bottom">12</property>
-                            <child>>
-                              <object class="GtkButton" id="transcribe_button">
-                                <property name="icon_name">chat-bubble-text-symbolic</property>
+                            <property name="margin-top">12</property>
+                            <property name="margin-start">6</property>
+                            <property name="margin-end">6</property>
+                            <child>
+                              <object class="GtkBox">
+                                <property name="orientation">horizontal</property>
+                                <property name="spacing">6</property>
                                 <property name="halign">fill</property>
-                                <property name="hexpand">true</property>
-                                <property name="action_name">win.transcribe-dialog</property>
-                              </object>
-                            </child>
-                            <child>
-                              <object class="GtkButton" id="cancel_button">
-                                <property name="halign">end</property>
-                                <property name="icon_name">process-stop-symbolic</property>
-                                <signal name="clicked" handler="cancel_button_clicked" swapped="no" />
-                                <accessibility>
-                                  <property name="label" translatable="yes" comments="Button accessibility label">Stop Transcription</property>
-                                </accessibility>
-                              </object>
-                            </child>
-                            <child>
-                              <object class="GtkButton" id="model_button">
-                                <property name="halign">end</property>
-                                <property name="action_name">win.show-model-dialog</property>
-                                <property name="icon_name">folder-download-symbolic</property>
-                                <accessibility>
-                                  <property name="label" translatable="yes" comments="Button accessibility label">Download Models</property>
-                                </accessibility>
-                              </object>
-                            </child>
-                          </object>
-                        </child>
-                        <child>
-                          <object class="GtkButton" id="timestamp_button">
-                            <property name="label" translatable="yes">Insert Timestamp</property>
-                            <property name="action_name">win.insert-timestamp</property>
-                            <property name="halign">fill</property>win.insert-timestamp
-                          </object>
-                        </child>
-                        <child>
-                          <object class="GtkFlowBox">
-                            <property name="orientation">horizontal</property>
-                            <property name="halign">fill</property>
-                            <property name="margin_bottom">12</property>
-                            <child>
-                              <object class="GtkFlowBoxChild">
-                                <property name="can-focus">no</property>
-                                <property name="can-target">no</property>
+                                <property name="margin_bottom">12</property>
+                                <child>>
+                                  <object class="GtkButton" id="transcribe_button">
+                                    <property name="icon_name">chat-bubble-text-symbolic</property>
+                                    <property name="halign">fill</property>
+                                    <property name="hexpand">true</property>
+                                    <property name="action_name">win.transcribe-dialog</property>
+                                  </object>
+                                </child>
                                 <child>
-                                  <object class="GtkLabel">
-                                    <property name="label" translatable="yes">Show Timestamps</property>
+                                  <object class="GtkButton" id="cancel_button">
+                                    <property name="halign">end</property>
+                                    <property name="icon_name">process-stop-symbolic</property>
+                                    <signal name="clicked" handler="cancel_button_clicked" swapped="no" />
+                                    <accessibility>
+                                      <property name="label" translatable="yes" comments="Button accessibility label">Stop Transcription</property>
+                                    </accessibility>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkButton" id="model_button">
+                                    <property name="halign">end</property>
+                                    <property name="action_name">win.show-model-dialog</property>
+                                    <property name="icon_name">folder-download-symbolic</property>
+                                    <accessibility>
+                                      <property name="label" translatable="yes" comments="Button accessibility label">Download Models</property>
+                                    </accessibility>
                                   </object>
                                 </child>
                               </object>
                             </child>
                             <child>
-                              <object class="GtkFlowBoxChild">
-                                <property name="can-focus">no</property>
+                              <object class="GtkButton" id="timestamp_button">
+                                <property name="label" translatable="yes">Insert Timestamp</property>
+                                <property name="action_name">win.insert-timestamp</property>
+                                <property name="halign">fill</property>win.insert-timestamp
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkFlowBox">
+                                <property name="orientation">horizontal</property>
+                                <property name="halign">fill</property>
+                                <property name="margin_bottom">12</property>
                                 <child>
-                                  <object class="GtkSwitch" id="timestamp_switch">
-                                    <property name="halign">center</property>
+                                  <object class="GtkFlowBoxChild">
+                                    <property name="can-focus">no</property>
+                                    <property name="can-target">no</property>
+                                    <child>
+                                      <object class="GtkLabel">
+                                        <property name="label" translatable="yes">Show Timestamps</property>
+                                      </object>
+                                    </child>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkFlowBoxChild">
+                                    <property name="can-focus">no</property>
+                                    <child>
+                                      <object class="GtkSwitch" id="timestamp_switch">
+                                        <property name="halign">center</property>
+                                      </object>
+                                    </child>
                                   </object>
                                 </child>
                               </object>
@@ -225,31 +229,31 @@
                           </object>
                         </child>
                       </object>
-                    </child>
-                  </object>
-                </property>
-                <property name="content">
-                  <object class="GtkBox">
-                    <property name="orientation">vertical</property>
-                    <child>
-                      <object class="GtkScrolledWindow">
+                    </property>
+                    <property name="content">
+                      <object class="GtkBox">
+                        <property name="orientation">vertical</property>
                         <child>
-                          <object class="PtTextView" id="text_view">
-                            <property name="can_focus">True</property>
-                            <property name="vexpand">True</property>
-                            <property name="halign">start</property>
-                            <property name="width-request">400</property>
+                          <object class="GtkScrolledWindow">
+                            <child>
+                              <object class="PtTextView" id="text_view">
+                                <property name="can_focus">True</property>
+                                <property name="vexpand">True</property>
+                                <property name="halign">start</property>
+                                <property name="width-request">400</property>
+                              </object>
+                            </child>
                           </object>
                         </child>
                       </object>
-                    </child>
+                    </property>
                   </object>
-                </property>
-              </object>
-            </child> <!-- child of paned -->
-          </object> <!-- paned -->
-        </property>  <!-- content -->
-      </object>  <!-- AdwToolbar -->
+                </child> <!-- child of paned -->
+              </object> <!-- paned -->
+            </property>  <!-- content -->
+          </object>  <!-- AdwToolbar -->
+        </property> <!-- child -->
+      </object> <!-- AdwToastOverlay -->
     </property> <!-- content -->
   </template>
   <menu id="primary_menu">

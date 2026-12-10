@@ -76,6 +76,7 @@ struct _PtWindow
   GtkWidget       *paned;
   GtkWidget       *text_view;
   GtkWidget       *cancel_button;
+  AdwToastOverlay *toast_overlay;
 
   gint64 last_time; // last time to compare if it changed
 
@@ -545,8 +546,21 @@ download_finished_cb (PtConfigList *config_list,
   GtkAlertDialog *dialog;
   GtkWindow      *parent = GTK_WINDOW (self);
 
-  if (error == NULL || g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+  if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
     return;
+
+  if (error == NULL)
+    {
+      /* Notify success in main window only, not necessary in PtModelDialog. */
+      if (self->model_dialog == NULL)
+        {
+          /* Translators: Title of a message that a download item has been successfully downloaded.
+           * %s is replaced with the item’s name. */
+          AdwToast *toast = adw_toast_new_format (_ ("»%s« downloaded"), config_name);
+          adw_toast_overlay_add_toast (self->toast_overlay, toast);
+        }
+      return;
+    }
 
   /* Model dialog may have been closed by user and download continued in background.
    * If dialog is still there, present error message there, otherwise in main window. */
@@ -1271,6 +1285,7 @@ pt_window_class_init (PtWindowClass *klass)
   gtk_widget_class_bind_template_child (widget_class, PtWindow, timestamp_switch);
   gtk_widget_class_bind_template_child (widget_class, PtWindow, sidebar_button);
   gtk_widget_class_bind_template_child (widget_class, PtWindow, cancel_button);
+  gtk_widget_class_bind_template_child (widget_class, PtWindow, toast_overlay);
 
   gtk_widget_class_install_action (widget_class, "win.goto", NULL, goto_position);
   gtk_widget_class_install_action (widget_class, "win.goto-cursor", NULL, goto_cursor);
