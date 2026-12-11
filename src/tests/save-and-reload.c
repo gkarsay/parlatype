@@ -42,6 +42,7 @@ compare_buffer_content_with_string (GtkTextBuffer *buffer,
   gtk_text_buffer_get_end_iter (buffer, &end);
   content = gtk_text_buffer_get_text (buffer, &start, &end, TRUE);
   g_assert_cmpstr (content, ==, string);
+  g_free (content);
 }
 
 static void
@@ -83,7 +84,7 @@ save_and_reload (const char *filename,
 
   test_data = g_new (TestData, 1);
   test_data->file = g_file_new_for_path (path);
-  test_data->view = pt_text_view_new ();
+  test_data->view = g_object_ref_sink (pt_text_view_new ());
   test_data->buffer = gtk_text_view_get_buffer (GTK_TEXT_VIEW (test_data->view));
   test_data->loop = g_main_loop_new (context, FALSE);
   test_data->text = text;
