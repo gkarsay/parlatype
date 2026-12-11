@@ -187,11 +187,12 @@ player_open_fail (void)
       g_free (path);
       g_free (uri);
       g_main_loop_unref (data.loop);
-      g_object_unref (player);
     }
 
   g_test_trap_subprocess (NULL, 0, G_TEST_SUBPROCESS_DEFAULT);
   g_test_trap_assert_stderr ("*CRITICAL*");
+
+  g_object_unref (player);
 }
 
 static void
