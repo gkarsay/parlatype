@@ -586,11 +586,15 @@ bus_call (GstBus     *bus,
           stream = gst_message_streams_selected_get_stream (msg, i);
           stream_type = gst_stream_get_stream_type (stream);
           if ((stream_type & GST_STREAM_TYPE_AUDIO) == 0)
-            continue;
+            {
+              gst_object_unref (stream);
+              continue;
+            }
 
           if (G_UNLIKELY (found_stream))
             {
               GST_FIXME_OBJECT (self, "Multiple audio streams selected, first one chosen");
+              gst_object_unref (stream);
               continue;
             }
 
@@ -601,6 +605,7 @@ bus_call (GstBus     *bus,
           _pt_media_info_update_caps (self->info, gst_stream_get_caps (stream));
           _pt_media_info_update_tags (self->info, gst_stream_get_tags (stream));
           g_mutex_unlock (&self->lock);
+          gst_object_unref (stream);
         }
       break;
 
