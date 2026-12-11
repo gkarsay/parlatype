@@ -46,7 +46,7 @@ struct _PtApp
 
 G_DEFINE_TYPE (PtApp, pt_app, ADW_TYPE_APPLICATION);
 
-static GOptionEntry options[] = {
+static GOptionEntry option_entries[] = {
   { "version",
     'v',
     G_OPTION_FLAG_NONE,
@@ -514,7 +514,7 @@ static void
 pt_app_init (PtApp *self)
 {
   self->settings = g_settings_new ("xyz.parlatype.Parlatype");
-  g_application_add_main_option_entries (G_APPLICATION (self), options);
+  g_application_add_main_option_entries (G_APPLICATION (self), option_entries);
 }
 
 static void

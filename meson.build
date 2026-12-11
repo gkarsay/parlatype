@@ -26,12 +26,13 @@ pluginsdir = join_paths(pkglibdir, 'plugins')
 compiler = meson.get_compiler('c')
 
 add_project_arguments('-DLOCALEDIR="@0@"'.format(localedir),
+                      '-Werror=shadow',
+                      '-Wdeclaration-after-statement',
                       '-Wno-cast-function-type',
                       '-Wno-missing-field-initializers',
                       '-Wno-unused-parameter',
                       '-Wswitch-default',
                       '-Wwrite-strings',
-                      '-Wdeclaration-after-statement',
                        language: 'c')
 
 gettext_package = 'parlatype'
