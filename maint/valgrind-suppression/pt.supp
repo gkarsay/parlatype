@@ -79,3 +79,80 @@
 	...
 	fun:FcConfigParseAndLoadFromMemoryInternal
 }
+
+# GTK CSS machinery
+{
+  CSS
+  Memcheck:Leak
+  match-leak-kinds:definite
+  fun:calloc
+  ...
+  fun:gtk_css_color_value_resolve
+  ...
+  fun:g_object_new_internal.part.0
+}
+
+{
+  CSS
+  Memcheck:Leak
+  match-leak-kinds:definite
+  fun:calloc
+  ...
+  fun:gtk_css_color_value_resolve
+  ...
+  fun:g_object_new_with_properties
+}
+
+{
+  CSS
+  Memcheck:Leak
+  match-leak-kinds:definite
+  fun:calloc
+  ...
+  fun:gtk_css_color_value_resolve
+  ...
+  fun:gtk_css_node_get_style
+}
+
+{
+  Pango
+  Memcheck:Leak
+  match-leak-kinds:definite
+  fun:malloc
+  ...
+  fun:pango_layout_get_extents_internal
+}
+
+{
+  Pango
+  Memcheck:Leak
+  match-leak-kinds:definite
+  fun:malloc
+  ...
+  fun:pango_layout_get_extents_internal
+  ...
+  fun:gtk_text_layout_create_display
+}
+
+{
+  Pango
+  Memcheck:Leak
+  match-leak-kinds:definite
+  fun:calloc
+  ...
+  fun:pango_layout_get_extents_internal
+  ...
+  fun:gtk_text_layout_create_display
+}
+
+{
+  GTK
+  Memcheck:Leak
+  match-leak-kinds:definite
+  fun:calloc
+  ...
+  fun:dri2_initialize
+  ...
+  fun:gtk_init
+  fun:main
+}
