@@ -634,6 +634,7 @@ pt_text_view_save_cb (GObject      *source_object,
   if (!pt_file_saver_save_finish (saver, res, &error))
     {
       g_task_return_error (task, g_steal_pointer (&error));
+      g_object_unref (task);
       return;
     }
 
@@ -641,6 +642,9 @@ pt_text_view_save_cb (GObject      *source_object,
 
   pt_text_view_set_text_file (self, file);
   g_task_return_boolean (task, TRUE);
+  g_object_unref (self);
+  g_object_unref (file);
+  g_object_unref (task);
 }
 
 /**
@@ -697,6 +701,8 @@ pt_text_view_save_async (PtTextView         *self,
                             NULL,
                             pt_text_view_save_cb,
                             g_steal_pointer (&task));
+
+  g_object_unref (saver);
 }
 
 /**
@@ -915,6 +921,7 @@ pt_text_view_dispose (GObject *object)
 {
   PtTextView *self = PT_TEXT_VIEW (object);
 
+  g_clear_object (&self->buffer);
   g_clear_object (&self->css_provider);
   g_clear_pointer (&self->font_desc, pango_font_description_free);
   g_queue_clear (&self->timestamps);
