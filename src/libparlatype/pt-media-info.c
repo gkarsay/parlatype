@@ -274,7 +274,10 @@ _pt_media_info_update_tags (PtMediaInfo *self,
 
   if (self->tags != NULL && tags != NULL &&
       gst_tag_list_is_equal (self->tags, tags))
-    return;
+    {
+      g_clear_pointer (&tags, gst_tag_list_unref);
+      return;
+    }
 
   g_clear_pointer (&self->tags, gst_tag_list_unref);
   g_clear_pointer (&self->album, g_free);
@@ -303,7 +306,10 @@ _pt_media_info_update_caps (PtMediaInfo *self,
 
   if (self->caps != NULL && caps != NULL &&
       gst_caps_is_equal (self->caps, caps))
-    return;
+    {
+      g_clear_pointer (&self->caps, gst_caps_unref);
+      return;
+    }
 
   g_clear_pointer (&self->caps, gst_caps_unref);
 
@@ -320,6 +326,7 @@ pt_media_info_dispose (GObject *object)
 {
   PtMediaInfo *self = PT_MEDIA_INFO (object);
 
+  g_clear_handle_id (&self->dispatch_id, g_source_remove);
   g_clear_pointer (&self->tags, gst_tag_list_unref);
   g_clear_pointer (&self->caps, gst_caps_unref);
   g_clear_pointer (&self->album, g_free);
