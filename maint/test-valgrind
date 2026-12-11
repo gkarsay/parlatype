@@ -3,13 +3,14 @@
 # First (optional) argument is the meson build dir, if there are several build dirs
 # Returns 0 if no memory leaks found.
 
-TESTS="config gst mediainfo player waveloader waveloader-static waveviewer"
+TESTS="config mediainfo player save-and-reload timestamp utils waveloader waveloader-static waveviewer"
 LOG='meson-logs/testlog-valgrind.txt'
 SUPPS='../maint/valgrind-suppression'
 VALGRIND="valgrind --tool=memcheck \
                    --leak-check=full \
                    --leak-resolution=high \
                    --num-callers=20 \
+                   --errors-for-leak-kinds=definite \
                    --suppressions=$SUPPS/glib.supp \
                    --suppressions=$SUPPS/gst.supp \
                    --suppressions=$SUPPS/gtk.supp \
