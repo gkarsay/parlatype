@@ -84,6 +84,25 @@
 	fun:g_quark_init
 }
 
+# Cached libffi call plans and their hash table live for the process lifetime.
+{
+	gobject-marshal-plan-cache-malloc
+	Memcheck:Leak
+	match-leak-kinds:reachable
+	fun:malloc
+	...
+	fun:closure_marshal_plan_cache_get
+}
+
+{
+	gobject-marshal-plan-cache-calloc
+	Memcheck:Leak
+	match-leak-kinds:reachable
+	fun:calloc
+	...
+	fun:closure_marshal_plan_cache_get
+}
+
 {
 	gobject-init-malloc
 	Memcheck:Leak
@@ -390,12 +409,12 @@
 {
 	g-io-module-default-singleton-calloc
 	Memcheck:Leak
-	match-leak-kinds:reachable
+	match-leak-kinds:reachable,definite
 	fun:calloc
 	...
 	fun:g_type_create_instance
 	...
-	fun:_g_io_module_get_default
+	fun:_g_io_module_get_default*
 }
 
 # This one seems to show up sometimes with g_type_create_instance() at the top
@@ -821,7 +840,7 @@
 {
 	g_set_user_dirs_str
 	Memcheck:Leak
-	match-leak-kinds:definite,reachable
+	match-leak-kinds:definite,reachable,possible
 	fun:malloc
 	...
 	fun:set_str_if_different
@@ -833,7 +852,7 @@
 {
 	g_set_user_dirs_strv
 	Memcheck:Leak
-	match-leak-kinds:definite,reachable
+	match-leak-kinds:definite,reachable,possible
 	fun:malloc
 	...
 	fun:set_strv_if_different
@@ -1099,6 +1118,17 @@
 	fun:g_dbus_error_quark
 }
 
+# name_from_crt_locked() keeps a table of the locale names it has mapped
+# until the process exits.
+{
+	g_win32_locale_name_from_crt
+	Memcheck:Leak
+	match-leak-kinds:reachable,definite
+	fun:malloc
+	...
+	fun:g_win32_locale_name_from_crt
+}
+
 # g_win32_registry_get_os_dirs_w*() caches an array of strings that is allocated only once.
 {
 	g_win32_registry_get_os_dirs
@@ -1321,4 +1351,54 @@
 	fun:g_rw_lock_get_impl
 	fun:g_rw_lock_writer_lock
 	fun:g_log_writer_default_set_debug_domains
+}
+
+# This can be removed when versions of valgrind including the fix are widely used.
+# See https://gitlab.gnome.org/GNOME/glib/-/issues/3292
+{
+   g_utf8_collate_key wcsxfrm false-positive
+   Memcheck:Addr32
+   ...
+   fun:wcsxfrm*
+   fun:g_utf8_collate_key
+}
+
+# sysprof deliberately leaks one SysprofCollector per thread
+{
+	glib-trace-collector
+	Memcheck:Leak
+	match-leak-kinds:definite
+	fun:calloc
+	...
+	fun:sysprof_collector_get
+	...
+	fun:g_trace_mark
+}
+{
+	glib-trace-collector2
+	Memcheck:Leak
+	match-leak-kinds:definite
+	fun:malloc
+	...
+	fun:sysprof_collector_get
+	...
+	fun:g_trace_mark
+}
+
+{
+	test-print-handler-last-had-final-newline
+	Memcheck:Leak
+	match-leak-kinds:definite
+	fun:malloc
+	...
+	fun:g_test_print_handler_full
+}
+
+{
+	test-print-handler-last-had-final-newline-calloc
+	Memcheck:Leak
+	match-leak-kinds:definite
+	fun:calloc
+	...
+	fun:g_test_print_handler_full
 }
