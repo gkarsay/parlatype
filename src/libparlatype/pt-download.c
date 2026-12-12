@@ -80,13 +80,12 @@ download_cb (GObject      *source_object,
   g_assert (PT_IS_DOWNLOAD (self));
 
   pt_downloader_download_finish (PT_DOWNLOADER (source_object), res, &error);
+
   g_signal_emit (self, signals[SIGNAL_FINISHED], 0, error);
-  /* Guard race condition in dispose */
-  if (self->timer != NULL)
-    {
-      g_timer_destroy (self->timer);
-      self->timer = NULL;
-    }
+  /* Signals are emitted synchronously, PtConfig and PtConfigView have dropped
+   * their reference on PtDownload in their signal handlers. It is not safe
+   * to use self from here on. */
+  g_clear_error (&error);
 }
 
 /**
