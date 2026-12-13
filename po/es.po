@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: parlatype 1.5\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-03 21:12+0100\n"
+"POT-Creation-Date: 2026-12-13 20:44+0100\n"
 "PO-Revision-Date: 2024-05-26 12:09+0000\n"
 "Last-Translator: gallegonovato <fran-carro@hotmail.es>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/parlatype/"
@@ -22,7 +22,7 @@ msgstr ""
 "X-Launchpad-Export-Date: 2020-05-31 16:44+0000\n"
 
 #: data/parlatype.desktop.in:3 src/libparlatype/pt-app.c:341
-#: src/libparlatype/pt-window.c:682
+#: src/libparlatype/pt-window.c:757
 msgid "Parlatype"
 msgstr "Parlatype"
 
@@ -43,8 +43,9 @@ msgstr "No se pudo cargar el complemento «%s»."
 
 #. Button accessibility label
 #: src/libparlatype/resources/audio-controls.ui:54
-#: src/libparlatype/resources/help-overlay.ui:52
-msgid "Skip backward"
+#, fuzzy
+#| msgid "Skip backward"
+msgid "Skip back"
 msgstr "Saltar hacia atrás"
 
 #. Button accessibility label
@@ -55,7 +56,6 @@ msgstr "_Reproducir"
 
 #. Button accessibility label
 #: src/libparlatype/resources/audio-controls.ui:80
-#: src/libparlatype/resources/help-overlay.ui:59
 msgid "Skip forward"
 msgstr "Avanzar hacia delante"
 
@@ -64,52 +64,88 @@ msgid "Go to Cursor"
 msgstr "Ir al cursor"
 
 #: src/libparlatype/resources/audio-controls.ui:96
-#: src/libparlatype/resources/goto-dialog.ui:10
 msgid "Go to…"
 msgstr "Ir a…"
 
-#: src/libparlatype/resources/config-overview.ui:37
+#: src/libparlatype/resources/config-view.ui:55
+msgid "General Information"
+msgstr "Información general"
+
+#: src/libparlatype/resources/config-view.ui:59
+msgid "Display Name"
+msgstr "Mostrar nombre"
+
+#: src/libparlatype/resources/config-view.ui:65
+msgid "Language"
+msgstr "Idioma"
+
+#: src/libparlatype/resources/config-view.ui:73
+#, fuzzy
+msgid "Parlatype Plugin"
+msgstr "Parlatype"
+
+#: src/libparlatype/resources/config-view.ui:83
+msgid "Installation"
+msgstr "Instalación"
+
+#: src/libparlatype/resources/config-view.ui:84
+msgid "How to install this language model."
+msgstr "¿Cómo instalar este modelo de idioma?"
+
+#: src/libparlatype/resources/config-view-help.ui:27
+#, fuzzy
+#| msgid "All models"
+msgid "Available Models"
+msgstr "Todos los modelos"
+
+#: src/libparlatype/resources/config-view-help.ui:37
+#, fuzzy
+msgid "Download for Local Use"
+msgstr "Descargar"
+
+#: src/libparlatype/resources/config-view-help.ui:38
+msgid ""
+"To transcribe speech you have to download a suitable model first. It is then "
+"used locally on your computer, so your data stays private."
+msgstr ""
+
+#: src/libparlatype/resources/config-view-help.ui:43
+msgid "Consider Size"
+msgstr ""
+
+#: src/libparlatype/resources/config-view-help.ui:44
+msgid ""
+"The bigger the model, the more accurate the transcription will be. However, "
+"it will need more resources on your computer. Maybe try a smaller model "
+"first."
+msgstr ""
+
+#: src/libparlatype/resources/config-view-help.ui:49
+#, fuzzy
+#| msgid "Language"
+msgid "Consider Language"
+msgstr "Idioma"
+
+#: src/libparlatype/resources/config-view-help.ui:50
+msgid "There are multilingual models or models for a single language."
+msgstr ""
+
+#: src/libparlatype/resources/config-view-help.ui:55
+#, fuzzy
+#| msgid "Choose folder"
+msgid "Choose From Sidebar"
+msgstr "Elegir carpeta"
+
+#: src/libparlatype/resources/config-view-help.ui:56
+msgid ""
+"Select a suitable model from the list in the sidebar. The model page "
+"presents relevant information like download size and supported language."
+msgstr ""
+
 #: src/libparlatype/resources/download-row.ui:19
 #, fuzzy
 msgid "Download Model"
 msgstr "Descargar"
-
-#: src/libparlatype/resources/config-overview.ui:55
-#: src/libparlatype/resources/config-view.ui:42
-msgid "General Information"
-msgstr "Información general"
-
-#: src/libparlatype/resources/config-overview.ui:59
-#: src/libparlatype/resources/config-view.ui:46
-msgid "Display Name"
-msgstr "Mostrar nombre"
-
-#: src/libparlatype/resources/config-overview.ui:67
-#: src/libparlatype/resources/config-view.ui:70
-msgid "Installation"
-msgstr "Instalación"
-
-#: src/libparlatype/resources/config-overview.ui:68
-#: src/libparlatype/resources/config-view.ui:71
-msgid "How to install this language model."
-msgstr "¿Cómo instalar este modelo de idioma?"
-
-#: src/libparlatype/resources/config-overview.ui:75
-msgid "Delete this Configuration"
-msgstr "Eliminar esta configuración"
-
-#: src/libparlatype/resources/config-overview.ui:79
-msgid "Delete"
-msgstr "Borrar"
-
-#: src/libparlatype/resources/config-view.ui:52
-msgid "Language"
-msgstr "Idioma"
-
-#: src/libparlatype/resources/config-view.ui:60
-#, fuzzy
-msgid "Parlatype Plugin"
-msgstr "Parlatype"
 
 #: src/libparlatype/resources/editor-theme-selector.ui:22
 msgid "Follow System Style"
@@ -135,12 +171,18 @@ msgstr "Estilo oscuro"
 msgid "Dark style"
 msgstr "Estilo oscuro"
 
+#: src/libparlatype/resources/goto-dialog.ui:10
+msgid "Go To…"
+msgstr ""
+
 #: src/libparlatype/resources/goto-dialog.ui:20
-msgid "Go to position:"
+#, fuzzy
+#| msgid "Go to position:"
+msgid "Go to Position"
 msgstr "Ir a la posición:"
 
 #: src/libparlatype/resources/goto-dialog.ui:52
-#: src/libparlatype/pt-save-changes-dialog.c:165
+#: src/libparlatype/pt-save-changes-dialog.c:149
 msgid "_Cancel"
 msgstr "_Cancelar"
 
@@ -148,51 +190,10 @@ msgstr "_Cancelar"
 msgid "_OK"
 msgstr "_Aceptar"
 
-#: src/libparlatype/resources/help-overlay.ui:13
-msgid "General"
-msgstr "General"
-
-#: src/libparlatype/resources/help-overlay.ui:18
-msgid "Open a media file"
-msgstr "Abrir archivo multimedia"
-
-#: src/libparlatype/resources/help-overlay.ui:25
-msgid "Show/hide main menu"
-msgstr "Mostrar/ocultar el menú principal"
-
-#: src/libparlatype/resources/help-overlay.ui:32
-msgid "Quit"
-msgstr "Salir"
-
-#: src/libparlatype/resources/help-overlay.ui:40
-#: src/libparlatype/resources/preferences.ui:9
-msgid "Waveform"
-msgstr "Forma de onda"
-
-#: src/libparlatype/resources/help-overlay.ui:45
-msgid "Play/Pause"
-msgstr "Reproducir/pausar"
-
-#: src/libparlatype/resources/help-overlay.ui:66
-msgid "Zoom in"
-msgstr "Ampliar"
-
-#: src/libparlatype/resources/help-overlay.ui:73
-msgid "Zoom out"
-msgstr "Reducir"
-
-#: src/libparlatype/resources/help-overlay.ui:80
-msgid "Open “Go to” dialog"
-msgstr "Abrir el cuadro de diálogo «Ir a»"
-
-#: src/libparlatype/resources/help-overlay.ui:88
 #: src/libparlatype/resources/model-dialog.ui:32
+#: src/libparlatype/resources/shortcuts-dialog.ui:124
 msgid "Help"
 msgstr "Ayuda"
-
-#: src/libparlatype/resources/help-overlay.ui:93
-msgid "Show keyboard shortcuts"
-msgstr "Mostrar atajos de teclado"
 
 #: src/libparlatype/resources/model-dialog.ui:40
 #, fuzzy
@@ -201,13 +202,17 @@ msgstr "Instalado"
 
 #: src/libparlatype/resources/model-dialog.ui:45
 #, fuzzy
-msgid "Not installed Models"
+msgid "Not Installed Models"
 msgstr "No instalado"
 
 #: src/libparlatype/resources/preferences.ui:5
-#: src/libparlatype/resources/window.ui:235
+#: src/libparlatype/resources/window.ui:284
 msgid "Preferences"
 msgstr "Preferencias"
+
+#: src/libparlatype/resources/preferences.ui:9
+msgid "Waveform"
+msgstr "Forma de onda"
 
 #: src/libparlatype/resources/preferences.ui:13
 msgid "Display"
@@ -262,10 +267,14 @@ msgid "Set to zero to disable this feature"
 msgstr "Póngalo a cero para desactivar esta función"
 
 #: src/libparlatype/resources/preferences.ui:96
-msgid "Skip Backward"
+#: src/libparlatype/resources/shortcuts-dialog.ui:57
+#, fuzzy
+#| msgid "Skip Backward"
+msgid "Skip Back"
 msgstr "Saltar hacia atrás"
 
 #: src/libparlatype/resources/preferences.ui:109
+#: src/libparlatype/resources/shortcuts-dialog.ui:63
 msgid "Skip Forward"
 msgstr "Saltar hacia delante"
 
@@ -285,92 +294,204 @@ msgstr "Al Final de Archivo Reproducir archivo"
 msgid "At End of Selection Replay Selection"
 msgstr "Al Final de Selección Repetir selección"
 
-#: src/libparlatype/resources/prefs-install-row.ui:11
+#: src/libparlatype/resources/prefs-install-row.ui:12
 msgid "Choose folder"
 msgstr "Elegir carpeta"
 
-#. This plugin is not configurable, it has no options
-#: src/libparlatype/resources/transcription-bar.ui:31
-msgid "No options available"
+#: src/libparlatype/resources/shortcuts-dialog.ui:7
+msgid "General"
+msgstr "General"
+
+#. Translators: title of a file dialog which opens audio files
+#: src/libparlatype/resources/shortcuts-dialog.ui:10
+#: src/libparlatype/pt-app.c:126
+msgid "Open Audio File"
+msgstr "Abrir archivo de audio"
+
+#: src/libparlatype/resources/shortcuts-dialog.ui:16
+msgid "Save File"
 msgstr ""
 
+#: src/libparlatype/resources/shortcuts-dialog.ui:22
+msgid "Save File As"
+msgstr ""
+
+#: src/libparlatype/resources/shortcuts-dialog.ui:28
+#, fuzzy
+#| msgid "Show/hide main menu"
+msgid "Show/Hide Sidebar"
+msgstr "Mostrar/ocultar el menú principal"
+
+#: src/libparlatype/resources/shortcuts-dialog.ui:34
+#, fuzzy
+#| msgid "Main Menu"
+msgid "Open/Close Main Menu"
+msgstr "Menú principal"
+
+#: src/libparlatype/resources/shortcuts-dialog.ui:40
+msgid "Quit"
+msgstr "Salir"
+
+#: src/libparlatype/resources/shortcuts-dialog.ui:48
+#, fuzzy
+msgid "Audio"
+msgstr "Archivos de audio"
+
+#: src/libparlatype/resources/shortcuts-dialog.ui:51
+msgid "Play/Pause"
+msgstr "Reproducir/pausar"
+
+#: src/libparlatype/resources/shortcuts-dialog.ui:69
+#: src/libparlatype/resources/shortcuts-dialog.ui:104
+#, fuzzy
+#| msgid "Zoom in"
+msgid "Zoom In"
+msgstr "Ampliar"
+
+#: src/libparlatype/resources/shortcuts-dialog.ui:75
+#: src/libparlatype/resources/shortcuts-dialog.ui:110
+#, fuzzy
+#| msgid "Zoom out"
+msgid "Zoom Out"
+msgstr "Reducir"
+
+#: src/libparlatype/resources/shortcuts-dialog.ui:81
+#: src/libparlatype/resources/shortcuts-dialog.ui:116
+#, fuzzy
+#| msgid "Zoom out"
+msgid "Zoom to Default"
+msgstr "Reducir"
+
+#: src/libparlatype/resources/shortcuts-dialog.ui:87
+#, fuzzy
+#| msgid "Open “Go to” dialog"
+msgid "Open “Go to” Dialog"
+msgstr "Abrir el cuadro de diálogo «Ir a»"
+
+#: src/libparlatype/resources/shortcuts-dialog.ui:95
+msgid "Document"
+msgstr ""
+
+#: src/libparlatype/resources/shortcuts-dialog.ui:98
+#: src/libparlatype/resources/window.ui:193
+#, fuzzy
+#| msgid "Custom timestamps"
+msgid "Insert Timestamp"
+msgstr "Marcas de tiempo personalizadas"
+
+#: src/libparlatype/resources/shortcuts-dialog.ui:127
+#, fuzzy
+#| msgid "Show keyboard shortcuts"
+msgid "Show Keyboard Shortcuts"
+msgstr "Mostrar atajos de teclado"
+
+#: src/libparlatype/resources/transcription-dialog.ui:28
+msgid "Model"
+msgstr ""
+
+#: src/libparlatype/resources/transcription-dialog.ui:45
+#, fuzzy
+#| msgid "_Cancel"
+msgid "Cancel"
+msgstr "_Cancelar"
+
+#: src/libparlatype/resources/transcription-dialog.ui:51
+#, fuzzy
+#| msgid "Transcription;"
+msgid "Transcribe"
+msgstr "Transcripción;"
+
 #. Tooltip for a button which toggles a sidebar
-#: src/libparlatype/resources/window.ui:21
+#: src/libparlatype/resources/window.ui:23
 msgid "Toggle Sidebar"
 msgstr ""
 
 #. Tooltip for a button showing the main menu
-#: src/libparlatype/resources/window.ui:62
+#: src/libparlatype/resources/window.ui:64
 msgid "Main Menu"
 msgstr "Menú principal"
 
-#: src/libparlatype/resources/window.ui:90
+#: src/libparlatype/resources/window.ui:92
 #, fuzzy
 msgid "Audio File"
 msgstr "Archivos de audio"
 
-#: src/libparlatype/resources/window.ui:91
+#: src/libparlatype/resources/window.ui:93
 msgid "Drag in or open an audio file."
 msgstr ""
 
-#: src/libparlatype/resources/window.ui:94
+#: src/libparlatype/resources/window.ui:96
 msgid "_Open"
 msgstr "_Abrir"
 
-#: src/libparlatype/resources/window.ui:98
-msgid "Open a file"
+#: src/libparlatype/resources/window.ui:100
+#, fuzzy
+#| msgid "Open a file"
+msgid "Open a File"
 msgstr "Abrir un archivo"
 
-#: src/libparlatype/resources/window.ui:162
+#: src/libparlatype/resources/window.ui:170
+#, fuzzy
+#| msgid "Automatic Transcription"
+msgid "Start Transcription"
+msgstr "Transcripción automática"
+
+#: src/libparlatype/resources/window.ui:178
+#, fuzzy
+#| msgid "Transcription;"
+msgid "Stop Transcription"
+msgstr "Transcripción;"
+
+#: src/libparlatype/resources/window.ui:186
+#, fuzzy
+msgid "Download Models"
+msgstr "Descargar"
+
+#: src/libparlatype/resources/window.ui:209
 #, fuzzy
 msgid "Show Timestamps"
 msgstr "Marcas cronológicas"
 
-#: src/libparlatype/resources/window.ui:209
+#: src/libparlatype/resources/window.ui:264
 msgid "Open Document"
 msgstr ""
 
-#: src/libparlatype/resources/window.ui:213
-msgid "Associate Audio"
-msgstr ""
+#: src/libparlatype/resources/window.ui:268
+#, fuzzy
+#| msgid "Open Audio File"
+msgid "Open Audio"
+msgstr "Abrir archivo de audio"
 
-#: src/libparlatype/resources/window.ui:219
+#: src/libparlatype/resources/window.ui:274
 msgid "Save"
 msgstr ""
 
-#: src/libparlatype/resources/window.ui:223
-msgid "Save as…"
+#: src/libparlatype/resources/window.ui:278
+msgid "Save As…"
 msgstr ""
 
-#: src/libparlatype/resources/window.ui:229
-msgid "Transcribe…"
-msgstr ""
-
-#: src/libparlatype/resources/window.ui:239
+#: src/libparlatype/resources/window.ui:288
 msgid "_Keyboard Shortcuts"
 msgstr "Atajos de teclado"
 
-#: src/libparlatype/resources/window.ui:243
+#: src/libparlatype/resources/window.ui:292
 msgid "About Parlatype"
 msgstr "Acerca de Parlatype"
 
-#: src/libparlatype/pt-app.c:56
+#: src/libparlatype/pt-app.c:55
 msgid "Show the application’s version"
 msgstr "Mostrar la versión de la aplicación"
 
-#. Translators: title of a file dialog which opens audio files
-#: src/libparlatype/pt-app.c:127
-msgid "Open Audio File"
-msgstr "Abrir archivo de audio"
-
 #. Translators: title of a file dialog which opens files known by Parlatype
-#: src/libparlatype/pt-app.c:133
+#: src/libparlatype/pt-app.c:132
 #, fuzzy
 msgid "Open Parlatype File"
 msgstr "Abrir un archivo"
 
 #: src/libparlatype/pt-app.c:338
-msgid "Code from other projects"
+#, fuzzy
+#| msgid "Code from other projects"
+msgid "Code From Other Projects"
 msgstr "Código de otros proyectos"
 
 #: src/libparlatype/pt-app.c:342
@@ -388,7 +509,7 @@ msgstr ""
 " VPablo https://launchpad.net/~villumar \n"
 " Eduardo Bray https://github.com/polirritmico"
 
-#: src/libparlatype/pt-app.c:491
+#: src/libparlatype/pt-app.c:489
 #, c-format
 msgid ""
 "Warning: Parlatype handles only one file at a time. The other files are "
@@ -399,23 +520,29 @@ msgstr ""
 
 #. Translators: tooltip for a button
 #: src/libparlatype/pt-audio-controls.c:76
-#, c-format
-msgid "Skip back 1 second"
-msgid_plural "Skip back %d seconds"
+#, fuzzy, c-format
+#| msgid "Skip back 1 second"
+#| msgid_plural "Skip back %d seconds"
+msgid "Skip Back 1 Second"
+msgid_plural "Skip Back %d Seconds"
 msgstr[0] "Saltar 1 segundo atrás"
 msgstr[1] "Saltar %d segundos atrás"
 
 #. Translators: tooltip for a button
 #: src/libparlatype/pt-audio-controls.c:97
-#, c-format
-msgid "Skip forward 1 second"
-msgid_plural "Skip forward %d seconds"
+#, fuzzy, c-format
+#| msgid "Skip forward 1 second"
+#| msgid_plural "Skip forward %d seconds"
+msgid "Skip Forward 1 Second"
+msgid_plural "Skip Forward %d Seconds"
 msgstr[0] "Saltar 1 segundo adelante"
 msgstr[1] "Saltar %d segundos adelante"
 
 #. Translators: tooltip for play button
 #: src/libparlatype/pt-audio-controls.c:122
-msgid "Start playing"
+#, fuzzy
+#| msgid "Start playing"
+msgid "Start Playing"
 msgstr "Iniciar la reproducción"
 
 #. Translators: tooltip for pause button
@@ -425,47 +552,49 @@ msgstr "Pausa"
 
 #. Translators: tooltip for pause button
 #: src/libparlatype/pt-audio-controls.c:136
-#, c-format
-msgid "Pause and rewind 1 second"
-msgid_plural "Pause and rewind %d seconds"
+#, fuzzy, c-format
+#| msgid "Pause and rewind 1 second"
+#| msgid_plural "Pause and rewind %d seconds"
+msgid "Pause and Rewind 1 Second"
+msgid_plural "Pause and Rewind %d Seconds"
 msgstr[0] "Pausa y rebobina 1 segundo"
 msgstr[1] "Pausa y rebobina %d segundos"
 
 #. Translators: %s is replaced with the parameter’s name
-#: src/libparlatype/pt-config.c:530
+#: src/libparlatype/pt-config.c:571
 #, c-format
 msgid "Plugin doesn’t have a parameter “%s”."
 msgstr "El plugin no tiene un parámetro \"%s\"."
 
 #. Translators: %s is replaced with the parameter’s name
-#: src/libparlatype/pt-config.c:540
+#: src/libparlatype/pt-config.c:581
 #, c-format
 msgid "Parameter “%s” is not writable."
 msgstr "El parámetro \"%s\" no es escribible."
 
 #. Translators: %s is replaced with the parameter’s name
-#: src/libparlatype/pt-config.c:554
+#: src/libparlatype/pt-config.c:595
 #, c-format
 msgid "Value for parameter “%s” is not valid."
 msgstr "El valor del parámetro \"%s\" no es válido."
 
 #. Translators: %s is replaced with the plugin’s name
-#: src/libparlatype/pt-config.c:762
+#: src/libparlatype/pt-config.c:805
 #, c-format
 msgid "The plugin “%s” could not be loaded."
 msgstr ""
 
-#: src/libparlatype/pt-config.c:1182
+#: src/libparlatype/pt-config.c:1234
 msgid "Multilingual"
 msgstr ""
 
 #. Translators: Fallback label for a download location
-#: src/libparlatype/pt-config-view.c:135
+#: src/libparlatype/pt-config-view.c:126
 msgid "Link"
 msgstr "Enlace"
 
 #. Remaining time to download an item in seconds
-#: src/libparlatype/pt-config-view.c:210
+#: src/libparlatype/pt-config-view.c:187
 #, fuzzy, c-format
 msgid "%d second left"
 msgid_plural "%d seconds left"
@@ -473,7 +602,7 @@ msgstr[0] "segundo"
 msgstr[1] "segundos"
 
 #. Remaining time to download an item in minutes
-#: src/libparlatype/pt-config-view.c:218
+#: src/libparlatype/pt-config-view.c:195
 #, c-format
 msgid "%d minute left"
 msgid_plural "%d minutes left"
@@ -481,26 +610,27 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. Remaining time to download an item in hours
-#: src/libparlatype/pt-config-view.c:226
+#: src/libparlatype/pt-config-view.c:203
 #, c-format
 msgid "%d hour left"
 msgid_plural "%d hours left"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/libparlatype/pt-config-view.c:337 src/libparlatype/pt-window.c:102
+#: src/libparlatype/pt-config-view.c:283
+#: src/libparlatype/pt-prefs-install-row.c:110 src/libparlatype/pt-window.c:104
 msgid "Error"
 msgstr "Error"
 
-#: src/libparlatype/pt-config-view.c:453
+#: src/libparlatype/pt-config-view.c:401
 msgid "Publisher"
 msgstr "Editor"
 
-#: src/libparlatype/pt-config-view.c:458
+#: src/libparlatype/pt-config-view.c:406
 msgid "License"
 msgstr "Licencia"
 
-#: src/libparlatype/pt-config-view.c:467 src/libparlatype/pt-config-view.c:478
+#: src/libparlatype/pt-config-view.c:415 src/libparlatype/pt-config-view.c:426
 msgid "Download"
 msgstr "Descargar"
 
@@ -528,7 +658,7 @@ msgstr ""
 #. hours, 5 minutes, and 30 seconds. You may change ":" to
 #. the separator that your locale uses or use "%Id" instead
 #. of "%d" if your locale uses localized digits.
-#: src/libparlatype/pt-goto-dialog.c:50 src/libparlatype/pt-timestamp.c:77
+#: src/libparlatype/pt-goto-dialog.c:50 src/libparlatype/pt-timestamp.c:76
 #: src/libparlatype/pt-waveviewer-ruler.c:173
 #: src/libparlatype/pt-waveviewer-ruler.c:222
 #, c-format
@@ -542,23 +672,23 @@ msgid_plural "seconds"
 msgstr[0] "segundo"
 msgstr[1] "segundos"
 
-#: src/libparlatype/pt-prefs-install-row.c:67
+#: src/libparlatype/pt-prefs-install-row.c:69
 msgid "Installed"
 msgstr "Instalado"
 
-#: src/libparlatype/pt-prefs-install-row.c:72
+#: src/libparlatype/pt-prefs-install-row.c:74
 msgid "Not Installed"
 msgstr "No instalado"
 
-#: src/libparlatype/pt-prefs-install-row.c:73
+#: src/libparlatype/pt-prefs-install-row.c:75
 msgid "Download files and select model folder."
 msgstr "Descargar los archivos y seleccionar la carpeta del modelo."
 
-#: src/libparlatype/pt-prefs-install-row.c:127
+#: src/libparlatype/pt-prefs-install-row.c:129
 msgid "Model Data Not Found"
 msgstr "Datos del modelo no encontrados"
 
-#: src/libparlatype/pt-prefs-install-row.c:129
+#: src/libparlatype/pt-prefs-install-row.c:131
 msgid "The chosen folder does not contain data for this configuration."
 msgstr "La carpeta elegida no contiene datos para esta configuración."
 
@@ -566,26 +696,21 @@ msgstr "La carpeta elegida no contiene datos para esta configuración."
 msgid "Select Model Folder"
 msgstr "Selecciona la carpeta del modelo"
 
-#: src/libparlatype/pt-save-changes-dialog.c:100
-#: src/libparlatype/pt-window.c:343
-msgid "Save as"
-msgstr ""
-
-#: src/libparlatype/pt-save-changes-dialog.c:160
+#: src/libparlatype/pt-save-changes-dialog.c:144
 msgid "Save Changes?"
 msgstr ""
 
-#: src/libparlatype/pt-save-changes-dialog.c:161
+#: src/libparlatype/pt-save-changes-dialog.c:145
 msgid ""
 "Open documents contain unsaved changes. Changes which are not saved will be "
 "permanently lost."
 msgstr ""
 
-#: src/libparlatype/pt-save-changes-dialog.c:166
+#: src/libparlatype/pt-save-changes-dialog.c:150
 msgid "_Discard"
 msgstr ""
 
-#: src/libparlatype/pt-save-changes-dialog.c:167
+#: src/libparlatype/pt-save-changes-dialog.c:151
 msgid "_Save"
 msgstr ""
 
@@ -593,7 +718,7 @@ msgstr ""
 #. hours, 5 minutes, 30 seconds, and 1 tenthsecond. You may
 #. change ":" or "." to the separator that your locale uses or
 #. use "%Id" instead of "%d" if your locale uses localized digits.
-#: src/libparlatype/pt-timestamp.c:84
+#: src/libparlatype/pt-timestamp.c:83
 #, c-format
 msgctxt "long time format, 1 digit"
 msgid "%d:%02d:%02d.%d"
@@ -603,7 +728,7 @@ msgstr "%d:%02d:%02d,%d"
 #. hours, 5 minutes, 30 seconds, and 12 hundrethseconds. You may
 #. change ":" or "." to the separator that your locale uses or
 #. use "%Id" instead of "%d" if your locale uses localized digits.
-#: src/libparlatype/pt-timestamp.c:91
+#: src/libparlatype/pt-timestamp.c:90
 #, c-format
 msgctxt "long time format, 2 digits"
 msgid "%d:%02d:%02d.%02d"
@@ -613,7 +738,7 @@ msgstr "%d:%02d:%02d,%02d"
 #. 5 minutes, and 30 seconds. You may change ":" to
 #. the separator that your locale uses or use "%I02d" instead
 #. of "%02d" if your locale uses localized digits.
-#: src/libparlatype/pt-timestamp.c:110
+#: src/libparlatype/pt-timestamp.c:109
 #, c-format
 msgctxt "short time format"
 msgid "%02d:%02d"
@@ -623,7 +748,7 @@ msgstr "%02d:%02d"
 #. 5 minutes, 30 seconds, and 1 tenthsecond. You may change
 #. ":" or "." to the separator that your locale uses or
 #. use "%Id" instead of "%d" if your locale uses localized digits.
-#: src/libparlatype/pt-timestamp.c:117
+#: src/libparlatype/pt-timestamp.c:116
 #, c-format
 msgctxt "short time format, 1 digit"
 msgid "%02d:%02d.%d"
@@ -633,7 +758,7 @@ msgstr "%02d:%02d,%d"
 #. 5 minutes, 30 seconds, and 12 hundrethseconds. You may change
 #. ":" or "." to the separator that your locale uses or
 #. use "%Id" instead of "%d" if your locale uses localized digits.
-#: src/libparlatype/pt-timestamp.c:124
+#: src/libparlatype/pt-timestamp.c:123
 #, c-format
 msgctxt "short time format, 2 digits"
 msgid "%02d:%02d.%02d"
@@ -643,7 +768,7 @@ msgstr "%02d:%02d,%02d"
 #. 5 minutes, and 30 seconds. You may change ":" to
 #. the separator that your locale uses or use "%Id" instead
 #. of "%d" if your locale uses localized digits.
-#: src/libparlatype/pt-timestamp.c:140
+#: src/libparlatype/pt-timestamp.c:139
 #: src/libparlatype/pt-waveviewer-ruler.c:180
 #: src/libparlatype/pt-waveviewer-ruler.c:224
 #, c-format
@@ -655,7 +780,7 @@ msgstr "%d:%02d"
 #. 5 minutes, 30 seconds, and 1 tenthsecond. You may change
 #. ":" or "." to the separator that your locale uses or
 #. use "%Id" instead of "%d" if your locale uses localized digits.
-#: src/libparlatype/pt-timestamp.c:147
+#: src/libparlatype/pt-timestamp.c:146
 #, c-format
 msgctxt "shortest time format, 1 digit"
 msgid "%d:%02d.%d"
@@ -665,7 +790,7 @@ msgstr "%d:%02d,%d"
 #. 5 minutes, 30 seconds, and 12 hundrethseconds. You may change
 #. ":" or "." to the separator that your locale uses or
 #. use "%Id" instead of "%d" if your locale uses localized digits.
-#: src/libparlatype/pt-timestamp.c:154
+#: src/libparlatype/pt-timestamp.c:153
 #, c-format
 msgctxt "shortest time format, 2 digits"
 msgid "%d:%02d.%02d"
@@ -692,51 +817,65 @@ msgstr "Parlatype"
 msgid "Flat XML ODF Text Documents"
 msgstr ""
 
-#. Translators: unknown download size
-#: src/libparlatype/pt-utils.c:101
-msgid "Unknown"
+#: src/libparlatype/pt-utils.c:288
+msgid "Save As"
 msgstr ""
 
-#: src/libparlatype/pt-utils.c:107
-#, c-format
-msgid "%d KB"
+#: src/libparlatype/pt-utils.c:296
+msgid "New Document"
 msgstr ""
 
-#: src/libparlatype/pt-utils.c:110
-#, c-format
-msgid "%d MB"
-msgstr ""
-
-#: src/libparlatype/pt-utils.c:112
-#, c-format
-msgid "%.1f GB"
-msgstr ""
-
-#: src/libparlatype/pt-waveloader.c:512
+#: src/libparlatype/pt-waveloader.c:514
 msgid "Waveloader has outstanding operation."
 msgstr "Waveloader tiene una operación sobresaliente."
 
-#: src/libparlatype/pt-waveloader.c:528
+#: src/libparlatype/pt-waveloader.c:530
 msgid "Failed to setup GStreamer pipeline."
 msgstr "Ha fallado la configuración de la tubería GStreamer."
 
 #. Translators: %s is a detailed error message.
-#: src/libparlatype/pt-waveviewer.c:961
+#: src/libparlatype/pt-waveviewer.c:962
 #, c-format
 msgid "URI not valid: %s"
 msgstr "URI no válido: %s"
 
 #. Translators: %s is a detailed error message.
-#: src/libparlatype/pt-waveviewer.c:973
+#: src/libparlatype/pt-waveviewer.c:974
 #, c-format
 msgid "File not found: %s"
 msgstr "Archivo no encontrado: %s"
 
+#. Translators: Title of a message that a download item has been successfully downloaded.
+#. * %s is replaced with the item’s name.
+#: src/libparlatype/pt-window.c:559
+#, c-format
+msgid "“%s” downloaded"
+msgstr ""
+
 #. Translators: Title of an error message while downloading an item. %s is replaced with the item’s name.
-#: src/libparlatype/pt-window.c:527
+#: src/libparlatype/pt-window.c:573
 #, fuzzy, c-format
-msgid "Error Downloading »%s«"
+msgid "Error Downloading “%s”"
 msgstr "Error al abrir la ayuda: %s"
+
+#: src/plugins/whisper_downloader/whisper_downloader.py:98
+msgid "Checksum doesn’t match"
+msgstr ""
+
+#. Translators: {} is replaced with a download URL
+#: src/plugins/whisper_downloader/whisper_downloader.py:124
+#, python-brace-format
+msgid "No file name in URL {}."
+msgstr ""
+
+#~ msgid "Delete this Configuration"
+#~ msgstr "Eliminar esta configuración"
+
+#~ msgid "Delete"
+#~ msgstr "Borrar"
+
+#~ msgid "Open a media file"
+#~ msgstr "Abrir archivo multimedia"
 
 #~ msgid "Media player for transcription"
 #~ msgstr "Reproductor multimedia para transcripciones"
@@ -890,9 +1029,6 @@ msgstr "Error al abrir la ayuda: %s"
 #~ msgstr ""
 #~ "Cambios de diseño que incluyen la eliminación del menú de la aplicación"
 
-#~ msgid "Custom timestamps"
-#~ msgstr "Marcas de tiempo personalizadas"
-
 #~ msgid ""
 #~ "Translation updates for Brazilian Portuguese, British English, Czech, "
 #~ "German, Japanese, Lithuanian and Polish"
@@ -1011,9 +1147,6 @@ msgstr "Error al abrir la ayuda: %s"
 
 #~ msgid "Manual Transcription"
 #~ msgstr "Transcripción manual"
-
-#~ msgid "Automatic Transcription"
-#~ msgstr "Transcripción automática"
 
 #~ msgid "Copy timestamp to clipboard"
 #~ msgstr "Copiar la marca cronológica en el portapapeles"
@@ -1212,9 +1345,6 @@ msgstr "Error al abrir la ayuda: %s"
 
 #~ msgid "Supported"
 #~ msgstr "Soportado"
-
-#~ msgid "All models"
-#~ msgstr "Todos los modelos"
 
 #~ msgid "Import a language model configuration"
 #~ msgstr "Importar configuración de modelo lingüístico"
