@@ -3,7 +3,6 @@
 data/parlatype.desktop.in
 src/libparlatype/gst/gst-helpers.c
 src/libparlatype/resources/audio-controls.ui
-src/libparlatype/resources/config-overview.ui
 src/libparlatype/resources/config-view.ui
 src/libparlatype/resources/config-view-help.ui
 src/libparlatype/resources/download-row.ui
