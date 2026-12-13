@@ -93,7 +93,7 @@
             </child>
             <child>
               <object class="AdwSpinRow" id="back_row">
-                <property name="title" translatable="yes">Skip Backward</property>
+                <property name="title" translatable="yes">Skip Back</property>
                 <property name="adjustment">
                   <object class="GtkAdjustment">
                     <property name="lower">1</property>

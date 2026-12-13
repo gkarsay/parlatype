@@ -113,12 +113,12 @@ pt_preferences_dialog_init (PtPreferencesDialog *self)
       G_SETTINGS_BIND_DEFAULT);
 
   g_settings_bind (
-      self->settings, "jump-back",
+      self->settings, "skip-back",
       self->back_row, "value",
       G_SETTINGS_BIND_DEFAULT);
 
   g_settings_bind (
-      self->settings, "jump-forward",
+      self->settings, "skip-forward",
       self->forward_row, "value",
       G_SETTINGS_BIND_DEFAULT);
 

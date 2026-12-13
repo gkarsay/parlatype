@@ -993,15 +993,15 @@ pt_player_jump_relative (PtPlayer *self,
 }
 
 /**
- * pt_player_jump_back:
+ * pt_player_skip_back:
  * @self: a #PtPlayer
  *
- * Jumps back the value of #PtPlayer:back.
+ * Skips back the value of #PtPlayer:back.
  *
  * Since: 1.6
  */
 void
-pt_player_jump_back (PtPlayer *self)
+pt_player_skip_back (PtPlayer *self)
 {
   int back;
 
@@ -1011,24 +1011,24 @@ pt_player_jump_back (PtPlayer *self)
   if (back > 0)
     back = back * -1;
   pt_player_jump_relative (self, back);
-  g_signal_emit_by_name (self, "jumped-back");
+  g_signal_emit_by_name (self, "skipped-back");
 }
 
 /**
- * pt_player_jump_forward:
+ * pt_player_skip_forward:
  * @self: a #PtPlayer
  *
- * Jumps forward the value of #PtPlayer:forward.
+ * Skips forward the value of #PtPlayer:forward.
  *
  * Since: 1.6
  */
 void
-pt_player_jump_forward (PtPlayer *self)
+pt_player_skip_forward (PtPlayer *self)
 {
   g_return_if_fail (PT_IS_PLAYER (self));
 
   pt_player_jump_relative (self, self->forward);
-  g_signal_emit_by_name (self, "jumped-forward");
+  g_signal_emit_by_name (self, "skipped-forward");
 }
 
 /**
@@ -1037,7 +1037,7 @@ pt_player_jump_forward (PtPlayer *self)
  *
  * Returns the value of #PtPlayer:back.
  *
- * Returns: time to jump back in milliseconds
+ * Returns: time to skip back in milliseconds
  *
  * Since: 1.6
  */
@@ -1055,7 +1055,7 @@ pt_player_get_back (PtPlayer *self)
  *
  * Returns the value of #PtPlayer:forward.
  *
- * Returns: time to jump forward in milliseconds
+ * Returns: time to skip forward in milliseconds
  *
  * Since: 1.6
  */
@@ -2350,13 +2350,13 @@ pt_player_class_init (PtPlayerClass *klass)
                 0);
 
   /**
-   * PtPlayer::jumped-back:
+   * PtPlayer::skipped-back:
    * @self: the player emitting the signal
    *
-   * The #PtPlayer::jumped-back signal is emitted when the player jumped
+   * The #PtPlayer::skipped-back signal is emitted when the player skipped
    * back.
    */
-  g_signal_new ("jumped-back",
+  g_signal_new ("skipped-back",
                 PT_TYPE_PLAYER,
                 G_SIGNAL_RUN_FIRST,
                 0,
@@ -2367,13 +2367,13 @@ pt_player_class_init (PtPlayerClass *klass)
                 0);
 
   /**
-   * PtPlayer::jumped-forward:
+   * PtPlayer::skipped-forward:
    * @self: the player emitting the signal
    *
-   * The #PtPlayer::jumped-forward signal is emitted when the player jumped
+   * The #PtPlayer::skipped-forward signal is emitted when the player skipped
    * forward.
    */
-  g_signal_new ("jumped-forward",
+  g_signal_new ("skipped-forward",
                 PT_TYPE_PLAYER,
                 G_SIGNAL_RUN_FIRST,
                 0,

@@ -106,9 +106,9 @@ gboolean     pt_player_open_uri                 (PtPlayer       *self,
 void         pt_player_jump_relative            (PtPlayer       *self,
                                                  int             milliseconds);
 
-void         pt_player_jump_back                (PtPlayer       *self);
+void         pt_player_skip_back                (PtPlayer       *self);
 
-void         pt_player_jump_forward             (PtPlayer       *self);
+void         pt_player_skip_forward             (PtPlayer       *self);
 
 int          pt_player_get_back                 (PtPlayer       *self);
 

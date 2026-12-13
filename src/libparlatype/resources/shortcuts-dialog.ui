@@ -54,13 +54,13 @@
         </child>
         <child>
           <object class="AdwShortcutsItem">
-            <property name="title" translatable="yes">Jump Back</property>
+            <property name="title" translatable="yes">Skip Back</property>
             <property name="accelerator">&lt;Ctrl&gt;1</property>
           </object>
         </child>
         <child>
           <object class="AdwShortcutsItem">
-            <property name="title" translatable="yes">Jump Forward</property>
+            <property name="title" translatable="yes">Skip Forward</property>
             <property name="accelerator">&lt;Ctrl&gt;2</property>
           </object>
         </child>

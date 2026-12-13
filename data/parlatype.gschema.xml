@@ -6,16 +6,16 @@
       <summary>Rewind on pause</summary>
       <description>Value in seconds.</description>
     </key>
-    <key name="jump-back" type="i">
+    <key name="skip-back" type="i">
       <range min="1" max="60"/>
       <default>10</default>
-      <summary>Jump back</summary>
+      <summary>Skip back</summary>
       <description>Value in seconds.</description>
     </key>
-    <key name="jump-forward" type="i">
+    <key name="skip-forward" type="i">
       <range min="1" max="60"/>
       <default>10</default>
-      <summary>Jump forward</summary>
+      <summary>Skip forward</summary>
       <description>Value in seconds.</description>
     </key>
     <key name="repeat-all" type="b">

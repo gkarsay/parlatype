@@ -41,8 +41,8 @@ struct _PtAudioControls
   GtkWidget *volume_button;
   GtkWidget *pos_menu_button;
   GtkWidget *controls_box;
-  GtkWidget *button_jump_back;
-  GtkWidget *button_jump_forward;
+  GtkWidget *button_skip_back;
+  GtkWidget *button_skip_forward;
   GtkWidget *button_play;
 };
 
@@ -57,13 +57,13 @@ pt_audio_controls_direction_changed (GtkWidget       *widget,
 
   PtAudioControls *self = PT_AUDIO_CONTROLS (widget);
 
-  gtk_widget_set_direction (self->button_jump_back, GTK_TEXT_DIR_LTR);
-  gtk_widget_set_direction (self->button_jump_forward, GTK_TEXT_DIR_LTR);
+  gtk_widget_set_direction (self->button_skip_back, GTK_TEXT_DIR_LTR);
+  gtk_widget_set_direction (self->button_skip_forward, GTK_TEXT_DIR_LTR);
   gtk_widget_set_direction (self->controls_box, GTK_TEXT_DIR_LTR);
 }
 
 static void
-update_jump_back_tooltip (PtAudioControls *self)
+update_skip_back_tooltip (PtAudioControls *self)
 {
   char *tooltip = NULL;
   int   seconds;
@@ -79,12 +79,12 @@ update_jump_back_tooltip (PtAudioControls *self)
           seconds);
     }
 
-  gtk_widget_set_tooltip_text (self->button_jump_back, tooltip);
+  gtk_widget_set_tooltip_text (self->button_skip_back, tooltip);
   g_free (tooltip);
 }
 
 static void
-update_jump_forward_tooltip (PtAudioControls *self)
+update_skip_forward_tooltip (PtAudioControls *self)
 {
   char *tooltip = NULL;
   int   seconds;
@@ -100,7 +100,7 @@ update_jump_forward_tooltip (PtAudioControls *self)
           seconds);
     }
 
-  gtk_widget_set_tooltip_text (self->button_jump_forward, tooltip);
+  gtk_widget_set_tooltip_text (self->button_skip_forward, tooltip);
   g_free (tooltip);
 }
 
@@ -158,23 +158,23 @@ pt_audio_controls_play_action (GSimpleAction *action,
 }
 
 static void
-pt_audio_controls_jump_back_action (GtkWidget  *widget,
+pt_audio_controls_skip_back_action (GtkWidget  *widget,
                                     const char *action_name,
                                     GVariant   *param)
 {
   PtAudioControls *self = PT_AUDIO_CONTROLS (widget);
 
-  pt_player_jump_back (self->player);
+  pt_player_skip_back (self->player);
 }
 
 static void
-pt_audio_controls_jump_forward_action (GtkWidget  *widget,
+pt_audio_controls_skip_forward_action (GtkWidget  *widget,
                                        const char *action_name,
                                        GVariant   *param)
 {
   PtAudioControls *self = PT_AUDIO_CONTROLS (widget);
 
-  pt_player_jump_forward (self->player);
+  pt_player_skip_forward (self->player);
 }
 
 const GActionEntry audio_actions[] = {
@@ -187,7 +187,7 @@ player_notify_back_cb (PtPlayer   *player,
                        gpointer    user_data)
 {
   PtAudioControls *self = PT_AUDIO_CONTROLS (user_data);
-  update_jump_back_tooltip (self);
+  update_skip_back_tooltip (self);
 }
 
 static void
@@ -196,7 +196,7 @@ player_notify_forward_cb (PtPlayer   *player,
                           gpointer    user_data)
 {
   PtAudioControls *self = PT_AUDIO_CONTROLS (user_data);
-  update_jump_forward_tooltip (self);
+  update_skip_forward_tooltip (self);
 }
 
 static void
@@ -218,15 +218,15 @@ player_notify_state_cb (PtPlayer   *player,
   GVariant        *action_state;
   PtStateType      state;
 
-  update_jump_back_tooltip (self);
-  update_jump_forward_tooltip (self);
+  update_skip_back_tooltip (self);
+  update_skip_forward_tooltip (self);
   update_play_button_tooltip (self);
 
   state = pt_player_get_state (self->player);
   gtk_widget_set_sensitive (self->volume_button, state >= PT_STATE_PAUSED);
 
-  gtk_widget_action_set_enabled (GTK_WIDGET (self), "audio.jump-back", state >= PT_STATE_PAUSED);
-  gtk_widget_action_set_enabled (GTK_WIDGET (self), "audio.jump-forward", state >= PT_STATE_PAUSED);
+  gtk_widget_action_set_enabled (GTK_WIDGET (self), "audio.skip-back", state >= PT_STATE_PAUSED);
+  gtk_widget_action_set_enabled (GTK_WIDGET (self), "audio.skip-forward", state >= PT_STATE_PAUSED);
 
   play_action = g_action_map_lookup_action (G_ACTION_MAP (self->actions), "play");
   g_assert (G_IS_SIMPLE_ACTION (play_action));
@@ -350,12 +350,12 @@ pt_audio_controls_class_init (PtAudioControlsClass *klass)
   gtk_widget_class_bind_template_child (widget_class, PtAudioControls, volume_button);
   gtk_widget_class_bind_template_child (widget_class, PtAudioControls, pos_menu_button);
   gtk_widget_class_bind_template_child (widget_class, PtAudioControls, controls_box);
-  gtk_widget_class_bind_template_child (widget_class, PtAudioControls, button_jump_back);
-  gtk_widget_class_bind_template_child (widget_class, PtAudioControls, button_jump_forward);
+  gtk_widget_class_bind_template_child (widget_class, PtAudioControls, button_skip_back);
+  gtk_widget_class_bind_template_child (widget_class, PtAudioControls, button_skip_forward);
   gtk_widget_class_bind_template_child (widget_class, PtAudioControls, button_play);
 
-  gtk_widget_class_install_action (widget_class, "audio.jump-back", NULL, pt_audio_controls_jump_back_action);
-  gtk_widget_class_install_action (widget_class, "audio.jump-forward", NULL, pt_audio_controls_jump_forward_action);
+  gtk_widget_class_install_action (widget_class, "audio.skip-back", NULL, pt_audio_controls_skip_back_action);
+  gtk_widget_class_install_action (widget_class, "audio.skip-forward", NULL, pt_audio_controls_skip_forward_action);
 }
 
 /**

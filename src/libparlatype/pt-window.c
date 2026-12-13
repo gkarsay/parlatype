@@ -413,23 +413,23 @@ pt_window_play_action (GtkWidget  *widget,
 }
 
 static void
-pt_window_jump_back_action (GtkWidget  *widget,
+pt_window_skip_back_action (GtkWidget  *widget,
                             const char *action_name,
                             GVariant   *param)
 {
   PtWindow *self = PT_WINDOW (widget);
 
-  pt_player_jump_back (self->player);
+  pt_player_skip_back (self->player);
 }
 
 static void
-pt_window_jump_forward_action (GtkWidget  *widget,
+pt_window_skip_forward_action (GtkWidget  *widget,
                                const char *action_name,
                                GVariant   *param)
 {
   PtWindow *self = PT_WINDOW (widget);
 
-  pt_player_jump_forward (self->player);
+  pt_player_skip_forward (self->player);
 }
 
 static void
@@ -733,7 +733,7 @@ static void
 player_end_of_stream_cb (PtPlayer *player,
                          PtWindow *self)
 {
-  /* Pause player without jumping back, this will also toggle the
+  /* Pause player without skipping back, this will also toggle the
    * Play button */
   pt_player_pause (self->player);
 }
@@ -806,7 +806,7 @@ setup_settings (PtWindow *self)
       NULL, NULL);
 
   g_settings_bind_with_mapping (
-      self->editor, "jump-back",
+      self->editor, "skip-back",
       self->player, "back",
       G_SETTINGS_BIND_GET,
       map_seconds_to_milliseconds,
@@ -814,7 +814,7 @@ setup_settings (PtWindow *self)
       NULL, NULL);
 
   g_settings_bind_with_mapping (
-      self->editor, "jump-forward",
+      self->editor, "skip-forward",
       self->player, "forward",
       G_SETTINGS_BIND_GET,
       map_seconds_to_milliseconds,
@@ -1299,8 +1299,8 @@ pt_window_class_init (PtWindowClass *klass)
   gtk_widget_class_install_action (widget_class, "win.show-model-dialog", NULL, pt_window_show_model_dialog);
   gtk_widget_class_install_action (widget_class, "win.transcribe-dialog", NULL, pt_window_show_transcription_dialog);
   gtk_widget_class_install_action (widget_class, "win.play", NULL, pt_window_play_action);
-  gtk_widget_class_install_action (widget_class, "win.jump-back", NULL, pt_window_jump_back_action);
-  gtk_widget_class_install_action (widget_class, "win.jump-forward", NULL, pt_window_jump_forward_action);
+  gtk_widget_class_install_action (widget_class, "win.skip-back", NULL, pt_window_skip_back_action);
+  gtk_widget_class_install_action (widget_class, "win.skip-forward", NULL, pt_window_skip_forward_action);
 
   gtk_widget_class_add_binding_action (widget_class, GDK_KEY_g, GDK_CONTROL_MASK, "win.goto", NULL);
   gtk_widget_class_add_binding_action (widget_class, GDK_KEY_s, GDK_CONTROL_MASK, "win.save", NULL);
@@ -1313,8 +1313,8 @@ pt_window_class_init (PtWindowClass *klass)
   gtk_widget_class_add_binding_action (widget_class, GDK_KEY_0, GDK_CONTROL_MASK, "win.zoom-default", NULL);
   gtk_widget_class_add_binding_action (widget_class, GDK_KEY_F9, 0, "win.toggle-sidebar", NULL);
   gtk_widget_class_add_binding_action (widget_class, GDK_KEY_space, GDK_CONTROL_MASK, "win.play", NULL);
-  gtk_widget_class_add_binding_action (widget_class, GDK_KEY_1, GDK_CONTROL_MASK, "win.jump-back", NULL);
-  gtk_widget_class_add_binding_action (widget_class, GDK_KEY_2, GDK_CONTROL_MASK, "win.jump-forward", NULL);
+  gtk_widget_class_add_binding_action (widget_class, GDK_KEY_1, GDK_CONTROL_MASK, "win.skip-back", NULL);
+  gtk_widget_class_add_binding_action (widget_class, GDK_KEY_2, GDK_CONTROL_MASK, "win.skip-forward", NULL);
 
   gtk_widget_class_bind_template_callback (widget_class, cancel_button_clicked);
 
