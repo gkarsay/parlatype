@@ -556,7 +556,7 @@ download_finished_cb (PtConfigList *config_list,
         {
           /* Translators: Title of a message that a download item has been successfully downloaded.
            * %s is replaced with the item’s name. */
-          AdwToast *toast = adw_toast_new_format (_ ("»%s« downloaded"), config_name);
+          AdwToast *toast = adw_toast_new_format (_ ("“%s” downloaded"), config_name);
           adw_toast_overlay_add_toast (self->toast_overlay, toast);
         }
       return;
@@ -570,7 +570,7 @@ download_finished_cb (PtConfigList *config_list,
     }
 
   /* Translators: Title of an error message while downloading an item. %s is replaced with the item’s name. */
-  dialog = gtk_alert_dialog_new (_ ("Error Downloading »%s«"), config_name);
+  dialog = gtk_alert_dialog_new (_ ("Error Downloading “%s”"), config_name);
   gtk_alert_dialog_set_detail (dialog, error->message);
   gtk_alert_dialog_show (dialog, parent);
   g_object_unref (dialog);
