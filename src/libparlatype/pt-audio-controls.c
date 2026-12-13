@@ -73,8 +73,8 @@ update_skip_back_tooltip (PtAudioControls *self)
       seconds = pt_player_get_back (self->player) / 1000;
       tooltip = g_strdup_printf (
           /* Translators: tooltip for a button */
-          ngettext ("Skip back 1 second",
-                    "Skip back %d seconds",
+          ngettext ("Skip Back 1 Second",
+                    "Skip Back %d Seconds",
                     seconds),
           seconds);
     }
@@ -94,8 +94,8 @@ update_skip_forward_tooltip (PtAudioControls *self)
       seconds = pt_player_get_forward (self->player) / 1000;
       tooltip = g_strdup_printf (
           /* Translators: tooltip for a button */
-          ngettext ("Skip forward 1 second",
-                    "Skip forward %d seconds",
+          ngettext ("Skip Forward 1 Second",
+                    "Skip Forward %d Seconds",
                     seconds),
           seconds);
     }
@@ -119,7 +119,7 @@ update_play_button_tooltip (PtAudioControls *self)
       if (state == PT_STATE_PAUSED)
         {
           /* Translators: tooltip for play button */
-          tooltip = _ ("Start playing");
+          tooltip = _ ("Start Playing");
         }
       if (state == PT_STATE_PLAYING)
         {
@@ -133,8 +133,8 @@ update_play_button_tooltip (PtAudioControls *self)
             {
               tooltip = g_strdup_printf (
                   /* Translators: tooltip for pause button */
-                  ngettext ("Pause and rewind 1 second",
-                            "Pause and rewind %d seconds",
+                  ngettext ("Pause and Rewind 1 Second",
+                            "Pause and Rewind %d Seconds",
                             pause),
                   pause);
               free_me = TRUE;

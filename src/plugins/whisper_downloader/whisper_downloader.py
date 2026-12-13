@@ -121,7 +121,7 @@ class WhisperDownloader(GObject.Object, Pt.Downloader):
             file_name = os.path.basename(urlparse(self.url).path)
             if not file_name:
                 # Translators: {} is replaced with a download URL
-                raise ValueError(_("No file name in URL {}").format(self.url))
+                raise ValueError(_("No file name in URL {}.").format(self.url))
             self.dest_folder = os.path.join(datadir, 'parlatype', self.config_id)
             os.makedirs(self.dest_folder, exist_ok=True)
             self.dest = os.path.join(self.dest_folder, file_name)

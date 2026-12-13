@@ -7,7 +7,7 @@
     <property name="page_increment">10</property>
   </object>
   <template class="PtGotoDialog" parent="GtkDialog">
-    <property name="title" translatable="yes">Go to…</property>
+    <property name="title" translatable="yes">Go To…</property>
     <child internal-child="content_area">
       <object class="GtkBox" id="dialog-vbox1">
         <property name="orientation">vertical</property>
@@ -17,7 +17,7 @@
             <property name="spacing">6</property>
             <child>
               <object class="GtkLabel" id="spin_label">
-                <property name="label" translatable="yes">Go to position:</property>
+                <property name="label" translatable="yes">Go to Position</property>
               </object>
             </child>
             <child>
