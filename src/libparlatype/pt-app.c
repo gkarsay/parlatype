@@ -335,7 +335,7 @@ about_cb (GSimpleAction *action,
     NULL
   };
 
-  adw_about_dialog_add_credit_section (about, _ ("Code from other projects"), credits_for_copy_paste_code);
+  adw_about_dialog_add_credit_section (about, _ ("Code From Other Projects"), credits_for_copy_paste_code);
 
   adw_about_dialog_set_application_icon (about, APP_ID);
   adw_about_dialog_set_application_name (about, _ ("Parlatype"));

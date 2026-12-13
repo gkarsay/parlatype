@@ -285,7 +285,7 @@ pt_utils_save_as (GtkWindow          *parent,
   dialog = gtk_file_dialog_new ();
   gtk_file_dialog_set_modal (dialog, TRUE);
 
-  gtk_file_dialog_set_title (dialog, _ ("Save as"));
+  gtk_file_dialog_set_title (dialog, _ ("Save As"));
   filters = pt_file_filters_new (PT_FILTER_TEXT, PT_FILTER_OPEN_DOCUMENT, PT_FILTER_ALL, 0);
 
   gtk_file_dialog_set_filters (dialog, filters);

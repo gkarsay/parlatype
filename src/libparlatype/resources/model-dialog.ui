@@ -42,7 +42,7 @@
                         </child>
                         <child>
                           <object class="AdwSidebarSection" id="uninstalled_section">
-                            <property name="title" translatable="yes">Not installed Models</property>
+                            <property name="title" translatable="yes">Not Installed Models</property>
                           </object>
                         </child>
                       </object>
