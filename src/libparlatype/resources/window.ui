@@ -167,6 +167,7 @@
                                     <property name="halign">fill</property>
                                     <property name="hexpand">true</property>
                                     <property name="action_name">win.transcribe-dialog</property>
+                                    <property name="tooltip-text" translatable="yes">Start Transcription</property>
                                   </object>
                                 </child>
                                 <child>
@@ -174,9 +175,7 @@
                                     <property name="halign">end</property>
                                     <property name="icon_name">process-stop-symbolic</property>
                                     <signal name="clicked" handler="cancel_button_clicked" swapped="no" />
-                                    <accessibility>
-                                      <property name="label" translatable="yes" comments="Button accessibility label">Stop Transcription</property>
-                                    </accessibility>
+                                    <property name="tooltip-text" translatable="yes">Stop Transcription</property>
                                   </object>
                                 </child>
                                 <child>
@@ -184,9 +183,7 @@
                                     <property name="halign">end</property>
                                     <property name="action_name">win.show-model-dialog</property>
                                     <property name="icon_name">folder-download-symbolic</property>
-                                    <accessibility>
-                                      <property name="label" translatable="yes" comments="Button accessibility label">Download Models</property>
-                                    </accessibility>
+                                    <property name="tooltip-text" translatable="yes">Download Models</property>
                                   </object>
                                 </child>
                               </object>
