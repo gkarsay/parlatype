@@ -35,13 +35,13 @@
                 <child>
                   <object class="AdwPreferencesGroup">
                     <property name="title" translatable="yes">Download for Local Use</property>
-                    <property name="description" translatable="yes">To transcribe speech you have to download a suitable model first. It is then used locally on your computer, your data is kept private.</property>
+                    <property name="description" translatable="yes">To transcribe speech you have to download a suitable model first. It is then used locally on your computer, so your data stays private.</property>
                   </object>
                 </child>
                 <child>
                   <object class="AdwPreferencesGroup">
                     <property name="title" translatable="yes">Consider Size</property>
-                    <property name="description" translatable="yes">The bigger the model the more accurate the transcription will be. However, it will need more resources on your computer. Maybe try a smaller model first.</property>
+                    <property name="description" translatable="yes">The bigger the model, the more accurate the transcription will be. However, it will need more resources on your computer. Maybe try a smaller model first.</property>
                   </object>
                 </child>
                 <child>
@@ -53,7 +53,7 @@
                 <child>
                   <object class="AdwPreferencesGroup">
                     <property name="title" translatable="yes">Choose From Sidebar</property>
-                    <property name="description" translatable="yes">Select a suitable model from the list in the left. The model page presents relevant information like download size and supported language.</property>
+                    <property name="description" translatable="yes">Select a suitable model from the list in the sidebar. The model page presents relevant information like download size and supported language.</property>
                   </object>
                 </child>
               </object>
