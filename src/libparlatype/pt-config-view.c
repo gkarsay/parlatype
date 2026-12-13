@@ -31,7 +31,6 @@
 #include "pt-download-row.h"
 #include "pt-downloader.h"
 #include "pt-prefs-install-row.h"
-#include "pt-utils.h"
 
 #include <glib/gi18n.h>
 #include <parlatype.h>
@@ -373,7 +372,7 @@ pt_config_view_constructed (GObject *object)
     {
       guint64 size = pt_config_get_download_size (self->config);
       char   *size_string;
-      size_string = pt_utils_pretty_download_size (size);
+      size_string = g_format_size (size);
       pt_download_row_set_size_label (self->download_row, size_string);
       g_free (size_string);
     }
