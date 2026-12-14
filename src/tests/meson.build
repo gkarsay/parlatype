@@ -1,5 +1,6 @@
 tests = [
   { 'name': 'config'                             },
+  { 'name': 'download'                           },
   { 'name': 'player'                             },
   { 'name': 'save-and-reload'                    },
   { 'name': 'timestamp'                          },
@@ -14,8 +15,18 @@ test_data = [
   'data/test1.ogg',
 ]
 
+mock_downloader_resources = gnome.compile_resources(
+  'mock-downloader-resources',
+  'data/plugins/mock_downloader.gresource.xml',
+  source_dir: 'data/plugins',
+  c_name: 'mockdownloader',
+)
+
 extra_sources = [
   libparlatype_resources,
+  mock_downloader_resources,
+  'mock-downloader.c',
+  'mock-downloader.h',
   'mock-plugin.c',
   'mock-plugin.h',
 ]
@@ -48,6 +59,8 @@ foreach t: tests
     install: false,
     dependencies: dep,
     c_args: '-DPARLATYPE_COMPILATION',
+    # for embedded plugins
+    export_dynamic: true,
   )
 
   test(

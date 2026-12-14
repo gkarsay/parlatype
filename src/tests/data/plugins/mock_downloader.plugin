@@ -1,0 +1,9 @@
+[Plugin]
+Authors=
+Builtin=true
+Copyright=
+Description=
+Embedded=pt_mock_downloader_register_types
+Module=mock_downloader
+Name=Mock Downloader
+X-Category=

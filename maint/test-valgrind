@@ -3,7 +3,15 @@
 # First (optional) argument is the meson build dir, if there are several build dirs
 # Returns 0 if no memory leaks found.
 
-TESTS="config mediainfo player save-and-reload timestamp waveloader waveloader-static waveviewer"
+TESTS="config
+       download
+       mediainfo
+       player
+       save-and-reload
+       timestamp
+       waveloader
+       waveloader-static
+       waveviewer"
 LOG='meson-logs/testlog-valgrind.txt'
 SUPPS='../maint/valgrind-suppression'
 VALGRIND="valgrind --tool=memcheck \

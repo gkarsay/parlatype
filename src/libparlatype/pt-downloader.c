@@ -29,6 +29,14 @@ G_DEFINE_INTERFACE (PtDownloader, pt_downloader, G_TYPE_OBJECT)
 static void
 pt_downloader_default_init (PtDownloaderInterface *iface)
 {
+  /**
+   * PtDownloader:config-id
+   *
+   * config-id is used as a folder name.
+   */
+  g_object_interface_install_property (iface,
+                                       g_param_spec_string ("config-id", NULL, NULL, NULL,
+                                                            G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS));
 }
 
 /**
