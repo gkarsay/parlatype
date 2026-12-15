@@ -7,10 +7,10 @@ BROWSER=firefox
 cd "$(dirname "$0")" || exit 1
 source cd_builddir_or_exit
 
-if meson configure | grep -s -e 'gtk-doc.*false' ; then
-  meson configure -Dgtk-doc=true
+if meson configure | grep -s -e 'docs.*false' ; then
+  meson configure -Ddocs=true
 fi
 
-if ninja parlatype-doc; then
-  $BROWSER libparlatype/docs/reference/html/index.html &
+if ninja docs/reference/libparlatype; then
+  $BROWSER docs/reference/libparlatype/index.html &
 fi
