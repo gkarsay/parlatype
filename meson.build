@@ -42,11 +42,11 @@ i18n    = import('i18n')
 
 # Checks for libraries.
 gtk             = dependency('gtk4', version: '>= 4.14')
-glib            = dependency('glib-2.0', version: '>= 2.76')
+glib            = dependency('glib-2.0', version: '>= 2.80')
 libadwaita      = dependency('libadwaita-1', version: '>= 1.8')
 libxml          = dependency('libxml-2.0')
 libpeas         = dependency('libpeas-2', version: '>= 1.99.0')
-girepository    = dependency('girepository-2.0', version: '>= 2.80')
+girepository    = dependency('girepository-2.0') # part of GLib
 gstreamer       = dependency('gstreamer-1.0', version : '>= 1.6.3')
 gstreamer_app   = dependency('gstreamer-app-1.0')
 gstreamer_audio = dependency('gstreamer-audio-1.0')
@@ -61,7 +61,6 @@ conf.set_quoted('PACKAGE_URL', 'https://www.parlatype.xyz')
 conf.set_quoted('APP_ID', app_id)
 conf.set_quoted('ASR_DIR', join_paths(datadir, meson.project_name(), 'asr'))
 conf.set_quoted('LIBDIR', libdir)
-conf.set('HAVE_ASR', true)
 conf.set('PT_MAJOR_VERSION', MAJOR_VERSION)
 conf.set('PT_MINOR_VERSION', MINOR_VERSION)
 conf.set_quoted('ISO_CODES_PREFIX', iso_codes_prefix)
@@ -75,19 +74,10 @@ config_h = declare_dependency(
   )
 )
 
-# tools are not shipped in tarball, check if directory exists
-fs = import('fs')
-build_tools = get_option('tools') and fs.is_dir('tools')
-
 subdir('data')
 subdir('po')
 subdir('src')
 subdir('docs') # after src, needs gir
-
-if build_tools
-  subdir('tools')
-endif
-
 
 summary('prefix', prefix, section: 'Directories')
 if (prefix != '/usr')
@@ -100,6 +90,5 @@ endif
 summary({
   'docs'               : get_option('docs'),
   'gir'                : gir,
-  'tools'              : build_tools,
   }, section: 'Configuration',
 )
