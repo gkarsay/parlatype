@@ -8,8 +8,8 @@ msgstr ""
 "Project-Id-Version: parlatype\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-13 20:44+0100\n"
-"PO-Revision-Date: 2026-03-22 11:09+0000\n"
-"Last-Translator: Milo Ivir <mail@milotype.de>\n"
+"PO-Revision-Date: 2026-12-15 19:51+0000\n"
+"Last-Translator: Milo Ivir <milotype@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Croatian <https://hosted.weblate.org/projects/parlatype/"
 "parlatype/hr/>\n"
 "Language: hr\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
-"X-Generator: Weblate 5.17-dev\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: data/parlatype.desktop.in:3 src/libparlatype/pt-app.c:341
 #: src/libparlatype/pt-window.c:757
@@ -38,20 +38,17 @@ msgstr "Transkripcija;"
 #: src/libparlatype/gst/gst-helpers.c:42 src/libparlatype/gst/gst-helpers.c:49
 #, c-format
 msgid "Failed to load plugin “%s”."
-msgstr "Neuspjelo učitavanje dodatka „%s“."
+msgstr "Neuspjelo učitavanje dodatka „%s”."
 
 #. Button accessibility label
 #: src/libparlatype/resources/audio-controls.ui:54
-#, fuzzy
-#| msgid "Skip backward"
 msgid "Skip back"
 msgstr "Skoči natrag"
 
 #. Button accessibility label
 #: src/libparlatype/resources/audio-controls.ui:66
-#, fuzzy
 msgid "Play"
-msgstr "_Reproduciraj"
+msgstr "Reproduciraj"
 
 #. Button accessibility label
 #: src/libparlatype/resources/audio-controls.ui:80
@@ -79,9 +76,8 @@ msgid "Language"
 msgstr "Jezik"
 
 #: src/libparlatype/resources/config-view.ui:73
-#, fuzzy
 msgid "Parlatype Plugin"
-msgstr "Parlatype"
+msgstr "Parlatype dodatak"
 
 #: src/libparlatype/resources/config-view.ui:83
 msgid "Installation"
@@ -92,24 +88,24 @@ msgid "How to install this language model."
 msgstr "Kako instalirati ovaj jezični model."
 
 #: src/libparlatype/resources/config-view-help.ui:27
-#, fuzzy
 msgid "Available Models"
-msgstr "Instalirano"
+msgstr "Dostupni modeli"
 
 #: src/libparlatype/resources/config-view-help.ui:37
-#, fuzzy
 msgid "Download for Local Use"
-msgstr "Preuzmi"
+msgstr "Preuzmi za lokalno korištenje"
 
 #: src/libparlatype/resources/config-view-help.ui:38
 msgid ""
 "To transcribe speech you have to download a suitable model first. It is then "
 "used locally on your computer, so your data stays private."
 msgstr ""
+"Za transkripciju govora najprije moraš preuzeti odgovarajući model. Model se "
+"zatim koristi lokalno na tvom računalu, čime tvoji podaci ostaju privatni."
 
 #: src/libparlatype/resources/config-view-help.ui:43
 msgid "Consider Size"
-msgstr ""
+msgstr "Razmotri veličinu"
 
 #: src/libparlatype/resources/config-view-help.ui:44
 msgid ""
@@ -117,33 +113,34 @@ msgid ""
 "it will need more resources on your computer. Maybe try a smaller model "
 "first."
 msgstr ""
+"Što je model veći, to će transkripcija biti preciznija. Međutim, veći model "
+"zahtijeva više računalnih resursa. Možda je najbolje da najprije isprobaš "
+"manji model."
 
 #: src/libparlatype/resources/config-view-help.ui:49
-#, fuzzy
-#| msgid "Language"
 msgid "Consider Language"
-msgstr "Jezik"
+msgstr "Razmotri jezik"
 
 #: src/libparlatype/resources/config-view-help.ui:50
 msgid "There are multilingual models or models for a single language."
-msgstr ""
+msgstr "Dostupni su višejezični modeli ili modeli za samo jedan jezik."
 
 #: src/libparlatype/resources/config-view-help.ui:55
-#, fuzzy
-#| msgid "Choose folder"
 msgid "Choose From Sidebar"
-msgstr "Odaberi mapu"
+msgstr "Odaberi iz bočne trake"
 
 #: src/libparlatype/resources/config-view-help.ui:56
 msgid ""
 "Select a suitable model from the list in the sidebar. The model page "
 "presents relevant information like download size and supported language."
 msgstr ""
+"Odaberi odgovarajući model s popisa u bočnoj traci. Stranica modela "
+"prikazuje relevantne podatke, kao što su veličine datoteke za preuzimanje i "
+"podržani jezici."
 
 #: src/libparlatype/resources/download-row.ui:19
-#, fuzzy
 msgid "Download Model"
-msgstr "Preuzmi"
+msgstr "Preuzmi model"
 
 #: src/libparlatype/resources/editor-theme-selector.ui:22
 msgid "Follow System Style"
@@ -171,13 +168,11 @@ msgstr "Tamni stil"
 
 #: src/libparlatype/resources/goto-dialog.ui:10
 msgid "Go To…"
-msgstr ""
+msgstr "Idi na …"
 
 #: src/libparlatype/resources/goto-dialog.ui:20
-#, fuzzy
-#| msgid "Go to position:"
 msgid "Go to Position"
-msgstr "Idi na poziciju:"
+msgstr "Idi na poziciju"
 
 #: src/libparlatype/resources/goto-dialog.ui:52
 #: src/libparlatype/pt-save-changes-dialog.c:149
@@ -194,14 +189,12 @@ msgid "Help"
 msgstr "Pomoć"
 
 #: src/libparlatype/resources/model-dialog.ui:40
-#, fuzzy
 msgid "Installed Models"
-msgstr "Instalirano"
+msgstr "Instalirani modeli"
 
 #: src/libparlatype/resources/model-dialog.ui:45
-#, fuzzy
 msgid "Not Installed Models"
-msgstr "Nije instaliran0"
+msgstr "Neinstalirani modeli"
 
 #: src/libparlatype/resources/preferences.ui:5
 #: src/libparlatype/resources/window.ui:284
@@ -266,8 +259,6 @@ msgstr "Postavi na nulu za eadkiviranje ove funkcije"
 
 #: src/libparlatype/resources/preferences.ui:96
 #: src/libparlatype/resources/shortcuts-dialog.ui:57
-#, fuzzy
-#| msgid "Skip Backward"
 msgid "Skip Back"
 msgstr "Skoči natrag"
 
@@ -308,32 +299,27 @@ msgstr "Otvori audio datoteku"
 
 #: src/libparlatype/resources/shortcuts-dialog.ui:16
 msgid "Save File"
-msgstr ""
+msgstr "Spremi datoteku"
 
 #: src/libparlatype/resources/shortcuts-dialog.ui:22
 msgid "Save File As"
-msgstr ""
+msgstr "Spremi datoteku kao"
 
 #: src/libparlatype/resources/shortcuts-dialog.ui:28
-#, fuzzy
-#| msgid "Show/hide main menu"
 msgid "Show/Hide Sidebar"
-msgstr "Prikaži/sakrij glavni izbornik"
+msgstr "Prikaži/Sakrij bočnu traku"
 
 #: src/libparlatype/resources/shortcuts-dialog.ui:34
-#, fuzzy
-#| msgid "Main Menu"
 msgid "Open/Close Main Menu"
-msgstr "Glavni izbornik"
+msgstr "Otvori/Zatori glavni izbornik"
 
 #: src/libparlatype/resources/shortcuts-dialog.ui:40
 msgid "Quit"
 msgstr "Zatvori aplikaciju"
 
 #: src/libparlatype/resources/shortcuts-dialog.ui:48
-#, fuzzy
 msgid "Audio"
-msgstr "Audio datoteke"
+msgstr "Audio"
 
 #: src/libparlatype/resources/shortcuts-dialog.ui:51
 msgid "Play/Pause"
@@ -341,68 +327,52 @@ msgstr "Pokreni/Zaustavi"
 
 #: src/libparlatype/resources/shortcuts-dialog.ui:69
 #: src/libparlatype/resources/shortcuts-dialog.ui:104
-#, fuzzy
-#| msgid "Zoom in"
 msgid "Zoom In"
 msgstr "Uvećaj prikaz"
 
 #: src/libparlatype/resources/shortcuts-dialog.ui:75
 #: src/libparlatype/resources/shortcuts-dialog.ui:110
-#, fuzzy
-#| msgid "Zoom out"
 msgid "Zoom Out"
 msgstr "Umanji prikaz"
 
 #: src/libparlatype/resources/shortcuts-dialog.ui:81
 #: src/libparlatype/resources/shortcuts-dialog.ui:116
-#, fuzzy
-#| msgid "Zoom out"
 msgid "Zoom to Default"
-msgstr "Umanji prikaz"
+msgstr "Standardna veličina prikaza"
 
 #: src/libparlatype/resources/shortcuts-dialog.ui:87
-#, fuzzy
-#| msgid "Open “Go to” dialog"
 msgid "Open “Go to” Dialog"
-msgstr "Otvori dijalog „Idi na“"
+msgstr "Otvori dijalog „Idi na”"
 
 #: src/libparlatype/resources/shortcuts-dialog.ui:95
 msgid "Document"
-msgstr ""
+msgstr "Dokument"
 
 #: src/libparlatype/resources/shortcuts-dialog.ui:98
 #: src/libparlatype/resources/window.ui:193
-#, fuzzy
-#| msgid "Custom timestamps"
 msgid "Insert Timestamp"
-msgstr "Prilagođene vremenske oznake"
+msgstr "Umetni vremenske oznake"
 
 #: src/libparlatype/resources/shortcuts-dialog.ui:127
-#, fuzzy
-#| msgid "Show keyboard shortcuts"
 msgid "Show Keyboard Shortcuts"
 msgstr "Prikaži tipkovne prečace"
 
 #: src/libparlatype/resources/transcription-dialog.ui:28
 msgid "Model"
-msgstr ""
+msgstr "Model"
 
 #: src/libparlatype/resources/transcription-dialog.ui:45
-#, fuzzy
-#| msgid "_Cancel"
 msgid "Cancel"
-msgstr "_Odustani"
+msgstr "Odustani"
 
 #: src/libparlatype/resources/transcription-dialog.ui:51
-#, fuzzy
-#| msgid "Transcription;"
 msgid "Transcribe"
-msgstr "Transkripcija;"
+msgstr "Transkribiraj"
 
 #. Tooltip for a button which toggles a sidebar
 #: src/libparlatype/resources/window.ui:23
 msgid "Toggle Sidebar"
-msgstr ""
+msgstr "Uključi/Isključi bočnu traku"
 
 #. Tooltip for a button showing the main menu
 #: src/libparlatype/resources/window.ui:64
@@ -410,63 +380,52 @@ msgid "Main Menu"
 msgstr "Glavni izbornik"
 
 #: src/libparlatype/resources/window.ui:92
-#, fuzzy
 msgid "Audio File"
-msgstr "Audio datoteke"
+msgstr "Audio datoteka"
 
 #: src/libparlatype/resources/window.ui:93
 msgid "Drag in or open an audio file."
-msgstr ""
+msgstr "Povuci audio datoteku ovamo ili je otvori."
 
 #: src/libparlatype/resources/window.ui:96
 msgid "_Open"
 msgstr "_Otvori"
 
 #: src/libparlatype/resources/window.ui:100
-#, fuzzy
-#| msgid "Open a file"
 msgid "Open a File"
-msgstr "Otvori datoteku"
+msgstr "Otvori jednu datoteku"
 
 #: src/libparlatype/resources/window.ui:170
-#, fuzzy
-#| msgid "Automatic Transcription"
 msgid "Start Transcription"
-msgstr "Automatska transkripcija"
+msgstr "Pokreni transkripciju"
 
 #: src/libparlatype/resources/window.ui:178
-#, fuzzy
-#| msgid "Transcription;"
 msgid "Stop Transcription"
-msgstr "Transkripcija;"
+msgstr "Prekini transkripciju"
 
 #: src/libparlatype/resources/window.ui:186
-#, fuzzy
 msgid "Download Models"
-msgstr "Preuzmi"
+msgstr "Preuzmi modele"
 
 #: src/libparlatype/resources/window.ui:209
-#, fuzzy
 msgid "Show Timestamps"
-msgstr "Vremenske oznake"
+msgstr "Prikaži vremenske oznake"
 
 #: src/libparlatype/resources/window.ui:264
 msgid "Open Document"
-msgstr ""
+msgstr "Otvori dokument"
 
 #: src/libparlatype/resources/window.ui:268
-#, fuzzy
-#| msgid "Open Audio File"
 msgid "Open Audio"
 msgstr "Otvori audio datoteku"
 
 #: src/libparlatype/resources/window.ui:274
 msgid "Save"
-msgstr ""
+msgstr "Spremi"
 
 #: src/libparlatype/resources/window.ui:278
 msgid "Save As…"
-msgstr ""
+msgstr "Spremi kao …"
 
 #: src/libparlatype/resources/window.ui:288
 msgid "_Keyboard Shortcuts"
@@ -482,13 +441,10 @@ msgstr "Prikaži verziju aplikacije"
 
 #. Translators: title of a file dialog which opens files known by Parlatype
 #: src/libparlatype/pt-app.c:132
-#, fuzzy
 msgid "Open Parlatype File"
-msgstr "Otvori datoteku"
+msgstr "Otvori Parlatype datoteku"
 
 #: src/libparlatype/pt-app.c:338
-#, fuzzy
-#| msgid "Code from other projects"
 msgid "Code From Other Projects"
 msgstr "Kod iz drugih projekata"
 
@@ -511,32 +467,26 @@ msgstr ""
 
 #. Translators: tooltip for a button
 #: src/libparlatype/pt-audio-controls.c:76
-#, fuzzy, c-format
-#| msgid "Skip back 1 second"
-#| msgid_plural "Skip back %d seconds"
+#, c-format
 msgid "Skip Back 1 Second"
 msgid_plural "Skip Back %d Seconds"
 msgstr[0] "Skoči 1 sekundu natrag"
 msgstr[1] "Skoči %d sekunde natrag"
-msgstr[2] "Skoči %d sekundi natrag"
+msgstr[2] "Skoči %d sekunda natrag"
 
 #. Translators: tooltip for a button
 #: src/libparlatype/pt-audio-controls.c:97
-#, fuzzy, c-format
-#| msgid "Skip forward 1 second"
-#| msgid_plural "Skip forward %d seconds"
+#, c-format
 msgid "Skip Forward 1 Second"
 msgid_plural "Skip Forward %d Seconds"
 msgstr[0] "Skoči 1 sekundu naprijed"
 msgstr[1] "Skoči %d sekunde naprijed"
-msgstr[2] "Skoči %d sekundi naprijed"
+msgstr[2] "Skoči %d sekunda naprijed"
 
 #. Translators: tooltip for play button
 #: src/libparlatype/pt-audio-controls.c:122
-#, fuzzy
-#| msgid "Start playing"
 msgid "Start Playing"
-msgstr "Pokreni snimku"
+msgstr "Pokreni reprodukciju"
 
 #. Translators: tooltip for pause button
 #: src/libparlatype/pt-audio-controls.c:130
@@ -545,42 +495,40 @@ msgstr "Zaustavi"
 
 #. Translators: tooltip for pause button
 #: src/libparlatype/pt-audio-controls.c:136
-#, fuzzy, c-format
-#| msgid "Pause and rewind 1 second"
-#| msgid_plural "Pause and rewind %d seconds"
+#, c-format
 msgid "Pause and Rewind 1 Second"
 msgid_plural "Pause and Rewind %d Seconds"
 msgstr[0] "Zaustavi i premotaj 1 sekundu natrag"
 msgstr[1] "Zaustavi i premotaj %d sekunde natrag"
-msgstr[2] "Zaustavi i premotaj %d sekundi natrag"
+msgstr[2] "Zaustavi i premotaj %d sekunda natrag"
 
 #. Translators: %s is replaced with the parameter’s name
 #: src/libparlatype/pt-config.c:571
 #, c-format
 msgid "Plugin doesn’t have a parameter “%s”."
-msgstr "Dodatak nema parametar „%s“."
+msgstr "Dodatak nema parametar „%s”."
 
 #. Translators: %s is replaced with the parameter’s name
 #: src/libparlatype/pt-config.c:581
 #, c-format
 msgid "Parameter “%s” is not writable."
-msgstr "Parametar „%s“ nije zapisiv."
+msgstr "Parametar „%s” nije zapisiv."
 
 #. Translators: %s is replaced with the parameter’s name
 #: src/libparlatype/pt-config.c:595
 #, c-format
 msgid "Value for parameter “%s” is not valid."
-msgstr "Vrijednost parametra „%s“ nije valjana."
+msgstr "Vrijednost parametra „%s” nije valjana."
 
 #. Translators: %s is replaced with the plugin’s name
 #: src/libparlatype/pt-config.c:805
 #, c-format
 msgid "The plugin “%s” could not be loaded."
-msgstr ""
+msgstr "Dodatak „%s” se nije mogao učitati."
 
 #: src/libparlatype/pt-config.c:1234
 msgid "Multilingual"
-msgstr ""
+msgstr "Višejezično"
 
 #. Translators: Fallback label for a download location
 #: src/libparlatype/pt-config-view.c:126
@@ -589,30 +537,30 @@ msgstr "Poveznica"
 
 #. Remaining time to download an item in seconds
 #: src/libparlatype/pt-config-view.c:187
-#, fuzzy, c-format
+#, c-format
 msgid "%d second left"
 msgid_plural "%d seconds left"
-msgstr[0] "sekunda"
-msgstr[1] "sekunde"
-msgstr[2] "sekundi"
+msgstr[0] "%d sekunda preostala"
+msgstr[1] "%d sekunde preostale"
+msgstr[2] "%d sekunda preostalo"
 
 #. Remaining time to download an item in minutes
 #: src/libparlatype/pt-config-view.c:195
 #, c-format
 msgid "%d minute left"
 msgid_plural "%d minutes left"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "%d minuta preostala"
+msgstr[1] "%d minute preostale"
+msgstr[2] "%d minuta preostalo"
 
 #. Remaining time to download an item in hours
 #: src/libparlatype/pt-config-view.c:203
 #, c-format
 msgid "%d hour left"
 msgid_plural "%d hours left"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "%d sat preostao"
+msgstr[1] "%d sata preostala"
+msgstr[2] "%d sata preostalo"
 
 #: src/libparlatype/pt-config-view.c:283
 #: src/libparlatype/pt-prefs-install-row.c:110 src/libparlatype/pt-window.c:104
@@ -634,22 +582,22 @@ msgstr "Preuzmi"
 #: src/libparlatype/pt-file-loader.c:331
 #, c-format
 msgid "Not a regular file"
-msgstr ""
+msgstr "Nije regularna datoteka"
 
 #: src/libparlatype/pt-file-loader.c:343
 #, c-format
 msgid "Error opening file"
-msgstr ""
+msgstr "Greška pri otvaranju datoteke"
 
 #: src/libparlatype/pt-file-loader.c:387
 #, c-format
 msgid "Error reading file"
-msgstr ""
+msgstr "Greška pri čitanju datoteke"
 
 #. We don’t have meaningful error messages and fail on every error.
 #: src/libparlatype/pt-file-saver.c:53
 msgid "Error saving document."
-msgstr ""
+msgstr "Greška pri spremanju dokumenta."
 
 #. Translators: This is a time format, like "2:05:30" for 2
 #. hours, 5 minutes, and 30 seconds. You may change ":" to
@@ -696,21 +644,23 @@ msgstr "Odaberi mapu modela"
 
 #: src/libparlatype/pt-save-changes-dialog.c:144
 msgid "Save Changes?"
-msgstr ""
+msgstr "Spremiti promjene?"
 
 #: src/libparlatype/pt-save-changes-dialog.c:145
 msgid ""
 "Open documents contain unsaved changes. Changes which are not saved will be "
 "permanently lost."
 msgstr ""
+"Otvoreni dokumenti sadrže nespremljene promjene. Promjene koje nisu "
+"spremljene će se zauvijek izgubiti."
 
 #: src/libparlatype/pt-save-changes-dialog.c:150
 msgid "_Discard"
-msgstr ""
+msgstr "_Odbaci"
 
 #: src/libparlatype/pt-save-changes-dialog.c:151
 msgid "_Save"
-msgstr ""
+msgstr "_Spremi"
 
 #. Translators: This is a time format, like "2:05:30.1" for 2
 #. hours, 5 minutes, 30 seconds, and 1 tenthsecond. You may
@@ -806,22 +756,21 @@ msgstr "Audio datoteke"
 
 #. Translators: label for a file filter showing only Parlatype’ own files (extension .pt)
 #: src/libparlatype/pt-utils.c:64
-#, fuzzy
 msgid "Parlatype Files"
-msgstr "Parlatype"
+msgstr "Parlatype datoteke"
 
 #. Translators: label for a file filter showing only this kind of documents, available in LibreOffice file dialogs
 #: src/libparlatype/pt-utils.c:69
 msgid "Flat XML ODF Text Documents"
-msgstr ""
+msgstr "Flat XML ODF tekstualni dokumenti"
 
 #: src/libparlatype/pt-utils.c:288
 msgid "Save As"
-msgstr ""
+msgstr "Spremi kao"
 
 #: src/libparlatype/pt-utils.c:296
 msgid "New Document"
-msgstr ""
+msgstr "Novi dokument"
 
 #: src/libparlatype/pt-waveloader.c:514
 msgid "Waveloader has outstanding operation."
@@ -848,23 +797,23 @@ msgstr "Datoteka nije pronađena: %s"
 #: src/libparlatype/pt-window.c:559
 #, c-format
 msgid "“%s” downloaded"
-msgstr ""
+msgstr "„%s” preuzeto"
 
 #. Translators: Title of an error message while downloading an item. %s is replaced with the item’s name.
 #: src/libparlatype/pt-window.c:573
 #, c-format
 msgid "Error Downloading “%s”"
-msgstr ""
+msgstr "Greška pri preuzimanju „%s”"
 
 #: src/plugins/whisper_downloader/whisper_downloader.py:98
 msgid "Checksum doesn’t match"
-msgstr ""
+msgstr "Kontrolni zbroj se ne podudara"
 
 #. Translators: {} is replaced with a download URL
 #: src/plugins/whisper_downloader/whisper_downloader.py:124
 #, python-brace-format
 msgid "No file name in URL {}."
-msgstr ""
+msgstr "Nema imena datoteke u URL-u {}."
 
 #~ msgid "Delete this Configuration"
 #~ msgstr "Izbriši ovu konfiguraciju"
