@@ -38,7 +38,7 @@ parlatype = executable('parlatype', 'main.c',
 
 pkgconfig = import('pkgconfig')
 
-gir = get_option('gir')
+gir = get_option('gir') or get_option('docs')
 
 if gir
   gir_dep = dependency('gobject-introspection-1.0')
