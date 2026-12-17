@@ -947,27 +947,6 @@ _pt_window_get_recent_manager (PtWindow *self)
   return self->recent;
 }
 
-GtkWidget *
-_pt_window_get_waveviewer (PtWindow *self)
-{
-  g_return_val_if_fail (PT_IS_WINDOW (self), NULL);
-  return self->waveviewer;
-}
-
-GtkWidget *
-_pt_window_get_primary_menu_button (PtWindow *self)
-{
-  g_return_val_if_fail (PT_IS_WINDOW (self), NULL);
-  return self->primary_menu_button;
-}
-
-GSettings *
-_pt_window_get_settings (PtWindow *self)
-{
-  g_return_val_if_fail (PT_IS_WINDOW (self), NULL);
-  return self->editor;
-}
-
 static gboolean
 f10_ctrl_cb (GtkEventControllerKey *self,
              unsigned int           keyval,

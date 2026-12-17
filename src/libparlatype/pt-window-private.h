@@ -20,10 +20,4 @@
 
 #include <parlatype.h>
 
-GtkWidget        *_pt_window_get_waveviewer          (PtWindow *self);
-
-GtkRecentManager *_pt_window_get_recent_manager      (PtWindow *self);
-
-GtkWidget        *_pt_window_get_primary_menu_button (PtWindow *self);
-
-GSettings        *_pt_window_get_settings            (PtWindow *self);
+GtkRecentManager *_pt_window_get_recent_manager (PtWindow *self);
