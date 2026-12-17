@@ -268,9 +268,17 @@ pt_window_transcribe_action (GSimpleAction *action,
   new_state = g_variant_new_boolean (transcribe);
 
   if (transcribe)
-    pt_asr_manager_start_transcribing (self->asr_manager);
+    {
+      if (!pt_asr_manager_start_transcribing (self->asr_manager))
+        {
+          pt_error_message (self, _ ("Transcription could not be started."));
+          return;
+        }
+    }
   else
-    pt_asr_manager_stop_transcribing (self->asr_manager);
+    {
+      pt_asr_manager_stop_transcribing (self->asr_manager);
+    }
 
   g_action_change_state (G_ACTION (action), new_state);
 }

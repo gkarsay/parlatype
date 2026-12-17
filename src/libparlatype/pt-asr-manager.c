@@ -84,18 +84,22 @@ pt_asr_manager_stop_transcribing (PtAsrManager *self)
  * @self: a `PtAsrManager`
  *
  * Start transcribing.
+ *
+ * Returns: TRUE on success, FALSE if the player could not be switched to
+ * #PT_MODE_ASR
  */
-void
+gboolean
 pt_asr_manager_start_transcribing (PtAsrManager *self)
 {
-  g_return_if_fail (PT_IS_ASR_MANAGER (self));
-  g_return_if_fail (PT_IS_SPEECH_RECOGNIZER (self->plugin));
+  g_return_val_if_fail (PT_IS_ASR_MANAGER (self), FALSE);
+  g_return_val_if_fail (PT_IS_SPEECH_RECOGNIZER (self->plugin), FALSE);
 
-  if (pt_player_set_mode (self->player, PT_MODE_ASR))
-    {
-      pt_player_play (self->player);
-      pt_speech_recognizer_start (PT_SPEECH_RECOGNIZER (self->plugin));
-    }
+  if (!pt_player_set_mode (self->player, PT_MODE_ASR))
+    return FALSE;
+
+  pt_player_play (self->player);
+  pt_speech_recognizer_start (PT_SPEECH_RECOGNIZER (self->plugin));
+  return TRUE;
 }
 
 /**

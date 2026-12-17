@@ -32,7 +32,7 @@ G_BEGIN_DECLS
 G_DECLARE_FINAL_TYPE (PtAsrManager, pt_asr_manager, PT, ASR_MANAGER, GObject)
 
 
-void          pt_asr_manager_start_transcribing     (PtAsrManager        *self);
+gboolean      pt_asr_manager_start_transcribing     (PtAsrManager        *self);
 
 void          pt_asr_manager_stop_transcribing      (PtAsrManager        *self);
 
