@@ -352,21 +352,6 @@ pt_window_save_as (PtWindow *self)
   pt_utils_save_as (GTK_WINDOW (self), NULL, dialog_save_as_cb, self);
 }
 
-/*static void
-load_cb (GObject      *source_object,
-         GAsyncResult *res,
-         gpointer      user_data)
-{
-  PtWindow   *self = PT_WINDOW (user_data);
-  PtTextView *text_view = PT_TEXT_VIEW (source_object);
-  g_autoptr (GError) error = NULL;
-
-  if (!pt_text_view_load_finish (text_view, res, &error))
-    {
-      pt_error_message (self, error->message);
-    }
-}*/
-
 /**
  * pt_window_load_document:
  * @self: a `PtWindow`
@@ -974,7 +959,6 @@ pt_window_confirm_cb (GObject      *object,
 
   if (pt_save_changes_dialog_run_finish (result, &error))
     {
-      /* TODO cancel cancellable */
       gtk_window_destroy (GTK_WINDOW (self));
     }
   else
@@ -1009,8 +993,6 @@ pt_window_close_request (GtkWindow *window)
                                         self);
       return TRUE;
     }
-
-  /* TODO cancel cancellable */
 
   return GTK_WINDOW_CLASS (pt_window_parent_class)->close_request (window);
 }
