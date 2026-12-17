@@ -99,12 +99,11 @@ static void
 pt_error_message (PtWindow   *parent,
                   const char *message)
 {
-  GtkAlertDialog *dialog;
+  g_autoptr (GtkAlertDialog) dialog = NULL;
 
   dialog = gtk_alert_dialog_new (_ ("Error"));
   gtk_alert_dialog_set_detail (dialog, message);
   gtk_alert_dialog_show (dialog, GTK_WINDOW (parent));
-  g_object_unref (dialog);
 }
 
 static void
@@ -261,7 +260,8 @@ pt_window_transcribe_action (GSimpleAction *action,
                              gpointer       user_data)
 {
   PtWindow *self = PT_WINDOW (user_data);
-  GVariant *old_state, *new_state;
+  g_autoptr (GVariant) old_state = NULL;
+  GVariant *new_state;
   gboolean  transcribe;
 
   old_state = g_action_get_state (G_ACTION (action));
@@ -269,16 +269,11 @@ pt_window_transcribe_action (GSimpleAction *action,
   new_state = g_variant_new_boolean (transcribe);
 
   if (transcribe)
-    {
-      pt_asr_manager_start_transcribing (self->asr_manager);
-    }
+    pt_asr_manager_start_transcribing (self->asr_manager);
   else
-    {
-      pt_asr_manager_stop_transcribing (self->asr_manager);
-    }
+    pt_asr_manager_stop_transcribing (self->asr_manager);
 
   g_action_change_state (G_ACTION (action), new_state);
-  g_variant_unref (old_state);
 }
 
 static void
@@ -288,13 +283,10 @@ save_cb (GObject      *source_object,
 {
   PtWindow   *self = PT_WINDOW (user_data);
   PtTextView *text_view = PT_TEXT_VIEW (source_object);
-  GError     *error = NULL;
+  g_autoptr (GError) error = NULL;
 
   if (!pt_text_view_save_finish (text_view, res, &error))
-    {
-      pt_error_message (self, error->message);
-      g_error_free (error);
-    }
+    pt_error_message (self, error->message);
 }
 
 /**
@@ -337,7 +329,7 @@ dialog_save_as_cb (GObject      *source,
                    gpointer      user_data)
 {
   PtWindow *win = PT_WINDOW (user_data);
-  GFile    *file;
+  g_autoptr (GFile) file = NULL;
 
   file = gtk_file_dialog_save_finish (GTK_FILE_DIALOG (source), result, NULL);
 
@@ -345,7 +337,6 @@ dialog_save_as_cb (GObject      *source,
     return;
 
   pt_window_save (win, file);
-  g_object_unref (file);
 }
 
 /**
@@ -369,12 +360,11 @@ load_cb (GObject      *source_object,
 {
   PtWindow   *self = PT_WINDOW (user_data);
   PtTextView *text_view = PT_TEXT_VIEW (source_object);
-  GError     *error = NULL;
+  g_autoptr (GError) error = NULL;
 
   if (!pt_text_view_load_finish (text_view, res, &error))
     {
       pt_error_message (self, error->message);
-      g_error_free (error);
     }
 }*/
 
@@ -390,16 +380,13 @@ void
 pt_window_load_document (PtWindow *self,
                          GFile    *file)
 {
-  GError *error = NULL;
+  g_autoptr (GError) error = NULL;
 
   g_return_if_fail (PT_IS_WINDOW (self));
   g_return_if_fail (G_IS_FILE (file));
 
   if (!pt_text_view_load (PT_TEXT_VIEW (self->text_view), file, &error))
-    {
-      pt_error_message (self, error->message);
-      g_error_free (error);
-    }
+    pt_error_message (self, error->message);
 }
 
 static void
@@ -454,7 +441,6 @@ static const GActionEntry win_actions[] = {
 static void
 update_time (PtWindow *self)
 {
-  char  *text;
   gint64 time;
 
   time = pt_player_get_position (self->player);
@@ -465,7 +451,7 @@ update_time (PtWindow *self)
   /* Update label only if time has changed at 10th seconds level */
   if (time / 100 != self->last_time)
     {
-      text = pt_player_get_current_time_string (
+      g_autofree char *text = pt_player_get_current_time_string (
           self->player,
           PT_PRECISION_SECOND_10TH);
 
@@ -473,7 +459,6 @@ update_time (PtWindow *self)
         return;
 
       pt_audio_controls_set_time_label (PT_AUDIO_CONTROLS (self->audio_controls), text);
-      g_free (text);
       self->last_time = time / 100;
     }
 
@@ -542,9 +527,9 @@ download_finished_cb (PtConfigList *config_list,
                       char         *config_name,
                       gpointer      user_data)
 {
-  PtWindow       *self = PT_WINDOW (user_data);
-  GtkAlertDialog *dialog;
-  GtkWindow      *parent = GTK_WINDOW (self);
+  PtWindow  *self = PT_WINDOW (user_data);
+  GtkWindow *parent = GTK_WINDOW (self);
+  g_autoptr (GtkAlertDialog) dialog = NULL;
 
   if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
     return;
@@ -573,7 +558,6 @@ download_finished_cb (PtConfigList *config_list,
   dialog = gtk_alert_dialog_new (_ ("Error Downloading “%s”"), config_name);
   gtk_alert_dialog_set_detail (dialog, error->message);
   gtk_alert_dialog_show (dialog, parent);
-  g_object_unref (dialog);
 }
 
 static void
@@ -582,7 +566,7 @@ open_cb (GObject      *source,
          gpointer      user_data)
 {
   PtWindow *self = PT_WINDOW (user_data);
-  GError   *error = NULL;
+  g_autoptr (GError) error = NULL;
 
   if (!pt_waveviewer_load_wave_finish (PT_WAVEVIEWER (source), res, &error))
     {
@@ -590,7 +574,6 @@ open_cb (GObject      *source,
         {
           pt_error_message (self, error->message);
         }
-      g_error_free (error);
       /* Very unlikely situation: Stream is open and playable,
        * but loading the waveform failed. */
     }
@@ -622,9 +605,8 @@ void
 pt_window_open_file (PtWindow *self,
                      char     *uri)
 {
-  char     *current_uri;
-  GFile    *audio_file;
-  int       cmp = 1;
+  g_autofree char *current_uri = NULL;
+  g_autoptr (GFile) audio_file = NULL;
   GtkStack *stack = GTK_STACK (self->waveviewer_stack);
 
   g_return_if_fail (PT_IS_WINDOW (self));
@@ -632,12 +614,7 @@ pt_window_open_file (PtWindow *self,
 
   /* Don't reload already loaded waveform */
   current_uri = pt_player_get_uri (self->player);
-  if (current_uri)
-    {
-      cmp = g_strcmp0 (current_uri, uri);
-      g_free (current_uri);
-    }
-  if (cmp == 0)
+  if (g_strcmp0 (current_uri, uri) == 0)
     return;
 
   gtk_stack_set_visible_child (stack, gtk_stack_get_child_by_name (stack, "waveviewer"));
@@ -649,7 +626,6 @@ pt_window_open_file (PtWindow *self,
 
   audio_file = g_file_new_for_uri (uri);
   pt_text_view_set_audio_file (PT_TEXT_VIEW (self->text_view), audio_file);
-  g_object_unref (audio_file);
 
   pt_waveviewer_load_wave_async (PT_WAVEVIEWER (self->waveviewer),
                                  uri,
@@ -743,26 +719,18 @@ player_uri_changed_cb (PtPlayer   *player,
                        GParamSpec *pspec,
                        PtWindow   *self)
 {
-  char *uri = NULL;
-  char *display_name;
+  g_autofree char *uri = NULL;
+  g_autofree char *display_name = NULL;
 
   display_name = pt_player_get_filename (self->player);
   if (display_name)
-    {
-      gtk_label_set_text (self->title, display_name);
-      g_free (display_name);
-    }
+    gtk_label_set_text (self->title, display_name);
   else
-    {
-      gtk_label_set_text (self->title, _ ("Parlatype"));
-    }
+    gtk_label_set_text (self->title, _ ("Parlatype"));
 
   uri = pt_player_get_uri (self->player);
   if (uri)
-    {
-      gtk_recent_manager_add_item (self->recent, uri);
-      g_free (uri);
-    }
+    gtk_recent_manager_add_item (self->recent, uri);
 }
 
 static gboolean
@@ -771,9 +739,7 @@ map_seconds_to_milliseconds (GValue   *value,
                              gpointer  data)
 {
   /* Settings store seconds, PtPlayer wants milliseconds */
-  int new;
-  new = g_variant_get_int32 (variant);
-  new = new * 1000;
+  int new = g_variant_get_int32 (variant) * 1000;
   g_value_set_int (value, new);
   return TRUE;
 }
@@ -783,9 +749,7 @@ map_milliseconds_to_seconds (const GValue       *value,
                              const GVariantType *type,
                              gpointer            data)
 {
-  int new;
-  new = g_value_get_int (value);
-  new = new / 1000;
+  int new = g_value_get_int (value) / 1000;
   return g_variant_new_int32 (new);
 }
 
@@ -891,14 +855,12 @@ static void
 setup_accels_actions_menus (PtWindow *self)
 {
   /* Actions */
-  GSimpleActionGroup *group = g_simple_action_group_new ();
-  GAction            *action = g_settings_create_action (self->editor, "style-variant");
+  g_autoptr (GSimpleActionGroup) group = g_simple_action_group_new ();
+  g_autoptr (GAction) action = g_settings_create_action (self->editor, "style-variant");
   g_action_map_add_action (G_ACTION_MAP (group), action);
   gtk_widget_insert_action_group (GTK_WIDGET (self),
                                   "settings",
                                   G_ACTION_GROUP (group));
-  g_object_unref (action);
-  g_object_unref (group);
 
   g_action_map_add_action_entries (G_ACTION_MAP (self),
                                    win_actions,
@@ -1030,7 +992,7 @@ pt_window_confirm_cb (GObject      *object,
                       gpointer      user_data)
 {
   PtWindow *self = PT_WINDOW (user_data);
-  GError   *error = NULL;
+  g_autoptr (GError) error = NULL;
 
   if (pt_save_changes_dialog_run_finish (result, &error))
     {
@@ -1045,7 +1007,6 @@ pt_window_confirm_cb (GObject      *object,
         {
           pt_error_message (self, error->message);
         }
-      g_error_free (error);
     }
 }
 
@@ -1186,9 +1147,9 @@ audio_file_cb (PtTextView *text_view,
                GParamSpec *pspec,
                gpointer    user_data)
 {
-  PtWindow *self = PT_WINDOW (user_data);
-  GFile    *audio_file;
-  char     *uri;
+  PtWindow        *self = PT_WINDOW (user_data);
+  GFile           *audio_file;
+  g_autofree char *uri = NULL;
 
   audio_file = pt_text_view_get_audio_file (text_view);
   if (audio_file == NULL)
@@ -1196,7 +1157,6 @@ audio_file_cb (PtTextView *text_view,
 
   uri = g_file_get_uri (audio_file);
   pt_window_open_file (self, uri);
-  g_free (uri);
 }
 
 static void
