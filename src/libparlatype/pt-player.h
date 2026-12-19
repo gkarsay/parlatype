@@ -88,7 +88,9 @@ int          pt_player_get_pause                (PtPlayer       *self);
 
 void         pt_player_play                     (PtPlayer       *self);
 
-//void         pt_player_transcribe               (PtPlayer       *self);
+void         pt_player_transcribe               (PtPlayer       *self);
+
+void         pt_player_stop_transcription       (PtPlayer       *self);
 
 void         pt_player_play_pause               (PtPlayer       *self);
 

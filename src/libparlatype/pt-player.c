@@ -705,6 +705,9 @@ pt_player_pause (PtPlayer *self)
 
   g_return_if_fail (PT_IS_PLAYER (self));
 
+  if (pt_player_get_mode (self) == PT_MODE_ASR)
+    return;
+
   if (previous != GST_STATE_PAUSED)
     {
       self->target_state = GST_STATE_PAUSED;
@@ -770,10 +773,6 @@ pt_player_play_real (PtPlayer *self)
  * end of stream (or the end of the selection). If the current position is at
  * the end, playback will start from the beginning of the stream or selection.
  *
- * In ASR mode it starts decoding the stream silently at the fastest possible
- * speed and emitting textual results via the #PtPlayer::asr-hypothesis and
- * #PtPlayer::asr-final signals.
- *
  * Since: 1.4
  */
 void
@@ -784,6 +783,12 @@ pt_player_play (PtPlayer *self)
   gboolean selection;
 
   g_return_if_fail (PT_IS_PLAYER (self));
+
+  if (pt_player_get_mode (self) == PT_MODE_ASR)
+    return;
+
+  if (self->current_state == GST_STATE_PLAYING)
+    return;
 
   self->target_state = GST_STATE_PLAYING;
   if (!gst_element_query_position (self->play, GST_FORMAT_TIME, &pos))
@@ -859,6 +864,82 @@ pt_player_play_pause (PtPlayer *self)
 }
 
 /**
+ * pt_player_transcribe:
+ * @self: a #PtPlayer
+ *
+ * In ASR mode it starts decoding the stream silently at the fastest possible
+ * speed and emitting textual results via the #PtPlayer::asr-hypothesis and
+ * #PtPlayer::asr-final signals.
+ *
+ * Since: 5.0
+ */
+void
+pt_player_transcribe (PtPlayer *self)
+{
+  gint64 pos;
+  gint64 start, end;
+
+  g_return_if_fail (PT_IS_PLAYER (self));
+  g_return_if_fail (pt_player_get_mode (self) == PT_MODE_ASR);
+
+  if (self->current_state == GST_STATE_PLAYING)
+    return;
+
+  self->target_state = GST_STATE_PLAYING;
+  if (!gst_element_query_position (self->play, GST_FORMAT_TIME, &pos))
+    {
+      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
+                        "MESSAGE", "pt_player_play: gst_element_query_position failed");
+      pt_player_play_real (self);
+      return;
+    }
+
+  if (GST_CLOCK_TIME_IS_VALID (self->segend))
+    {
+      start = self->segstart;
+      end = self->segend;
+    }
+  else
+    {
+      start = 0;
+      end = self->dur;
+    }
+
+  if (pos < start || pos > end)
+    {
+      pt_player_seek (self, start);
+      /* Change to playing state will be performed on state change in bus_call() */
+      return;
+    }
+
+  pt_player_play_real (self);
+}
+
+/**
+ * pt_player_stop_transcription:
+ * @self: a #PtPlayer
+ *
+ * Set a selection. If the current position is outside the selection, it will
+ * be set to the selection’s start position, otherwise the current position is
+ * not changed. Playing will end at the stop position and it’s not possible to
+ * jump out of the selection until it is cleared with #pt_player_clear_selection.
+ *
+ * Since: 5.0
+ */
+void
+pt_player_stop_transcription (PtPlayer *self)
+{
+  g_return_if_fail (PT_IS_PLAYER (self));
+  g_return_if_fail (pt_player_get_mode (self) == PT_MODE_ASR);
+
+  if (self->current_state != GST_STATE_PAUSED)
+    {
+      self->target_state = GST_STATE_PAUSED;
+      gst_element_set_state (self->play, GST_STATE_PAUSED);
+    }
+}
+
+/**
  * pt_player_set_selection:
  * @self: a #PtPlayer
  * @start: selection start time in milliseconds
@@ -882,6 +963,9 @@ pt_player_set_selection (PtPlayer *self,
   g_return_if_fail (start < end);
   g_return_if_fail (start >= 0);
   g_return_if_fail (end >= 0);
+
+  if (pt_player_get_mode (self) == PT_MODE_ASR)
+    return;
 
   if (self->segstart == GST_MSECOND * start &&
       self->segend == GST_MSECOND * (guint64) end)
@@ -913,6 +997,9 @@ pt_player_clear_selection (PtPlayer *self)
   gint64 pos;
 
   g_return_if_fail (PT_IS_PLAYER (self));
+
+  if (pt_player_get_mode (self) == PT_MODE_ASR)
+    return;
 
   if (self->segstart == 0 &&
       self->segend == GST_CLOCK_TIME_NONE)
@@ -971,6 +1058,9 @@ pt_player_jump_relative (PtPlayer *self,
   if (milliseconds == 0)
     return;
 
+  if (pt_player_get_mode (self) == PT_MODE_ASR)
+    return;
+
   if (!gst_element_query_position (self->play, GST_FORMAT_TIME, &pos))
     return;
 
@@ -1007,6 +1097,9 @@ pt_player_skip_back (PtPlayer *self)
 
   g_return_if_fail (PT_IS_PLAYER (self));
 
+  if (pt_player_get_mode (self) == PT_MODE_ASR)
+    return;
+
   back = self->back;
   if (back > 0)
     back = back * -1;
@@ -1026,6 +1119,9 @@ void
 pt_player_skip_forward (PtPlayer *self)
 {
   g_return_if_fail (PT_IS_PLAYER (self));
+
+  if (pt_player_get_mode (self) == PT_MODE_ASR)
+    return;
 
   pt_player_jump_relative (self, self->forward);
   g_signal_emit_by_name (self, "skipped-forward");
@@ -1085,6 +1181,9 @@ pt_player_jump_to_position (PtPlayer *self,
   gint64 pos;
 
   g_return_if_fail (PT_IS_PLAYER (self));
+
+  if (pt_player_get_mode (self) == PT_MODE_ASR)
+    return;
 
   pos = GST_MSECOND * milliseconds;
 
@@ -1393,9 +1492,6 @@ static void
 wv_play_toggled_cb (GtkWidget *widget,
                     PtPlayer  *self)
 {
-  if (pt_player_get_mode (self) == PT_MODE_ASR)
-    return;
-
   pt_player_play_pause (self);
 }
 
@@ -1878,7 +1974,8 @@ uri_changed (GObject    *object,
  * state there are severe synchronisation issues.</note>
  *
  * To get the results in ASR mode, connect to the #PtPlayer::asr-hypothesis and/or
- * #PtPlayer::asr-final signal. Start recognition with pt_player_play().
+ * #PtPlayer::asr-final signal. Start recognition with pt_player_transcribe(). Stop
+ * it with pt_player_stop_transcription().
  *
  * Returns: True on success.
  *

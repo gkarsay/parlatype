@@ -74,7 +74,7 @@ pt_asr_manager_stop_transcribing (PtAsrManager *self)
   g_return_if_fail (PT_IS_ASR_MANAGER (self));
   g_return_if_fail (PT_IS_SPEECH_RECOGNIZER (self->plugin));
 
-  pt_player_pause (self->player);
+  pt_player_stop_transcription (self->player);
   pt_player_set_mode (self->player, PT_MODE_PLAYBACK);
   pt_speech_recognizer_stop (PT_SPEECH_RECOGNIZER (self->plugin));
 }
@@ -97,7 +97,7 @@ pt_asr_manager_start_transcribing (PtAsrManager *self)
   if (!pt_player_set_mode (self->player, PT_MODE_ASR))
     return FALSE;
 
-  pt_player_play (self->player);
+  pt_player_transcribe (self->player);
   pt_speech_recognizer_start (PT_SPEECH_RECOGNIZER (self->plugin));
   return TRUE;
 }
