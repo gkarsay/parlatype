@@ -1351,6 +1351,9 @@ wv_selection_changed_cb (GtkWidget *widget,
 {
   gint64 start, end;
 
+  if (pt_player_get_mode (self) == PT_MODE_ASR)
+    return;
+
   g_object_get (self->wv,
                 "selection-start", &start,
                 "selection-end", &end,
@@ -1390,6 +1393,9 @@ static void
 wv_play_toggled_cb (GtkWidget *widget,
                     PtPlayer  *self)
 {
+  if (pt_player_get_mode (self) == PT_MODE_ASR)
+    return;
+
   pt_player_play_pause (self);
 }
 
