@@ -74,7 +74,6 @@ struct _PtWindow
   GtkWidget       *timestamp_switch;
   GtkWidget       *paned;
   GtkWidget       *text_view;
-  GtkWidget       *cancel_button;
   AdwToastOverlay *toast_overlay;
 
   gint64 last_time; // last time to compare if it changed
@@ -254,33 +253,54 @@ zoom_default (GtkWidget  *widget,
 }
 
 static void
-pt_window_transcribe_action (GSimpleAction *action,
-                             GVariant      *state,
-                             gpointer       user_data)
+set_action_enabled (PtWindow   *self,
+                    const char *name,
+                    gboolean    enabled)
+{
+  GAction *action = g_action_map_lookup_action (G_ACTION_MAP (self), name);
+
+  g_simple_action_set_enabled (G_SIMPLE_ACTION (action), enabled);
+}
+
+static void
+update_transcribe_actions (PtWindow *self)
+{
+  gboolean paused = pt_player_get_state (self->player) == PT_STATE_PAUSED;
+  gboolean asr_mode = pt_player_get_mode (self->player) == PT_MODE_ASR;
+  gboolean can_start;
+
+  can_start = paused &&
+              !asr_mode &&
+              pt_asr_manager_plugin_loaded (self->asr_manager);
+
+  set_action_enabled (self, "start-transcription", can_start);
+  set_action_enabled (self, "stop-transcription", asr_mode);
+
+  gtk_widget_action_set_enabled (GTK_WIDGET (self), "win.transcribe-dialog", !asr_mode);
+}
+
+static void
+start_transcription (GSimpleAction *action,
+                     GVariant      *param,
+                     gpointer       user_data)
 {
   PtWindow *self = PT_WINDOW (user_data);
-  g_autoptr (GVariant) old_state = NULL;
-  GVariant *new_state;
-  gboolean  transcribe;
 
-  old_state = g_action_get_state (G_ACTION (action));
-  transcribe = !g_variant_get_boolean (old_state);
-  new_state = g_variant_new_boolean (transcribe);
+  if (!pt_asr_manager_start_transcribing (self->asr_manager))
+    pt_error_message (self, _ ("Transcription could not be started."));
 
-  if (transcribe)
-    {
-      if (!pt_asr_manager_start_transcribing (self->asr_manager))
-        {
-          pt_error_message (self, _ ("Transcription could not be started."));
-          return;
-        }
-    }
-  else
-    {
-      pt_asr_manager_stop_transcribing (self->asr_manager);
-    }
+  update_transcribe_actions (self);
+}
 
-  g_action_change_state (G_ACTION (action), new_state);
+static void
+stop_transcription (GSimpleAction *action,
+                    GVariant      *param,
+                    gpointer       user_data)
+{
+  PtWindow *self = PT_WINDOW (user_data);
+
+  pt_asr_manager_stop_transcribing (self->asr_manager);
+  update_transcribe_actions (self);
 }
 
 static void
@@ -427,7 +447,8 @@ pt_window_save_action (GtkWidget  *widget,
 }
 
 static const GActionEntry win_actions[] = {
-  { "transcribe", pt_window_transcribe_action, NULL, "false", NULL },
+  { "start-transcription", start_transcription, NULL, NULL, NULL },
+  { "stop-transcription", stop_transcription, NULL, NULL, NULL },
 };
 
 static void
@@ -627,49 +648,18 @@ pt_window_open_file (PtWindow *self,
 }
 
 static void
-cancel_button_clicked (GtkButton *button,
-                       PtWindow  *self)
-{
-  GAction *transcribe_action;
-
-  transcribe_action = g_action_map_lookup_action (G_ACTION_MAP (self), "transcribe");
-  g_action_activate (transcribe_action, NULL);
-}
-
-static void
-set_transcribe_action_state (PtWindow *self)
-{
-  GAction    *transcribe_action;
-  GVariant   *action_state;
-  PtStateType player_state;
-  gboolean    ready, playing, transcribing;
-
-  player_state = pt_player_get_state (self->player);
-  ready = player_state >= PT_STATE_PAUSED;
-  playing = player_state == PT_STATE_PLAYING;
-  transcribing = player_state == PT_STATE_TRANSCRIBING;
-
-  transcribe_action = g_action_map_lookup_action (G_ACTION_MAP (self), "transcribe");
-  g_simple_action_set_enabled (G_SIMPLE_ACTION (transcribe_action),
-                               ready && !playing && pt_asr_manager_plugin_loaded (self->asr_manager));
-  action_state = g_variant_new_boolean (transcribing);
-  g_action_change_state (transcribe_action, action_state);
-}
-
-static void
 player_state_changed_cb (PtPlayer   *player,
                          GParamSpec *param,
                          PtWindow   *self)
 {
   PtStateType player_state;
-  gboolean    ready, transcribing;
+  gboolean    ready;
 
   player_state = pt_player_get_state (player);
   g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
                     "MESSAGE", "player state changed: %s", pt_state_get_name (player_state));
 
   ready = player_state >= PT_STATE_PAUSED;
-  transcribing = player_state == PT_STATE_TRANSCRIBING;
 
   gtk_widget_action_set_enabled (GTK_WIDGET (self), "win.insert-timestamp", ready);
   gtk_widget_action_set_enabled (GTK_WIDGET (self), "win.goto", ready);
@@ -679,8 +669,7 @@ player_state_changed_cb (PtPlayer   *player,
   /* always insensitive: either there is no waveform or we are already at cursor position */
   gtk_widget_action_set_enabled (GTK_WIDGET (self), "win.goto-cursor", FALSE);
 
-  set_transcribe_action_state (self);
-  gtk_widget_set_sensitive (self->cancel_button, transcribing);
+  update_transcribe_actions (self);
 
   if (ready)
     {
@@ -704,6 +693,8 @@ player_end_of_stream_cb (PtPlayer *player,
   /* Pause player without skipping back, this will also toggle the
    * Play button */
   pt_player_pause (self->player);
+
+  update_transcribe_actions (self);
 }
 
 static void
@@ -840,7 +831,7 @@ pt_window_plugin_loaded (PtAsrManager *asr_manager,
                          GParamSpec   *pspec,
                          PtWindow     *self)
 {
-  set_transcribe_action_state (self);
+  update_transcribe_actions (self);
 }
 
 static void
@@ -1212,7 +1203,6 @@ pt_window_class_init (PtWindowClass *klass)
   gtk_widget_class_bind_template_child (widget_class, PtWindow, waveviewer_stack);
   gtk_widget_class_bind_template_child (widget_class, PtWindow, timestamp_switch);
   gtk_widget_class_bind_template_child (widget_class, PtWindow, sidebar_button);
-  gtk_widget_class_bind_template_child (widget_class, PtWindow, cancel_button);
   gtk_widget_class_bind_template_child (widget_class, PtWindow, toast_overlay);
 
   gtk_widget_class_install_action (widget_class, "win.goto", NULL, goto_position);
@@ -1243,8 +1233,6 @@ pt_window_class_init (PtWindowClass *klass)
   gtk_widget_class_add_binding_action (widget_class, GDK_KEY_space, GDK_CONTROL_MASK, "win.play", NULL);
   gtk_widget_class_add_binding_action (widget_class, GDK_KEY_1, GDK_CONTROL_MASK, "win.skip-back", NULL);
   gtk_widget_class_add_binding_action (widget_class, GDK_KEY_2, GDK_CONTROL_MASK, "win.skip-forward", NULL);
-
-  gtk_widget_class_bind_template_callback (widget_class, cancel_button_clicked);
 
   /**
    * PtWindow:player:

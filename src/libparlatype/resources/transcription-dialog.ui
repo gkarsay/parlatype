@@ -51,7 +51,7 @@
                         <property name="label" translatable="yes">Transcribe</property>
                         <property name="hexpand">yes</property>
                         <property name="halign">end</property>
-                        <property name="action-name">win.transcribe</property>
+                        <property name="action-name">win.start-transcription</property>
                         <signal name="clicked" handler="transcribe_button_clicked" swapped="no" />
                       </object>
                     </child>

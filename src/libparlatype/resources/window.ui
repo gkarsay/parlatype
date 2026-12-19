@@ -174,7 +174,7 @@
                                   <object class="GtkButton" id="cancel_button">
                                     <property name="halign">end</property>
                                     <property name="icon_name">process-stop-symbolic</property>
-                                    <signal name="clicked" handler="cancel_button_clicked" swapped="no" />
+                                    <property name="action_name">win.stop-transcription</property>
                                     <property name="tooltip-text" translatable="yes">Stop Transcription</property>
                                   </object>
                                 </child>
