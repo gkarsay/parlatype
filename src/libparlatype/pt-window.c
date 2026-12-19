@@ -526,12 +526,25 @@ update_goto_cursor_action_sensitivity (GObject    *gobject,
 }
 
 static void
-error_cb (GObject  *source,
-          GError   *error,
-          PtWindow *self)
+config_list_error_cb (GObject  *source,
+                      GError   *error,
+                      PtWindow *self)
 {
   pt_error_message (self, error->message);
-  /* TODO when in ASR mode, reset mode and toggle button */
+}
+
+static void
+player_error_cb (PtPlayer *player,
+                 GError   *error,
+                 PtWindow *self)
+{
+  pt_error_message (self, error->message);
+
+  if (pt_player_get_mode (player) == PT_MODE_ASR)
+    {
+      pt_asr_manager_stop_transcribing (self->asr_manager);
+      update_transcribe_actions (self);
+    }
 }
 
 static void
@@ -812,7 +825,7 @@ setup_player (PtWindow *self)
 
   g_signal_connect (self->player,
                     "error",
-                    G_CALLBACK (error_cb),
+                    G_CALLBACK (player_error_cb),
                     self);
 
   g_signal_connect (self->player,
@@ -1136,7 +1149,7 @@ pt_window_init (PtWindow *self)
   g_signal_connect (self->asr_manager, "notify::plugin-loaded", G_CALLBACK (pt_window_plugin_loaded), self);
 
   self->config_list = pt_config_list_new ();
-  g_signal_connect (self->config_list, "error", G_CALLBACK (error_cb), self);
+  g_signal_connect (self->config_list, "error", G_CALLBACK (config_list_error_cb), self);
   g_signal_connect (self->config_list, "download-finished", G_CALLBACK (download_finished_cb), self);
 
   self->recent = gtk_recent_manager_get_default ();
