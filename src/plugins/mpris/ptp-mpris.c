@@ -630,7 +630,7 @@ state_changed_cb (GObject *object, GParamSpec *pspec, PtpMpris *self)
 {
   PtStateType state = pt_player_get_state (self->player);
 
-  if (state == PT_STATE_TRANSCRIBING)
+  if (pt_player_get_mode (self->player) == PT_MODE_ASR)
     return;
 
   add_player_property_change (self, "PlaybackStatus",

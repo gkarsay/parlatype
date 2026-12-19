@@ -340,8 +340,6 @@ pt_player_get_state_name (PtStateType state)
       return "paused";
     case PT_STATE_PLAYING:
       return "playing";
-    case PT_STATE_TRANSCRIBING:
-      return "transcribing";
     case PT_STATE_INVALID:
       return NULL;
     default:
@@ -530,10 +528,6 @@ bus_call (GstBus     *bus,
         if (new_state == GST_STATE_PLAYING && pending_state == GST_STATE_VOID_PENDING)
           {
             PtStateType state = PT_STATE_PLAYING;
-            if (pt_player_get_mode (self) == PT_MODE_ASR)
-              {
-                state = PT_STATE_TRANSCRIBING;
-              }
             change_app_state (self, state);
           }
         if (new_state == GST_STATE_READY &&
@@ -2121,8 +2115,6 @@ pt_state_get_name (PtStateType state)
       return "paused";
     case PT_STATE_PLAYING:
       return "playing";
-    case PT_STATE_TRANSCRIBING:
-      return "transcribing";
     default:
       return "invalid";
     }
