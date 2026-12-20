@@ -30,8 +30,11 @@
 #include <gst/base/gstadapter.h>
 #include <whisper.h>
 
-/* Whisper processes audio in chunks of 20 seconds */
-#define CHUNK_BYTES (20 * WHISPER_SAMPLE_RATE * sizeof (float))
+/* Whisper's encoder always works on 30 seconds of audio, shorter input is
+ * padded with silence */
+#define CHUNK_BYTES (WHISPER_CHUNK_SIZE * WHISPER_SAMPLE_RATE * sizeof (float))
+/* Segment times are in 10 ms */
+#define SEGMENT_TIME_TO_BYTES(t) ((gsize) (t) * WHISPER_SAMPLE_RATE / 100 * sizeof (float))
 
 struct _PtpWhisper
 {
@@ -167,12 +170,12 @@ insert_text_cb (TextData *data)
 }
 
 static void
-ptp_whisper_get_segment_text (PtpWhisper *self)
+ptp_whisper_get_segment_text (PtpWhisper *self,
+                              int         n_segments)
 {
   TextData *data;
   int64_t   t0;
 
-  const int n_segments = whisper_full_n_segments (self->whisper_ctx);
   g_debug ("processing %d segments", n_segments);
   for (int i = 0; i < n_segments; ++i)
     {
@@ -215,10 +218,13 @@ ptp_whisper_update_chunk_start (PtpWhisper *self)
 
 static gboolean
 ptp_whisper_process_chunk (PtpWhisper *self,
-                           gsize       n_bytes)
+                           gsize       n_bytes,
+                           gboolean    final)
 {
   const float *samples;
   int          n_samples = n_bytes / sizeof (float);
+  int          n_segments;
+  gsize        consumed = n_bytes;
   int          result;
 
   ptp_whisper_update_chunk_start (self);
@@ -235,9 +241,27 @@ ptp_whisper_process_chunk (PtpWhisper *self,
       return FALSE;
     }
 
-  ptp_whisper_get_segment_text (self);
-  gst_adapter_flush (self->adapter, n_bytes);
-  self->chunk_start += gst_util_uint64_scale (n_samples, GST_SECOND, WHISPER_SAMPLE_RATE);
+  n_segments = whisper_full_n_segments (self->whisper_ctx);
+
+  /* The last segment might be cut off at the end of the chunk. Like
+   * whisper_full() does with long input, drop it and start the next chunk
+   * where the segment before it ended. Without such a segment, or if it
+   * ends at 0, keep everything to make progress. */
+  if (!final && n_segments > 1)
+    {
+      int64_t t1 = whisper_full_get_segment_t1 (self->whisper_ctx, n_segments - 2);
+      gsize   end = SEGMENT_TIME_TO_BYTES (MAX (t1, 0));
+
+      if (end > 0 && end < n_bytes)
+        {
+          consumed = end;
+          n_segments -= 1;
+        }
+    }
+
+  ptp_whisper_get_segment_text (self, n_segments);
+  gst_adapter_flush (self->adapter, consumed);
+  self->chunk_start += gst_util_uint64_scale (consumed / sizeof (float), GST_SECOND, WHISPER_SAMPLE_RATE);
 
   return TRUE;
 }
@@ -250,7 +274,7 @@ ptp_whisper_finalize_utt (PtpWhisper *self)
   available -= available % sizeof (float);
 
   if (available > 0)
-    ptp_whisper_process_chunk (self, available);
+    ptp_whisper_process_chunk (self, available, TRUE);
 }
 
 static GstFlowReturn
@@ -272,7 +296,7 @@ new_sample_cb (GstAppSink *sink,
 
   while (gst_adapter_available (self->adapter) >= CHUNK_BYTES)
     {
-      if (!ptp_whisper_process_chunk (self, CHUNK_BYTES))
+      if (!ptp_whisper_process_chunk (self, CHUNK_BYTES, FALSE))
         return GST_FLOW_ERROR;
     }
 
