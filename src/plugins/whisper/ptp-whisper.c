@@ -47,6 +47,7 @@ struct _PtpWhisper
   char                      *speech_model_path;
   float                     *buffer;
   unsigned int               buffer_index;
+  GstClockTime               chunk_start; /* stream time of buffer[0] */
 
   gboolean model_loaded;
   gboolean busy;
@@ -56,6 +57,7 @@ struct _PtpWhisper
 typedef struct
 {
   PtpWhisper *self;
+  int64_t     timestamp;
   char       *text;
 } TextData;
 
@@ -153,6 +155,7 @@ ptp_whisper_load_model (PtpWhisper *self)
 static gboolean
 insert_text_cb (TextData *data)
 {
+  pt_text_view_insert_timestamp (data->self->text_view, (int) data->timestamp);
   pt_text_view_insert_asr_final (data->self->text_view, (void *) data->text);
   g_free (data->text);
   g_object_unref (data->self);
@@ -175,11 +178,13 @@ ptp_whisper_get_segment_text (PtpWhisper *self)
         {
           continue;
         }
-      t0 = whisper_full_get_segment_t0 (self->whisper_ctx, i);
-      g_debug ("%d - %s", (int) t0, text);
-      // pt_text_view_insert_timestamp (self->text_view, (int)t0 * 10);
+      /* Segment times are in 10 ms, relative to the processed chunk */
+      t0 = GST_TIME_AS_MSECONDS (self->chunk_start) +
+           whisper_full_get_segment_t0 (self->whisper_ctx, i) * 10;
+      g_debug ("%" G_GINT64_FORMAT " ms - %s", t0, text);
       data = g_new (TextData, 1);
       data->self = g_object_ref (self);
+      data->timestamp = t0;
       data->text = g_strdup (text);
       g_idle_add (G_SOURCE_FUNC (insert_text_cb), data);
     }
@@ -225,8 +230,23 @@ new_sample_cb (GstAppSink *sink,
           return GST_FLOW_ERROR;
         }
       ptp_whisper_get_segment_text (self);
+      /* Estimate for the next chunk, corrected below if possible */
+      self->chunk_start += gst_util_uint64_scale (self->buffer_index, GST_SECOND, WHISPER_SAMPLE_RATE);
       self->buffer_index = 0;
     }
+
+  if (self->buffer_index == 0)
+    {
+      GstSegment  *segment = gst_sample_get_segment (sample);
+      GstClockTime pts = GST_BUFFER_PTS (buffer);
+      guint64      stream_time = GST_CLOCK_TIME_NONE;
+
+      if (segment != NULL && GST_CLOCK_TIME_IS_VALID (pts))
+        stream_time = gst_segment_to_stream_time (segment, GST_FORMAT_TIME, pts);
+      if (GST_CLOCK_TIME_IS_VALID (stream_time))
+        self->chunk_start = stream_time;
+    }
+
   raw_ptr = (gint16 *) info.data;
   for (unsigned int i = 0; i < n_samples; i++)
     {
@@ -249,6 +269,7 @@ ptp_whisper_stop (PtSpeechRecognizer *recognizer)
   g_clear_signal_handler (&self->eos_handler, self->appsink);
 
   self->buffer_index = 0;
+  self->chunk_start = 0;
 
   self->busy = FALSE;
   g_object_notify_by_pspec (G_OBJECT (self),
