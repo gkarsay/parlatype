@@ -526,8 +526,27 @@ bus_call (GstBus     *bus,
 
         if (new_state == GST_STATE_PLAYING && pending_state == GST_STATE_VOID_PENDING)
           {
-            PtStateType state = PT_STATE_PLAYING;
-            change_app_state (self, state);
+            gboolean seek_done = FALSE;
+
+            /* A seek followed by a change to PLAYING skips the PAUSED
+             * (VOID_PENDING) state where seeks are normally finished. */
+            g_mutex_lock (&self->lock);
+            if (self->seek_pending)
+              {
+                self->seek_pending = FALSE;
+                /* A newly queued seek will be dispatched by its source */
+                seek_done = (self->seek_source == NULL);
+              }
+            g_mutex_unlock (&self->lock);
+
+            if (seek_done)
+              {
+                g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG, "MESSAGE",
+                                  "Seek finished");
+                g_signal_emit_by_name (self, "seek-done");
+              }
+
+            change_app_state (self, PT_STATE_PLAYING);
           }
         if (new_state == GST_STATE_READY &&
             old_state > GST_STATE_READY)
