@@ -15,7 +15,6 @@
  */
 
 #define G_LOG_DOMAIN "ptp-whisper"
-#define BUFFER_ELEMENTS 320000
 
 #include "config.h"
 
@@ -28,7 +27,11 @@
 #include <glib/gi18n.h>
 #include <gst/app/gstappsink.h>
 #include <gst/audio/audio.h>
+#include <gst/base/gstadapter.h>
 #include <whisper.h>
+
+/* Whisper processes audio in chunks of 20 seconds */
+#define CHUNK_BYTES (20 * WHISPER_SAMPLE_RATE * sizeof (float))
 
 struct _PtpWhisper
 {
@@ -45,9 +48,9 @@ struct _PtpWhisper
   struct whisper_context    *whisper_ctx;
   struct whisper_full_params wparams;
   char                      *speech_model_path;
-  float                     *buffer;
-  unsigned int               buffer_index;
-  GstClockTime               chunk_start; /* stream time of buffer[0] */
+  GstAdapter                *adapter;
+  GstSegment                 segment;
+  GstClockTime               chunk_start; /* stream time of the processed chunk */
 
   gboolean model_loaded;
   gboolean busy;
@@ -191,14 +194,63 @@ ptp_whisper_get_segment_text (PtpWhisper *self)
 }
 
 static void
-ptp_whisper_finalize_utt (PtpWhisper *self)
+ptp_whisper_update_chunk_start (PtpWhisper *self)
 {
-  if (whisper_full_parallel (self->whisper_ctx, self->wparams, self->buffer, self->buffer_index, 1) != 0)
+  GstClockTime pts;
+  guint64      distance;
+  guint64      stream_time;
+
+  /* PTS of the buffer the adapter's read position is in, and how many bytes
+   * the read position is past that buffer's start. Without a valid PTS keep
+   * the value counted up from the previous chunk. */
+  pts = gst_adapter_prev_pts (self->adapter, &distance);
+  if (!GST_CLOCK_TIME_IS_VALID (pts))
+    return;
+
+  pts += gst_util_uint64_scale (distance / sizeof (float), GST_SECOND, WHISPER_SAMPLE_RATE);
+  stream_time = gst_segment_to_stream_time (&self->segment, GST_FORMAT_TIME, pts);
+  if (GST_CLOCK_TIME_IS_VALID (stream_time))
+    self->chunk_start = stream_time;
+}
+
+static gboolean
+ptp_whisper_process_chunk (PtpWhisper *self,
+                           gsize       n_bytes)
+{
+  const float *samples;
+  int          n_samples = n_bytes / sizeof (float);
+  int          result;
+
+  ptp_whisper_update_chunk_start (self);
+
+  samples = gst_adapter_map (self->adapter, n_bytes);
+  if (samples == NULL)
+    return FALSE;
+  result = whisper_full (self->whisper_ctx, self->wparams, samples, n_samples);
+  gst_adapter_unmap (self->adapter);
+
+  if (result != 0)
     {
       g_critical ("failed to process audio");
-      return;
+      return FALSE;
     }
+
   ptp_whisper_get_segment_text (self);
+  gst_adapter_flush (self->adapter, n_bytes);
+  self->chunk_start += gst_util_uint64_scale (n_samples, GST_SECOND, WHISPER_SAMPLE_RATE);
+
+  return TRUE;
+}
+
+static void
+ptp_whisper_finalize_utt (PtpWhisper *self)
+{
+  /* Whole samples only */
+  gsize available = gst_adapter_available (self->adapter);
+  available -= available % sizeof (float);
+
+  if (available > 0)
+    ptp_whisper_process_chunk (self, available);
 }
 
 static GstFlowReturn
@@ -206,58 +258,33 @@ new_sample_cb (GstAppSink *sink,
                gpointer    user_data)
 {
   PtpWhisper *self = PTP_WHISPER (user_data);
+  GstSample  *sample = gst_app_sink_pull_sample (sink);
+  GstSegment *segment;
 
-  gint16    *raw_ptr;
-  GstSample *sample = gst_app_sink_pull_sample (sink);
-  GstBuffer *buffer = gst_sample_get_buffer (sample);
-  GstMapInfo info;
-  gsize      n_samples;
+  if (sample == NULL)
+    return GST_FLOW_EOS;
 
-  if (!gst_buffer_map (buffer, &info, GST_MAP_READ))
-    {
-      gst_sample_unref (sample);
-      return GST_FLOW_ERROR;
-    }
-
-  n_samples = info.size / sizeof (gint16);
-  if (self->buffer_index + n_samples > BUFFER_ELEMENTS)
-    {
-      if (whisper_full (self->whisper_ctx, self->wparams, self->buffer, self->buffer_index) != 0)
-        {
-          g_critical ("failed to process audio");
-          gst_buffer_unmap (buffer, &info);
-          gst_sample_unref (sample);
-          return GST_FLOW_ERROR;
-        }
-      ptp_whisper_get_segment_text (self);
-      /* Estimate for the next chunk, corrected below if possible */
-      self->chunk_start += gst_util_uint64_scale (self->buffer_index, GST_SECOND, WHISPER_SAMPLE_RATE);
-      self->buffer_index = 0;
-    }
-
-  if (self->buffer_index == 0)
-    {
-      GstSegment  *segment = gst_sample_get_segment (sample);
-      GstClockTime pts = GST_BUFFER_PTS (buffer);
-      guint64      stream_time = GST_CLOCK_TIME_NONE;
-
-      if (segment != NULL && GST_CLOCK_TIME_IS_VALID (pts))
-        stream_time = gst_segment_to_stream_time (segment, GST_FORMAT_TIME, pts);
-      if (GST_CLOCK_TIME_IS_VALID (stream_time))
-        self->chunk_start = stream_time;
-    }
-
-  raw_ptr = (gint16 *) info.data;
-  for (unsigned int i = 0; i < n_samples; i++)
-    {
-      self->buffer[self->buffer_index] = raw_ptr[i] / 32768.0;
-      self->buffer_index += 1;
-    }
-
-  gst_buffer_unmap (buffer, &info);
+  segment = gst_sample_get_segment (sample);
+  if (segment != NULL)
+    gst_segment_copy_into (segment, &self->segment);
+  gst_adapter_push (self->adapter, gst_buffer_ref (gst_sample_get_buffer (sample)));
   gst_sample_unref (sample);
 
+  while (gst_adapter_available (self->adapter) >= CHUNK_BYTES)
+    {
+      if (!ptp_whisper_process_chunk (self, CHUNK_BYTES))
+        return GST_FLOW_ERROR;
+    }
+
   return GST_FLOW_OK;
+}
+
+static void
+ptp_whisper_reset (PtpWhisper *self)
+{
+  gst_adapter_clear (self->adapter);
+  gst_segment_init (&self->segment, GST_FORMAT_TIME);
+  self->chunk_start = 0;
 }
 
 static void
@@ -268,8 +295,8 @@ ptp_whisper_stop (PtSpeechRecognizer *recognizer)
   g_clear_signal_handler (&self->sample_handler, self->appsink);
   g_clear_signal_handler (&self->eos_handler, self->appsink);
 
-  self->buffer_index = 0;
-  self->chunk_start = 0;
+  /* Don't touch the adapter here: a new-sample callback might still be
+   * running in the streaming thread. It is reset on start. */
 
   self->busy = FALSE;
   g_object_notify_by_pspec (G_OBJECT (self),
@@ -312,6 +339,7 @@ ptp_whisper_start (PtSpeechRecognizer *recognizer)
   if (self->multilingual_model)
     self->wparams.language = whisper_lang_str (adw_combo_row_get_selected (ADW_COMBO_ROW (self->lang_switcher)));
 
+  ptp_whisper_reset (self);
   self->sample_handler = g_signal_connect (self->appsink, "new-sample", G_CALLBACK (new_sample_cb), self);
   self->eos_handler = g_signal_connect (self->appsink, "eos", G_CALLBACK (eos_cb), self);
 
@@ -339,7 +367,7 @@ ptp_whisper_load (PtSpeechRecognizer  *recognizer,
   self->options_group = g_object_ref (options_group);
   self->appsink = pt_player_get_appsink (player);
   caps = gst_caps_new_simple ("audio/x-raw",
-                              "format", G_TYPE_STRING, GST_AUDIO_NE (S16),
+                              "format", G_TYPE_STRING, GST_AUDIO_NE (F32),
                               "channels", G_TYPE_INT, 1,
                               "rate", G_TYPE_INT, 16000, NULL);
   g_object_set (self->appsink, "caps", caps, NULL);
@@ -414,7 +442,7 @@ ptp_whisper_finalize (GObject *object)
 
   g_free (self->speech_model_path);
   whisper_free (self->whisper_ctx);
-  g_free (self->buffer);
+  g_object_unref (self->adapter);
   g_free (self->language);
 
   G_OBJECT_CLASS (ptp_whisper_parent_class)->finalize (object);
@@ -486,7 +514,8 @@ ptp_whisper_init (PtpWhisper *self)
 {
   self->model_loaded = FALSE;
   self->busy = FALSE;
-  self->buffer = g_new0 (float, BUFFER_ELEMENTS);
+  self->adapter = gst_adapter_new ();
+  gst_segment_init (&self->segment, GST_FORMAT_TIME);
   ggml_backend_load_all ();
 }
 
