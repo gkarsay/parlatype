@@ -430,8 +430,7 @@ css_parsing_error (GtkCssProvider *self,
                    GError         *error,
                    gpointer        user_data)
 {
-  g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_CRITICAL,
-                    "MESSAGE", "CSS error: %s\n", error->message);
+  g_critical ("CSS error: %s\n", error->message);
 }
 
 static void
@@ -478,8 +477,7 @@ delete_range_cb (GtkTextBuffer     *buffer,
                 {
                   g_object_notify_by_pspec (G_OBJECT (self), properties[PROP_HAS_TIMESTAMPS]);
                 }
-              g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                                "MESSAGE", "timestamp removed, total: %d", g_queue_get_length (&self->timestamps));
+              g_debug ("timestamp removed, total: %d", g_queue_get_length (&self->timestamps));
             }
         }
       check_me = TRUE;
@@ -499,8 +497,7 @@ insert_timestamp_button_cb (GObject            *object,
   gtk_text_view_add_child_at_anchor (GTK_TEXT_VIEW (self), child, anchor);
   g_signal_connect (child, "clicked", G_CALLBACK (timestamp_clicked), self);
   g_queue_push_head (&self->timestamps, child);
-  g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                    "MESSAGE", "timestamp added, total: %d", g_queue_get_length (&self->timestamps));
+  g_debug ("timestamp added, total: %d", g_queue_get_length (&self->timestamps));
   if (g_queue_get_length (&self->timestamps) == 1)
     {
       g_object_notify_by_pspec (G_OBJECT (self), properties[PROP_HAS_TIMESTAMPS]);
@@ -557,8 +554,7 @@ pt_text_view_insert_current_timestamp (PtTextView *self)
   g_return_if_fail (PT_IS_TEXT_VIEW (self));
 
   timestamp = pt_player_get_timestamp (self->player);
-  g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                    "MESSAGE", "timestamp to insert: %d", timestamp);
+  g_debug ("timestamp to insert: %d", timestamp);
   if (timestamp == -1)
     return;
 

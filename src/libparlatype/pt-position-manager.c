@@ -82,14 +82,12 @@ pt_position_manager_save (PtPositionManager *self,
        * possible, e.g. in sandboxed environments, containers etc.
        * Use G_LOG_LEVEL_INFO because other log levels go to stderr
        * and might result in failed tests. */
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_INFO, "MESSAGE",
-                        "Position not saved: %s", error->message);
+      g_info ("Position not saved: %s", error->message);
       g_error_free (error);
     }
   else
     {
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_INFO,
-                        "MESSAGE", "Position saved");
+      g_info ("Position saved");
     }
 
   g_object_unref (info);
@@ -122,8 +120,7 @@ pt_position_manager_load (PtPositionManager *self,
                             G_FILE_QUERY_INFO_NONE, NULL, &error);
   if (error)
     {
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_WARNING, "MESSAGE",
-                        "Metadata not retrieved: %s", error->message);
+      g_warning ("Metadata not retrieved: %s", error->message);
       g_error_free (error);
       return 0;
     }
@@ -136,10 +133,7 @@ pt_position_manager_load (PtPositionManager *self,
 
       if (pos > 0)
         {
-          g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_INFO,
-                            "MESSAGE", "Metadata: last known "
-                                       "position %" G_GINT64_FORMAT " ms",
-                            pos);
+          g_info ("Metadata: last known position %" G_GINT64_FORMAT " ms", pos);
         }
     }
 

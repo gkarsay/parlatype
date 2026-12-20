@@ -821,8 +821,7 @@ pt_waveviewer_set_pps (PtWaveviewer *self,
   get_anchor_point (self);
   if (!pt_waveloader_resize (self->loader, self->pps, &error))
     {
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_CRITICAL,
-                        "MESSAGE", "%s", error->message);
+      g_critical ("%s", error->message);
       g_clear_error (&error);
       return;
     }

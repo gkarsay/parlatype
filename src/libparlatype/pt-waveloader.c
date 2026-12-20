@@ -223,9 +223,7 @@ new_sample_cb (GstAppSink *sink,
       if (self->lowres_index + pps * 2 + 1 > self->lowres->len)
         {
           g_array_set_size (self->lowres, self->lowres_index + pps * 2 + 2);
-          g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                            "MESSAGE", "lowres->len resized in new_sample_cb: %d",
-                            self->lowres_index + pps * 2 + 2);
+          g_debug ("lowres->len resized in new_sample_cb: %d", self->lowres_index + pps * 2 + 2);
         }
       convert_one_second (self->hires,
                           self->lowres,
@@ -334,9 +332,8 @@ check_progress (GTask *task)
       if (self->lowres->len != new_size)
         {
           g_array_set_size (self->lowres, new_size);
-          g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                            "MESSAGE", "Duration changed signal: %" GST_TIME_FORMAT " lowres resized to len %d",
-                            GST_TIME_ARGS (self->duration), new_size);
+          g_debug ("Duration changed signal: %" GST_TIME_FORMAT " lowres resized to len %d",
+                   GST_TIME_ARGS (self->duration), new_size);
           g_signal_emit_by_name (self, "array-size-changed");
         }
     }
@@ -374,10 +371,8 @@ bus_handler (GstBus     *bus,
         /* Error is returned. Log the message here at level DEBUG,
            as higher levels will abort tests. */
 
-        g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                          "MESSAGE", "Error from element %s: %s", GST_OBJECT_NAME (msg->src), error->message);
-        g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                          "MESSAGE", "Debugging info: %s", (debug) ? debug : "none");
+        g_debug ("Error from element %s: %s", GST_OBJECT_NAME (msg->src), error->message);
+        g_debug ("Debugging info: %s", (debug) ? debug : "none");
         g_free (debug);
         self->bus_watch_id = 0;
         g_task_return_error (task, error);
@@ -407,9 +402,8 @@ bus_handler (GstBus     *bus,
             GST_WARNING ("getting sample duration failed");
           }
 
-        g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                          "MESSAGE", "Sample decoded: hires->len=%d, lowres->len=%d, pps=%d, duration=%" GST_TIME_FORMAT,
-                          self->hires->len, self->lowres->len, self->pps, GST_TIME_ARGS (self->duration));
+        g_debug ("Sample decoded: hires->len=%d, lowres->len=%d, pps=%d, duration=%" GST_TIME_FORMAT,
+                 self->hires->len, self->lowres->len, self->pps, GST_TIME_ARGS (self->duration));
 
         g_clear_handle_id (&self->progress_timeout, g_source_remove);
         self->bus_watch_id = 0;
@@ -422,9 +416,8 @@ bus_handler (GstBus     *bus,
         gst_element_query_duration (self->pipeline, GST_FORMAT_TIME, &self->duration);
         new_size = self->duration / 1000000000 * self->pps * 2;
         g_array_set_size (self->lowres, new_size);
-        g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                          "MESSAGE", "Duration changed signal: %" GST_TIME_FORMAT " lowres resized to len %d",
-                          GST_TIME_ARGS (self->duration), new_size);
+        g_debug ("Duration changed signal: %" GST_TIME_FORMAT " lowres resized to len %d",
+                 GST_TIME_ARGS (self->duration), new_size);
         g_signal_emit_by_name (self, "array-size-changed");
         break;
       }
@@ -621,20 +614,12 @@ pt_waveloader_resize_real (GTask        *task,
                           pps);
     }
 
-  g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                    "MESSAGE", "hires->len: %d", self->hires->len);
-  g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                    "MESSAGE", "Array size: %" G_GINT64_FORMAT " ",
-                    lowres_len);
-  g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                    "MESSAGE", "samples: %" G_GINT64_FORMAT " ",
-                    lowres_len / 2);
-  g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                    "MESSAGE", "pixels per sec: %d", pps);
-  g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                    "MESSAGE", "index_in: %d", index_in);
-  g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                    "MESSAGE", "index_out: %d", index_out);
+  g_debug ("hires->len: %d", self->hires->len);
+  g_debug ("Array size: %u", lowres_len);
+  g_debug ("samples: %u", lowres_len / 2);
+  g_debug ("pixels per sec: %d", pps);
+  g_debug ("index_in: %d", index_in);
+  g_debug ("index_out: %d", index_out);
 
   g_task_return_boolean (task, result);
 }
@@ -804,8 +789,7 @@ pt_waveloader_init (PtWaveloader *self)
   gst_init_check (NULL, NULL, &gst_error);
   if (gst_error)
     {
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_ERROR,
-                        "MESSAGE", "PtWaveloader failed to init GStreamer: %s", gst_error->message);
+      g_error ("PtWaveloader failed to init GStreamer: %s", gst_error->message);
       g_clear_error (&gst_error);
     }
 

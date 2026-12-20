@@ -26,6 +26,7 @@ pluginsdir = join_paths(pkglibdir, 'plugins')
 compiler = meson.get_compiler('c')
 
 add_project_arguments('-DLOCALEDIR="@0@"'.format(localedir),
+                      '-DG_LOG_USE_STRUCTURED',
                       '-Werror=shadow',
                       '-Wdeclaration-after-statement',
                       '-Wno-cast-function-type',

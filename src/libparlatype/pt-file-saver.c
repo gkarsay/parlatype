@@ -47,8 +47,7 @@
 #define LOG_WRITER_ERROR                                                \
   if (rc < 0)                                                           \
     {                                                                   \
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_CRITICAL,             \
-                        "MESSAGE", "xmlwriter error: %s", G_STRLOC);    \
+      g_critical ("xmlwriter error: %s", G_STRLOC);                     \
       g_task_return_new_error (task, G_FILE_ERROR, G_FILE_ERROR_FAILED, \
                                _ ("Error saving document."));           \
       return;                                                           \

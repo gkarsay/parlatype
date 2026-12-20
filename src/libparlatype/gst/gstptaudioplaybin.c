@@ -113,20 +113,16 @@ gst_pt_audio_play_bin_constructed (GObject *object)
 
   g_object_set (self->audiosink, "enable-last-sample", TRUE, NULL);
 
-  g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_INFO,
-                    "MESSAGE", "Audio sink is %s", sink_factoryname);
+  g_info ("Audio sink is %s", sink_factoryname);
 
-  g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                    "MESSAGE", "Audio sink implements stream volume: %s",
-                    GST_IS_STREAM_VOLUME (self->audiosink) ? "yes" : "no");
+  g_debug ("Audio sink implements stream volume: %s", GST_IS_STREAM_VOLUME (self->audiosink) ? "yes" : "no");
 
   gst_bin_add_many (GST_BIN (self),
                     queue, capsfilter, self->audiosink, NULL);
 
   if (!gst_element_link_many (queue, capsfilter, self->audiosink, NULL))
     {
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_CRITICAL,
-                        "MESSAGE", "ptaudioplaybin: elements not linked");
+      g_critical ("ptaudioplaybin: elements not linked");
     }
 
   /* create ghost pad for audiosink */

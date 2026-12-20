@@ -267,8 +267,7 @@ pt_asr_manager_plugin_is_available (PtAsrManager *self,
 
   if (!success)
     {
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                        "MESSAGE", "Plugin %s not available for %s", plugin_name, pt_config_get_path (config));
+      g_debug ("Plugin %s not available for %s", plugin_name, pt_config_get_path (config));
     }
 
   return success;
@@ -390,8 +389,7 @@ pt_asr_manager_init (PtAsrManager *self)
       PeasPluginInfo *plugin_info = g_list_model_get_item (G_LIST_MODEL (self->engine), i);
       const char     *module_name = peas_plugin_info_get_module_name (plugin_info);
       const char     *category = peas_plugin_info_get_external_data (plugin_info, "Category");
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_INFO,
-                        "MESSAGE", "Found plugin %s in category %s", module_name, category);
+      g_info ("Found plugin %s in category %s", module_name, category);
 
       if (!self->have_asr && g_strcmp0 (category, "asr") == 0)
         {

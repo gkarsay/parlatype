@@ -90,8 +90,7 @@ gst_pt_audio_asr_bin_init (GstPtAudioAsrBin *self)
   gst_bin_add_many (GST_BIN (self), queue, audioconvert, audioresample, self->appsink, NULL);
   if (!gst_element_link_many (queue, audioconvert, audioresample, self->appsink, NULL))
     {
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_CRITICAL,
-                        "MESSAGE", "ptaudioasrbin: elements not linked");
+      g_critical ("ptaudioasrbin: elements not linked");
     }
 
   /* create ghost pad for audiosink */

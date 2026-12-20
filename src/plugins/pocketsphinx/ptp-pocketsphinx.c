@@ -336,8 +336,7 @@ ptp_pocketsphinx_load (PtSpeechRecognizer  *recognizer,
   adw_combo_row_set_model (ADW_COMBO_ROW (self->lang_switcher), G_LIST_MODEL (lang_list));
   g_object_unref (lang_list);
 
-  g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                    "MESSAGE", "plugin pocketsphinx loaded");
+  g_debug ("plugin pocketsphinx loaded");
 }
 
 static void
@@ -355,8 +354,7 @@ ptp_pocketsphinx_unload (PtSpeechRecognizer *recognizer)
 
   g_clear_object (&self->options_group);
 
-  g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                    "MESSAGE", "plugin pocketsphinx unloaded");
+  g_debug ("plugin pocketsphinx unloaded");
 }
 
 static void

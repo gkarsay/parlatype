@@ -79,8 +79,7 @@ pt_timestamp_button_set_timestamp (PtTimestampButton *self,
 
   self->timestamp = timestamp;
   label = pt_timestamp_to_string (self->timestamp, -1, PT_PRECISION_SECOND_10TH);
-  g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                    "MESSAGE", "label: »%s«", label);
+  g_debug ("label: »%s«", label);
   gtk_button_set_label (GTK_BUTTON (self), label);
   g_free (label);
 }

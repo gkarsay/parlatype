@@ -128,8 +128,7 @@ pt_config_save (PtConfig *self)
 
   if (error)
     {
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_WARNING,
-                        "MESSAGE", "Keyfile not saved: %s", error->message);
+      g_warning ("Keyfile not saved: %s", error->message);
       g_error_free (error);
     }
 
@@ -209,17 +208,14 @@ pt_config_get_value (PtConfig   *self,
           g_value_set_boolean (&result, boolean);
           break;
         default:
-          g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                            "MESSAGE", "G_TYPE \"%s\" not handled", g_type_name (type));
+          g_debug ("G_TYPE \"%s\" not handled", g_type_name (type));
           g_assert_not_reached ();
         }
     }
 
   if (error)
     {
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                        "MESSAGE", "Keyfile value \"%s\" not retrieved: %s",
-                        key, error->message);
+      g_debug ("Keyfile value \"%s\" not retrieved: %s", key, error->message);
       g_error_free (error);
     }
 
@@ -239,9 +235,7 @@ pt_config_get_string (PtConfig   *self,
 
   if (error)
     {
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                        "MESSAGE", "Keyfile value not retrieved: %s",
-                        error->message);
+      g_debug ("Keyfile value not retrieved: %s", error->message);
       g_error_free (error);
     }
 
@@ -597,8 +591,7 @@ pt_config_set_property_on_object (PtConfig   *self,
       return FALSE;
     }
 
-  g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                    "MESSAGE", "pt-config.c: apply config key \"%s\"", property_name);
+  g_debug ("apply config key \"%s\"", property_name);
   g_object_set_property (object, property_name, &value);
   g_value_unset (&value);
   return TRUE;
@@ -1068,16 +1061,14 @@ is_valid (PtConfig *self)
     {
       if (!g_key_file_has_group (self->keyfile, groups[i]))
         {
-          g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                            "MESSAGE", "Config is missing group \"%s\" in %s", groups[i], self->path);
+          g_debug ("Config is missing group \"%s\" in %s", groups[i], self->path);
           return FALSE;
         }
     }
 
   if (!pt_config_version_is_valid (self))
     {
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                        "MESSAGE", "Config version not valid in %s", self->path);
+      g_debug ("Config version not valid in %s", self->path);
       return FALSE;
     }
 
@@ -1085,8 +1076,7 @@ is_valid (PtConfig *self)
     {
       if (!g_key_file_has_key (self->keyfile, "Model", model_keys[i], NULL))
         {
-          g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                            "MESSAGE", "Config is missing key \"%s\" in %s", model_keys[i], self->path);
+          g_debug ("Config is missing key \"%s\" in %s", model_keys[i], self->path);
           return FALSE;
         }
     }
@@ -1095,8 +1085,7 @@ is_valid (PtConfig *self)
     {
       if (key_is_empty (self, mandatory[i]))
         {
-          g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                            "MESSAGE", "Config key \"%s\" is empty in %s", mandatory[i], self->path);
+          g_debug ("Config key \"%s\" is empty in %s", mandatory[i], self->path);
           return FALSE;
         }
     }
@@ -1106,8 +1095,7 @@ is_valid (PtConfig *self)
 
   if (!parameters || parameters[0] == NULL)
     {
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                        "MESSAGE", "Config is missing parameters in group \"Files\" in %s", self->path);
+      g_debug ("Config is missing parameters in group \"Files\" in %s", self->path);
       g_strfreev (parameters);
       return FALSE;
     }
@@ -1128,8 +1116,7 @@ pt_config_verify_install (PtConfig *self)
 
   if (!g_file_test (self->base_folder, G_FILE_TEST_IS_DIR))
     {
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_INFO,
-                        "MESSAGE", "Base folder \"%s\" not found for %s", self->base_folder, self->path);
+      g_info ("Base folder \"%s\" not found for %s", self->base_folder, self->path);
       return FALSE;
     }
 
@@ -1141,8 +1128,7 @@ pt_config_verify_install (PtConfig *self)
       value = pt_config_get_value (self, "Files", keys[i], G_TYPE_NONE);
       result = g_file_test (g_value_get_string (&value), G_FILE_TEST_EXISTS);
       if (!result)
-        g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_INFO,
-                          "MESSAGE", "File \"%s\" not found", g_value_get_string (&value));
+        g_info ("File \"%s\" not found", g_value_get_string (&value));
       g_value_unset (&value);
       if (!result)
         break;
@@ -1214,10 +1200,7 @@ pt_config_constructed (GObject *object)
 
   if (!loaded)
     {
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_INFO,
-                        "MESSAGE", "Key file \"%s\" not loaded: %s",
-                        self->path,
-                        error->message);
+      g_info ("Key file \"%s\" not loaded: %s", self->path, error->message);
       g_error_free (error);
     }
 

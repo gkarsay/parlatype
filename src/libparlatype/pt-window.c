@@ -669,8 +669,7 @@ player_state_changed_cb (PtPlayer   *player,
   gboolean    ready;
 
   player_state = pt_player_get_state (player);
-  g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                    "MESSAGE", "player state changed: %s", pt_state_get_name (player_state));
+  g_debug ("player state changed: %s", pt_state_get_name (player_state));
 
   ready = player_state >= PT_STATE_PAUSED;
 
@@ -1016,8 +1015,7 @@ on_extension_added (PeasExtensionSet *set,
                     gpointer          user_data)
 {
   PtWindow *self = PT_WINDOW (user_data);
-  g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                    "MESSAGE", "Added PtWindowAddin extension for plugin %s", peas_plugin_info_get_module_name (info));
+  g_debug ("Added PtWindowAddin extension for plugin %s", peas_plugin_info_get_module_name (info));
   pt_window_addin_load (plugin, self);
 }
 
@@ -1027,8 +1025,7 @@ on_extension_removed (PeasExtensionSet *set,
                       PtWindowAddin    *plugin,
                       gpointer          user_data)
 {
-  g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                    "MESSAGE", "Removed PtWindowAddin extension for plugin %s", peas_plugin_info_get_module_name (info));
+  g_debug ("Removed PtWindowAddin extension for plugin %s", peas_plugin_info_get_module_name (info));
   pt_window_addin_unload (plugin);
 }
 

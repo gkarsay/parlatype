@@ -137,14 +137,12 @@ set_active (PtConfigList *self,
         }
       self->active = g_object_ref (config);
       _pt_config_set_active (config, TRUE);
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                        "MESSAGE", "config found: »%s«", pt_config_get_path (config));
+      g_debug ("config found: »%s«", pt_config_get_path (config));
       return TRUE;
     }
   else
     {
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                        "MESSAGE", "config not usable: »%s«", pt_config_get_path (config));
+      g_debug ("config not usable: »%s«", pt_config_get_path (config));
       return FALSE;
     }
 }
@@ -304,13 +302,11 @@ file_list_loading_cb (GObject    *object,
                 }
               g_list_store_append (self->store, config);
               n_added++;
-              g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                                "MESSAGE", "PtConfigList new file: %s", path);
+              g_debug ("PtConfigList new file: %s", path);
             }
           else
             {
-              g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                                "MESSAGE", "PtConfigList file invalid: %s", path);
+              g_debug ("PtConfigList file invalid: %s", path);
             }
           g_object_unref (config);
         }
@@ -334,8 +330,7 @@ file_list_error_cb (GObject    *object,
   error = gtk_directory_list_get_error (self->file_list);
   if (error != NULL)
     {
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_WARNING,
-                        "MESSAGE", "%s", error->message);
+      g_warning ("%s", error->message);
     }
 }
 
@@ -500,8 +495,7 @@ pt_config_list_set_active (PtConfigList *self,
     {
       const char *path = pt_config_get_path (config);
       g_settings_set_string (self->settings, "asr-config", path);
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                        "MESSAGE", "asr-config set to %s", path);
+      g_debug ("asr-config set to %s", path);
       return TRUE;
     }
 
@@ -591,8 +585,7 @@ pt_config_list_init (PtConfigList *self)
                                     PACKAGE_NAME, NULL);
   self->config_folder = g_file_new_for_path (self->config_path);
 
-  g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                    "MESSAGE", "config dir: %s", self->config_path);
+  g_debug ("config dir: %s", self->config_path);
 
   self->store = g_list_store_new (PT_TYPE_CONFIG);
   self->settings = g_settings_new (APP_ID);

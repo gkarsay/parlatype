@@ -108,8 +108,7 @@ ptp_whisper_get_segment_text (PtpWhisper *self)
   int64_t   t0;
 
   const int n_segments = whisper_full_n_segments (self->whisper_ctx);
-  g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                    "MESSAGE", "processing %d segments", n_segments);
+  g_debug ("processing %d segments", n_segments);
   for (int i = 0; i < n_segments; ++i)
     {
       const char *text = whisper_full_get_segment_text (self->whisper_ctx, i);
@@ -132,8 +131,7 @@ ptp_whisper_finalize_utt (PtpWhisper *self)
 {
   if (whisper_full_parallel (self->whisper_ctx, self->wparams, self->buffer, self->buffer_index, 1) != 0)
     {
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_CRITICAL,
-                        "MESSAGE", "failed to process audio");
+      g_critical ("failed to process audio");
       return;
     }
   ptp_whisper_get_segment_text (self);
@@ -162,8 +160,7 @@ new_sample_cb (GstAppSink *sink,
     {
       if (whisper_full (self->whisper_ctx, self->wparams, self->buffer, self->buffer_index) != 0)
         {
-          g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_CRITICAL,
-                            "MESSAGE", "failed to process audio");
+          g_critical ("failed to process audio");
           gst_buffer_unmap (buffer, &info);
           gst_sample_unref (sample);
           return GST_FLOW_ERROR;
@@ -300,8 +297,7 @@ ptp_whisper_load (PtSpeechRecognizer  *recognizer,
   adw_combo_row_set_model (ADW_COMBO_ROW (self->lang_switcher), G_LIST_MODEL (lang_list));
   g_object_unref (lang_list);
 
-  g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                    "MESSAGE", "plugin whisper loaded");
+  g_debug ("plugin whisper loaded");
 }
 
 static void
@@ -319,8 +315,7 @@ ptp_whisper_unload (PtSpeechRecognizer *recognizer)
 
   g_clear_object (&self->options_group);
 
-  g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                    "MESSAGE", "plugin whisper unloaded");
+  g_debug ("plugin whisper unloaded");
 }
 
 static void

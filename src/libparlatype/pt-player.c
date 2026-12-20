@@ -191,8 +191,7 @@ pt_player_seek_internal_locked (PtPlayer *self)
       state_ret = gst_element_set_state (self->play, GST_STATE_PAUSED);
       if (state_ret == GST_STATE_CHANGE_FAILURE)
         {
-          g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_CRITICAL,
-                            "MESSAGE", "Failed to seek");
+          g_critical ("Failed to seek");
           /* on error */
         }
       g_mutex_lock (&self->lock);
@@ -216,17 +215,13 @@ pt_player_seek_internal_locked (PtPlayer *self)
   self->seek_seqnum = gst_event_get_seqnum (seek);
   g_mutex_unlock (&self->lock);
 
-  g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                    "MESSAGE", "Seek to position %" GST_TIME_FORMAT ", stop at %" GST_TIME_FORMAT,
-                    GST_TIME_ARGS (position), GST_TIME_ARGS (stop));
+  g_debug ("Seek to position %" GST_TIME_FORMAT ", stop at %" GST_TIME_FORMAT, GST_TIME_ARGS (position), GST_TIME_ARGS (stop));
 
   ret = gst_element_send_event (self->play, seek);
 
   if (!ret)
     {
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_WARNING,
-                        "MESSAGE", "Failed to seek to %" GST_TIME_FORMAT,
-                        GST_TIME_ARGS (position));
+      g_warning ("Failed to seek to %" GST_TIME_FORMAT, GST_TIME_ARGS (position));
     }
 
   g_mutex_lock (&self->lock);
@@ -259,9 +254,7 @@ pt_player_seek (PtPlayer *self,
         {
           self->seek_source = g_idle_source_new ();
           g_source_set_callback (self->seek_source, (GSourceFunc) pt_player_seek_internal, self, NULL);
-          g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                            "MESSAGE", "Dispatching seek to position %" GST_TIME_FORMAT,
-                            GST_TIME_ARGS (position));
+          g_debug ("Dispatching seek to position %" GST_TIME_FORMAT, GST_TIME_ARGS (position));
           g_source_attach (self->seek_source, NULL);
         }
       else
@@ -269,9 +262,7 @@ pt_player_seek (PtPlayer *self,
           unsigned int delay = (250 * GST_MSECOND - (now - self->last_seek_time)) / GST_MSECOND;
           self->seek_source = g_timeout_source_new (delay);
           g_source_set_callback (self->seek_source, (GSourceFunc) pt_player_seek_internal, self, NULL);
-          g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                            "MESSAGE", "Delaying seek to position %" GST_TIME_FORMAT " by %u milliseconds",
-                            GST_TIME_ARGS (position), delay);
+          g_debug ("Delaying seek to position %" GST_TIME_FORMAT " by %u milliseconds", GST_TIME_ARGS (position), delay);
           g_source_attach (self->seek_source, NULL);
         }
     }
@@ -357,10 +348,7 @@ change_app_state (PtPlayer   *self,
   if (state == self->app_state)
     return;
 
-  g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                    "MESSAGE", "Changing app state from %s to %s",
-                    pt_player_get_state_name (self->app_state),
-                    pt_player_get_state_name (state));
+  g_debug ("Changing app state from %s to %s", pt_player_get_state_name (self->app_state), pt_player_get_state_name (state));
 
   self->app_state = state;
 
@@ -436,21 +424,18 @@ bus_call (GstBus     *bus,
         g_mutex_unlock (&self->lock);
         if (stale)
           {
-            g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG, "MESSAGE",
-                              "Ignoring stale EOS");
+            g_debug ("Ignoring stale EOS");
             break;
           }
       }
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG, "MESSAGE", "EOS");
+      g_debug ("EOS");
       /* Sometimes the current position is not exactly at the end which looks like
        * playback stopped too early or makes the cursor disappear.*/
       gst_element_query_position (self->play, GST_FORMAT_TIME, &pos);
       stop = GST_CLOCK_TIME_IS_VALID (self->segend) ? (gint64) self->segend : self->dur;
       if (pos != stop)
         {
-          g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                            "MESSAGE", "Correcting EOS position: %" G_GINT64_FORMAT " ms",
-                            GST_TIME_AS_MSECONDS (stop - pos));
+          g_debug ("Correcting EOS position: %" G_GINT64_FORMAT " ms", GST_TIME_AS_MSECONDS (stop - pos));
           pt_player_seek (self, stop);
         }
       pt_player_set_mode (self, PT_MODE_PLAYBACK);
@@ -461,8 +446,7 @@ bus_call (GstBus     *bus,
       {
         gint64 dur;
         gst_element_query_duration (self->play, GST_FORMAT_TIME, &dur);
-        g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG, "MESSAGE",
-                          "New duration: %" GST_TIME_FORMAT, GST_TIME_ARGS (dur));
+        g_debug ("New duration: %" GST_TIME_FORMAT, GST_TIME_ARGS (dur));
         self->dur = dur;
         if (GST_CLOCK_TIME_IS_VALID (self->segend) &&
             self->segend > (guint64) dur)
@@ -478,21 +462,16 @@ bus_call (GstBus     *bus,
         if (GST_MESSAGE_SRC (msg) != GST_OBJECT (self->play))
           break;
         gst_message_parse_state_changed (msg, &old_state, &new_state, &pending_state);
-        g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                          "MESSAGE", "state changed, old state: %s", gst_element_state_get_name (old_state));
-        g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                          "MESSAGE", "state changed, new state: %s", gst_element_state_get_name (new_state));
-        g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                          "MESSAGE", "state changed, pending state: %s", gst_element_state_get_name (pending_state));
-        g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                          "MESSAGE", "state changed, seek pending: %s", self->seek_pending ? "yes" : "no");
+        g_debug ("state changed, old state: %s", gst_element_state_get_name (old_state));
+        g_debug ("state changed, new state: %s", gst_element_state_get_name (new_state));
+        g_debug ("state changed, pending state: %s", gst_element_state_get_name (pending_state));
+        g_debug ("state changed, seek pending: %s", self->seek_pending ? "yes" : "no");
 
         self->current_state = new_state;
 
         if (old_state == GST_STATE_READY && new_state == GST_STATE_PAUSED && pending_state == GST_STATE_VOID_PENDING)
           {
-            g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                              "MESSAGE", "Initial PAUSED - pre-rolled");
+            g_debug ("Initial PAUSED - pre-rolled");
           }
 
         if (new_state == GST_STATE_PAUSED && pending_state == GST_STATE_VOID_PENDING)
@@ -503,21 +482,18 @@ bus_call (GstBus     *bus,
                 self->seek_pending = FALSE;
                 if (self->seek_source)
                   {
-                    g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG, "MESSAGE",
-                                      "Seek finished but new seek is pending");
+                    g_debug ("Seek finished but new seek is pending");
                     pt_player_seek_internal_locked (self);
                   }
                 else
                   {
-                    g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG, "MESSAGE",
-                                      "Seek finished");
+                    g_debug ("Seek finished");
                     g_signal_emit_by_name (self, "seek-done");
                   }
               }
             if (self->seek_position != GST_CLOCK_TIME_NONE)
               {
-                g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG, "MESSAGE",
-                                  "Seeking now that we reached PAUSED state");
+                g_debug ("Seeking now that we reached PAUSED state");
                 pt_player_seek_internal_locked (self);
                 g_mutex_unlock (&self->lock);
               }
@@ -530,8 +506,7 @@ bus_call (GstBus     *bus,
                     state_ret = gst_element_set_state (self->play, GST_STATE_PLAYING);
                     if (state_ret == GST_STATE_CHANGE_FAILURE)
                       {
-                        g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_CRITICAL,
-                                          "MESSAGE", "Failed to play");
+                        g_critical ("Failed to play");
                       }
                   }
                 else
@@ -562,8 +537,7 @@ bus_call (GstBus     *bus,
 
             if (seek_done)
               {
-                g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG, "MESSAGE",
-                                  "Seek finished");
+                g_debug ("Seek finished");
                 g_signal_emit_by_name (self, "seek-done");
               }
 
@@ -586,10 +560,8 @@ bus_call (GstBus     *bus,
         /* Error is returned. Log the message here at level DEBUG,
            as higher levels will abort tests. */
 
-        g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_CRITICAL,
-                          "MESSAGE", "Error from element %s: %s", GST_OBJECT_NAME (msg->src), error->message);
-        g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_CRITICAL,
-                          "MESSAGE", "Debugging info: %s", (debug) ? debug : "none");
+        g_critical ("Error from element %s: %s", GST_OBJECT_NAME (msg->src), error->message);
+        g_critical ("Debugging info: %s", (debug) ? debug : "none");
         g_free (debug);
 
         gst_debug_bin_to_dot_file_with_ts (GST_BIN (self->play), GST_DEBUG_GRAPH_SHOW_ALL, "player-error");
@@ -713,8 +685,7 @@ pt_player_open_uri (PtPlayer   *self,
   self->dur = dur;
   self->segstart = 0;
   self->segend = GST_CLOCK_TIME_NONE;
-  g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG, "MESSAGE",
-                    "Initial duration: %" GST_TIME_FORMAT, GST_TIME_ARGS (dur));
+  g_debug ("Initial duration: %" GST_TIME_FORMAT, GST_TIME_ARGS (dur));
 
   metadata_goto_position (self);
   return TRUE;
@@ -810,8 +781,7 @@ pt_player_play (PtPlayer *self)
   self->target_state = GST_STATE_PLAYING;
   if (!gst_element_query_position (self->play, GST_FORMAT_TIME, &pos))
     {
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                        "MESSAGE", "pt_player_play: gst_element_query_position failed");
+      g_debug ("pt_player_play: gst_element_query_position failed");
       gst_element_set_state (self->play, GST_STATE_PLAYING);
       return;
     }
@@ -840,8 +810,7 @@ pt_player_play (PtPlayer *self)
     {
       if ((selection && self->repeat_selection) || (!selection && self->repeat_all))
         {
-          g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                            "MESSAGE", "Seek to start position");
+          g_debug ("Seek to start position");
           pt_player_seek (self, start);
         }
       else
@@ -905,8 +874,7 @@ pt_player_transcribe (PtPlayer *self)
   self->target_state = GST_STATE_PLAYING;
   if (!gst_element_query_position (self->play, GST_FORMAT_TIME, &pos))
     {
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                        "MESSAGE", "pt_player_play: gst_element_query_position failed");
+      g_debug ("pt_player_play: gst_element_query_position failed");
       gst_element_set_state (self->play, GST_STATE_PLAYING);
       return;
     }
@@ -1082,10 +1050,8 @@ pt_player_jump_relative (PtPlayer *self,
     return;
 
   new = pos + GST_MSECOND * milliseconds;
-  g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                    "MESSAGE", "Jump relative: dur = %" GST_TIME_FORMAT, GST_TIME_ARGS (self->dur));
-  g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                    "MESSAGE", "Jump relative: new = %" GST_TIME_FORMAT, GST_TIME_ARGS (new));
+  g_debug ("Jump relative: dur = %" GST_TIME_FORMAT, GST_TIME_ARGS (self->dur));
+  g_debug ("Jump relative: new = %" GST_TIME_FORMAT, GST_TIME_ARGS (new));
 
   if (new > self->dur)
     new = self->dur;
@@ -1206,23 +1172,18 @@ pt_player_jump_to_position (PtPlayer *self,
 
   if (pos < 0)
     {
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                        "MESSAGE", "Jump to position failed: negative value");
+      g_debug ("Jump to position failed: negative value");
       return;
     }
 
   if (pos < self->segstart)
     {
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                        "MESSAGE", "Setting position failed: target %" GST_TIME_FORMAT " before segstart %" GST_TIME_FORMAT,
-                        GST_TIME_ARGS (pos), GST_TIME_ARGS (self->segstart));
+      g_debug ("Setting position failed: target %" GST_TIME_FORMAT " before segstart %" GST_TIME_FORMAT, GST_TIME_ARGS (pos), GST_TIME_ARGS (self->segstart));
       return;
     }
   if (GST_CLOCK_TIME_IS_VALID (self->segend) && (guint64) pos > self->segend)
     {
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                        "MESSAGE", "Setting position failed: target %" GST_TIME_FORMAT " after segend %" GST_TIME_FORMAT,
-                        GST_TIME_ARGS (pos), GST_TIME_ARGS (self->segend));
+      g_debug ("Setting position failed: target %" GST_TIME_FORMAT " after segend %" GST_TIME_FORMAT, GST_TIME_ARGS (pos), GST_TIME_ARGS (self->segend));
       return;
     }
 
@@ -1300,8 +1261,7 @@ pt_player_set_speed (PtPlayer *self,
       return;
     }
   self->speed = speed;
-  g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                    "MESSAGE", "Set speed=%f", speed);
+  g_debug ("Set speed=%f", speed);
   pt_player_set_speed_internal (self);
   g_mutex_unlock (&self->lock);
 
@@ -1610,8 +1570,7 @@ pt_player_get_filename (PtPlayer *self)
 
   if (error)
     {
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_WARNING,
-                        "MESSAGE", "File attributes not retrieved: %s", error->message);
+      g_warning ("File attributes not retrieved: %s", error->message);
       g_error_free (error);
       g_object_unref (file);
       return NULL;

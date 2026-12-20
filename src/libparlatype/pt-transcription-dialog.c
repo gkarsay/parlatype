@@ -71,8 +71,7 @@ load_plugin (PtTranscriptionDialog *self,
 
   if (!pt_asr_manager_load_plugin (self->asr_manager, config, self->options_group, &error))
     {
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_WARNING,
-                        "MESSAGE", "%s", error->message);
+      g_warning ("%s", error->message);
       g_error_free (error);
     }
 }

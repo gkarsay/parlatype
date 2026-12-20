@@ -76,8 +76,7 @@ ptp_test_buttons_load (PtWindowAddin *addin,
 
   GSettings *settings = g_settings_new (APP_ID ".test-buttons");
   char      *test_path = g_settings_get_string (settings, "test-file");
-  g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                    "MESSAGE", "test-file: %s", test_path);
+  g_debug ("test-file: %s", test_path);
   self->test_file = g_file_new_for_path (test_path);
   g_object_unref (settings);
   g_free (test_path);

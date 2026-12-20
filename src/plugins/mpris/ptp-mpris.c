@@ -96,9 +96,7 @@ emit_property_changes (PtpMpris *self, GHashTable *changes, const char *interfac
                                  &error);
   if (error != NULL)
     {
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_WARNING,
-                        "MESSAGE", "Unable to send MPRIS property changes for %s: %s",
-                        interface, error->message);
+      g_warning ("Unable to send MPRIS property changes for %s: %s", interface, error->message);
       g_clear_error (&error);
     }
 }
@@ -267,15 +265,13 @@ handle_result (GDBusMethodInvocation *invocation, gboolean ret, GError *error)
     {
       if (error != NULL)
         {
-          g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                            "MESSAGE", "returning error: %s", error->message);
+          g_debug ("returning error: %s", error->message);
           g_dbus_method_invocation_return_gerror (invocation, error);
           g_error_free (error);
         }
       else
         {
-          g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                            "MESSAGE", "returning unknown error");
+          g_debug ("returning unknown error");
           g_dbus_method_invocation_return_error_literal (invocation,
                                                          G_DBUS_ERROR,
                                                          G_DBUS_ERROR_FAILED,
@@ -682,15 +678,13 @@ media_info_changed_cb (GObject *object, PtpMpris *self)
 static void
 name_acquired_cb (GDBusConnection *connection, const char *name, PtpMpris *self)
 {
-  g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                    "MESSAGE", "successfully acquired dbus name %s", name);
+  g_debug ("successfully acquired dbus name %s", name);
 }
 
 static void
 name_lost_cb (GDBusConnection *connection, const char *name, PtpMpris *self)
 {
-  g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                    "MESSAGE", "lost dbus name %s", name);
+  g_debug ("lost dbus name %s", name);
 }
 
 static void
@@ -709,8 +703,7 @@ ptp_mpris_load (PtWindowAddin *addin,
   self->connection = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, &error);
   if (error != NULL)
     {
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_WARNING,
-                        "MESSAGE", "Unable to connect to D-Bus session bus: %s", error->message);
+      g_warning ("Unable to connect to D-Bus session bus: %s", error->message);
       return;
     }
 
@@ -718,8 +711,7 @@ ptp_mpris_load (PtWindowAddin *addin,
   self->node_info = g_dbus_node_info_new_for_xml (mpris_introspection_xml, &error);
   if (error != NULL)
     {
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_WARNING,
-                        "MESSAGE", "Unable to read MPRIS interface specification: %s", error->message);
+      g_warning ("Unable to read MPRIS interface specification: %s", error->message);
       return;
     }
 
@@ -734,8 +726,7 @@ ptp_mpris_load (PtWindowAddin *addin,
                                                      &error);
   if (error != NULL)
     {
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_WARNING,
-                        "MESSAGE", "Unable to register MPRIS root interface: %s", error->message);
+      g_warning ("Unable to register MPRIS root interface: %s", error->message);
       g_error_free (error);
     }
 
@@ -750,8 +741,7 @@ ptp_mpris_load (PtWindowAddin *addin,
                                                        &error);
   if (error != NULL)
     {
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_WARNING,
-                        "MESSAGE", "Unable to register MPRIS player interface: %s", error->message);
+      g_warning ("Unable to register MPRIS player interface: %s", error->message);
       g_error_free (error);
     }
 

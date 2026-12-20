@@ -407,16 +407,14 @@ pt_app_load_builtin_plugins (PtApp *app)
       const char     *module_name = peas_plugin_info_get_module_name (plugin_info);
       const char     *category = peas_plugin_info_get_external_data (plugin_info, "Category");
       gboolean        asr = (g_strcmp0 (category, "asr") == 0);
-      g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_INFO,
-                        "MESSAGE", "Found plugin %s in category %s", module_name, category);
+      g_info ("Found plugin %s in category %s", module_name, category);
       if (!asr &&
           !peas_plugin_info_is_loaded (plugin_info) &&
           peas_plugin_info_is_builtin (plugin_info))
         {
           if (peas_engine_load_plugin (engine, plugin_info))
             {
-              g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_INFO,
-                                "MESSAGE", "Loaded plugin %s", module_name);
+              g_info ("Loaded plugin %s", module_name);
             }
         }
 
