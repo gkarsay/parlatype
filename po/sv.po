@@ -8,8 +8,9 @@ msgstr ""
 "Project-Id-Version: parlatype\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-13 20:44+0100\n"
-"PO-Revision-Date: 2021-11-28 22:54+0000\n"
-"Last-Translator: Allan Nordhøy <epost@anotheragency.no>\n"
+"PO-Revision-Date: 2026-12-20 21:52+0000\n"
+"Last-Translator: Daniel Nylander "
+"<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/parlatype/"
 "parlatype/sv/>\n"
 "Language: sv\n"
@@ -17,7 +18,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 4.10-dev\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 "X-Launchpad-Export-Date: 2020-05-08 11:32+0000\n"
 
 #: data/parlatype.desktop.in:3 src/libparlatype/pt-app.c:341
@@ -38,78 +39,74 @@ msgstr "Transkribering;"
 #: src/libparlatype/gst/gst-helpers.c:42 src/libparlatype/gst/gst-helpers.c:49
 #, c-format
 msgid "Failed to load plugin “%s”."
-msgstr ""
+msgstr "Det gick inte att läsa in insticksmodulen ”%s”."
 
 #. Button accessibility label
 #: src/libparlatype/resources/audio-controls.ui:54
-#, fuzzy
 msgid "Skip back"
-msgstr "Spola tillbaka 1 sekund"
+msgstr "Hoppa bakåt"
 
 #. Button accessibility label
 #: src/libparlatype/resources/audio-controls.ui:66
-#, fuzzy
 msgid "Play"
-msgstr "Spela _upp"
+msgstr "Spela upp"
 
 #. Button accessibility label
 #: src/libparlatype/resources/audio-controls.ui:80
-#, fuzzy
 msgid "Skip forward"
-msgstr "Spola fram 1 sekund"
+msgstr "Hoppa framåt"
 
 #: src/libparlatype/resources/audio-controls.ui:92
 msgid "Go to Cursor"
-msgstr ""
+msgstr "Gå till markören"
 
 #: src/libparlatype/resources/audio-controls.ui:96
 msgid "Go to…"
-msgstr ""
+msgstr "Gå till…"
 
 #: src/libparlatype/resources/config-view.ui:55
 msgid "General Information"
-msgstr ""
+msgstr "Allmän information"
 
 #: src/libparlatype/resources/config-view.ui:59
-#, fuzzy
 msgid "Display Name"
-msgstr "Utseende"
+msgstr "Visningsnamn"
 
 #: src/libparlatype/resources/config-view.ui:65
 msgid "Language"
-msgstr ""
+msgstr "Språk"
 
 #: src/libparlatype/resources/config-view.ui:73
-#, fuzzy
 msgid "Parlatype Plugin"
-msgstr "Parlatype"
+msgstr "Parlatype-insticksmodul"
 
 #: src/libparlatype/resources/config-view.ui:83
 msgid "Installation"
-msgstr ""
+msgstr "Installation"
 
 #: src/libparlatype/resources/config-view.ui:84
 msgid "How to install this language model."
-msgstr ""
+msgstr "Så här installerar du den här språkmodellen."
 
 #: src/libparlatype/resources/config-view-help.ui:27
-#, fuzzy
 msgid "Available Models"
-msgstr "Alla filer"
+msgstr "Tillgängliga modeller"
 
 #: src/libparlatype/resources/config-view-help.ui:37
 msgid "Download for Local Use"
-msgstr ""
+msgstr "Hämta för lokal användning"
 
 #: src/libparlatype/resources/config-view-help.ui:38
 msgid ""
 "To transcribe speech you have to download a suitable model first. It is then "
 "used locally on your computer, so your data stays private."
 msgstr ""
+"För att transkribera tal måste du först hämta en lämplig modell. Den används "
+"sedan lokalt på din dator, så dina data förblir privata."
 
 #: src/libparlatype/resources/config-view-help.ui:43
 msgid "Consider Size"
-msgstr ""
+msgstr "Tänk på storleken"
 
 #: src/libparlatype/resources/config-view-help.ui:44
 msgid ""
@@ -117,62 +114,64 @@ msgid ""
 "it will need more resources on your computer. Maybe try a smaller model "
 "first."
 msgstr ""
+"Ju större modellen är, desto mer exakt blir transkriberingen. Den kräver "
+"dock mer resurser på datorn. Prova gärna en mindre modell först."
 
 #: src/libparlatype/resources/config-view-help.ui:49
 msgid "Consider Language"
-msgstr ""
+msgstr "Tänk på språket"
 
 #: src/libparlatype/resources/config-view-help.ui:50
 msgid "There are multilingual models or models for a single language."
-msgstr ""
+msgstr "Det finns flerspråkiga modeller och modeller för ett enda språk."
 
 #: src/libparlatype/resources/config-view-help.ui:55
 msgid "Choose From Sidebar"
-msgstr ""
+msgstr "Välj från sidopanelen"
 
 #: src/libparlatype/resources/config-view-help.ui:56
 msgid ""
 "Select a suitable model from the list in the sidebar. The model page "
 "presents relevant information like download size and supported language."
 msgstr ""
+"Välj en lämplig modell i listan i sidopanelen. På modellsidan visas relevant "
+"information, som hämtningsstorlek och språkstöd."
 
 #: src/libparlatype/resources/download-row.ui:19
 msgid "Download Model"
-msgstr ""
+msgstr "Hämta modell"
 
 #: src/libparlatype/resources/editor-theme-selector.ui:22
 msgid "Follow System Style"
-msgstr ""
+msgstr "Följ systemets stil"
 
 #: src/libparlatype/resources/editor-theme-selector.ui:24
 msgid "Follow system style"
-msgstr ""
+msgstr "Följ systemets stil"
 
 #: src/libparlatype/resources/editor-theme-selector.ui:39
 msgid "Light Style"
-msgstr ""
+msgstr "Ljus stil"
 
 #: src/libparlatype/resources/editor-theme-selector.ui:41
 msgid "Light style"
-msgstr ""
+msgstr "Ljus stil"
 
 #: src/libparlatype/resources/editor-theme-selector.ui:57
 msgid "Dark Style"
-msgstr ""
+msgstr "Mörk stil"
 
 #: src/libparlatype/resources/editor-theme-selector.ui:59
 msgid "Dark style"
-msgstr ""
+msgstr "Mörk stil"
 
 #: src/libparlatype/resources/goto-dialog.ui:10
 msgid "Go To…"
-msgstr ""
+msgstr "Gå till…"
 
 #: src/libparlatype/resources/goto-dialog.ui:20
-#, fuzzy
-#| msgid "Go to position:"
 msgid "Go to Position"
-msgstr "Gå till position:"
+msgstr "Gå till position"
 
 #: src/libparlatype/resources/goto-dialog.ui:52
 #: src/libparlatype/pt-save-changes-dialog.c:149
@@ -189,14 +188,12 @@ msgid "Help"
 msgstr "Hjälp"
 
 #: src/libparlatype/resources/model-dialog.ui:40
-#, fuzzy
 msgid "Installed Models"
-msgstr "Alla filer"
+msgstr "Installerade modeller"
 
 #: src/libparlatype/resources/model-dialog.ui:45
-#, fuzzy
 msgid "Not Installed Models"
-msgstr "Alla filer"
+msgstr "Modeller som inte är installerade"
 
 #: src/libparlatype/resources/preferences.ui:5
 #: src/libparlatype/resources/window.ui:284
@@ -213,89 +210,81 @@ msgstr "Utseende"
 
 #: src/libparlatype/resources/preferences.ui:14
 msgid "Change appearance of the waveform and cursor movement."
-msgstr ""
+msgstr "Ändra vågformens utseende och markörens rörelse."
 
 #: src/libparlatype/resources/preferences.ui:17
-#, fuzzy
 msgid "Waveform Detail"
-msgstr "Vågform"
+msgstr "Vågformsdetaljer"
 
 #: src/libparlatype/resources/preferences.ui:18
-#, fuzzy
 msgid "Vertical lines per second"
-msgstr "_Pixlar per sekund:"
+msgstr "Lodräta linjer per sekund"
 
 #: src/libparlatype/resources/preferences.ui:51
-#, fuzzy
 msgid "Show Time Scale"
-msgstr "_Visa tidsskala"
+msgstr "Visa tidsskala"
 
 #: src/libparlatype/resources/preferences.ui:56
 msgid "Cursor Mode"
-msgstr ""
+msgstr "Markörläge"
 
 #: src/libparlatype/resources/preferences.ui:60
-#, fuzzy
 msgid "Fixed Cursor"
-msgstr "_Fast pekare"
+msgstr "Fast markör"
 
 #: src/libparlatype/resources/preferences.ui:61
-#, fuzzy
 msgid "Moving Cursor"
-msgstr "_Rörlig pekare"
+msgstr "Rörlig markör"
 
 #: src/libparlatype/resources/preferences.ui:74
-#, fuzzy
 msgid "Audio Controls"
-msgstr "Kontroller"
+msgstr "Ljudkontroller"
 
 #: src/libparlatype/resources/preferences.ui:78
 msgid "Pause and Skip Buttons"
-msgstr ""
+msgstr "Paus- och hoppknappar"
 
 #: src/libparlatype/resources/preferences.ui:79
 msgid "Set amount of time to skip in seconds."
-msgstr ""
+msgstr "Ange hur många sekunder du vill hoppa."
 
 #: src/libparlatype/resources/preferences.ui:82
 msgid "Rewind on Pause"
-msgstr ""
+msgstr "Spola tillbaka vid paus"
 
 #: src/libparlatype/resources/preferences.ui:83
 msgid "Set to zero to disable this feature"
-msgstr ""
+msgstr "Ange noll för att stänga av funktionen"
 
 #: src/libparlatype/resources/preferences.ui:96
 #: src/libparlatype/resources/shortcuts-dialog.ui:57
-#, fuzzy
 msgid "Skip Back"
-msgstr "Spola tillbaka 1 sekund"
+msgstr "Hoppa bakåt"
 
 #: src/libparlatype/resources/preferences.ui:109
 #: src/libparlatype/resources/shortcuts-dialog.ui:63
-#, fuzzy
 msgid "Skip Forward"
-msgstr "Spola fram 1 sekund"
+msgstr "Hoppa framåt"
 
 #: src/libparlatype/resources/preferences.ui:124
 msgid "Play Button"
-msgstr ""
+msgstr "Uppspelningsknapp"
 
 #: src/libparlatype/resources/preferences.ui:125
 msgid "Change behavior of play button."
-msgstr ""
+msgstr "Ändra uppspelningsknappens beteende."
 
 #: src/libparlatype/resources/preferences.ui:128
 msgid "At End of File Replay File"
-msgstr ""
+msgstr "Spela upp filen igen vid filslut"
 
 #: src/libparlatype/resources/preferences.ui:133
 msgid "At End of Selection Replay Selection"
-msgstr ""
+msgstr "Spela upp markeringen igen när den tar slut"
 
 #: src/libparlatype/resources/prefs-install-row.ui:12
 msgid "Choose folder"
-msgstr ""
+msgstr "Välj mapp"
 
 #: src/libparlatype/resources/shortcuts-dialog.ui:7
 msgid "General"
@@ -309,161 +298,133 @@ msgstr "Öppna ljudfil"
 
 #: src/libparlatype/resources/shortcuts-dialog.ui:16
 msgid "Save File"
-msgstr ""
+msgstr "Spara fil"
 
 #: src/libparlatype/resources/shortcuts-dialog.ui:22
 msgid "Save File As"
-msgstr ""
+msgstr "Spara fil som"
 
 #: src/libparlatype/resources/shortcuts-dialog.ui:28
-#, fuzzy
 msgid "Show/Hide Sidebar"
-msgstr "Visa/dölj åtgärdsmeny"
+msgstr "Visa/dölj sidopanelen"
 
 #: src/libparlatype/resources/shortcuts-dialog.ui:34
 msgid "Open/Close Main Menu"
-msgstr ""
+msgstr "Öppna/stäng huvudmenyn"
 
 #: src/libparlatype/resources/shortcuts-dialog.ui:40
 msgid "Quit"
 msgstr "Avsluta"
 
 #: src/libparlatype/resources/shortcuts-dialog.ui:48
-#, fuzzy
 msgid "Audio"
-msgstr "Ljudfiler"
+msgstr "Ljud"
 
 #: src/libparlatype/resources/shortcuts-dialog.ui:51
 msgid "Play/Pause"
-msgstr ""
+msgstr "Spela upp/pausa"
 
 #: src/libparlatype/resources/shortcuts-dialog.ui:69
 #: src/libparlatype/resources/shortcuts-dialog.ui:104
-#, fuzzy
-#| msgid "Zoom in"
 msgid "Zoom In"
 msgstr "Zooma in"
 
 #: src/libparlatype/resources/shortcuts-dialog.ui:75
 #: src/libparlatype/resources/shortcuts-dialog.ui:110
-#, fuzzy
-#| msgid "Zoom out"
 msgid "Zoom Out"
 msgstr "Zooma ut"
 
 #: src/libparlatype/resources/shortcuts-dialog.ui:81
 #: src/libparlatype/resources/shortcuts-dialog.ui:116
-#, fuzzy
-#| msgid "Zoom out"
 msgid "Zoom to Default"
-msgstr "Zooma ut"
+msgstr "Återställ zoom"
 
 #: src/libparlatype/resources/shortcuts-dialog.ui:87
-#, fuzzy
-#| msgid "Open “Go to” dialog"
 msgid "Open “Go to” Dialog"
-msgstr "Öppna \"Gå till\"-dialog"
+msgstr "Öppna dialogrutan ”Gå till”"
 
 #: src/libparlatype/resources/shortcuts-dialog.ui:95
 msgid "Document"
-msgstr ""
+msgstr "Dokument"
 
 #: src/libparlatype/resources/shortcuts-dialog.ui:98
 #: src/libparlatype/resources/window.ui:193
-#, fuzzy
 msgid "Insert Timestamp"
-msgstr "_Visa tidsskala"
+msgstr "Infoga tidsstämpel"
 
 #: src/libparlatype/resources/shortcuts-dialog.ui:127
-#, fuzzy
-#| msgid "Show keyboard shortcuts"
 msgid "Show Keyboard Shortcuts"
-msgstr "Visa tangentbordsgenvägar"
+msgstr "Visa kortkommandon"
 
 #: src/libparlatype/resources/transcription-dialog.ui:28
 msgid "Model"
-msgstr ""
+msgstr "Modell"
 
 #: src/libparlatype/resources/transcription-dialog.ui:45
-#, fuzzy
-#| msgid "_Cancel"
 msgid "Cancel"
-msgstr "_Avbryt"
+msgstr "Avbryt"
 
 #: src/libparlatype/resources/transcription-dialog.ui:51
-#, fuzzy
-#| msgid "Transcription;"
 msgid "Transcribe"
-msgstr "Transkribering;"
+msgstr "Transkribera"
 
 #. Tooltip for a button which toggles a sidebar
 #: src/libparlatype/resources/window.ui:23
 msgid "Toggle Sidebar"
-msgstr ""
+msgstr "Visa/dölj sidopanelen"
 
 #. Tooltip for a button showing the main menu
 #: src/libparlatype/resources/window.ui:64
 msgid "Main Menu"
-msgstr ""
+msgstr "Huvudmeny"
 
 #: src/libparlatype/resources/window.ui:92
-#, fuzzy
 msgid "Audio File"
-msgstr "Ljudfiler"
+msgstr "Ljudfil"
 
 #: src/libparlatype/resources/window.ui:93
 msgid "Drag in or open an audio file."
-msgstr ""
+msgstr "Dra in eller öppna en ljudfil."
 
 #: src/libparlatype/resources/window.ui:96
 msgid "_Open"
 msgstr "_Öppna"
 
 #: src/libparlatype/resources/window.ui:100
-#, fuzzy
-#| msgid "Open a file"
 msgid "Open a File"
 msgstr "Öppna en fil"
 
 #: src/libparlatype/resources/window.ui:170
-#, fuzzy
-#| msgid "Transcription;"
 msgid "Start Transcription"
-msgstr "Transkribering;"
+msgstr "Starta transkribering"
 
 #: src/libparlatype/resources/window.ui:178
-#, fuzzy
-#| msgid "Transcription;"
 msgid "Stop Transcription"
-msgstr "Transkribering;"
+msgstr "Stoppa transkribering"
 
 #: src/libparlatype/resources/window.ui:186
-#, fuzzy
 msgid "Download Models"
-msgstr "Alla filer"
+msgstr "Hämta modeller"
 
 #: src/libparlatype/resources/window.ui:209
-#, fuzzy
 msgid "Show Timestamps"
-msgstr "_Visa tidsskala"
+msgstr "Visa tidsstämplar"
 
 #: src/libparlatype/resources/window.ui:264
 msgid "Open Document"
-msgstr ""
+msgstr "Öppna dokument"
 
 #: src/libparlatype/resources/window.ui:268
-#, fuzzy
-#| msgid "Open Audio File"
 msgid "Open Audio"
-msgstr "Öppna ljudfil"
+msgstr "Öppna ljud"
 
 #: src/libparlatype/resources/window.ui:274
 msgid "Save"
-msgstr ""
+msgstr "Spara"
 
 #: src/libparlatype/resources/window.ui:278
 msgid "Save As…"
-msgstr ""
+msgstr "Spara som…"
 
 #: src/libparlatype/resources/window.ui:288
 msgid "_Keyboard Shortcuts"
@@ -471,22 +432,20 @@ msgstr "_Tangentbordsgenvägar"
 
 #: src/libparlatype/resources/window.ui:292
 msgid "About Parlatype"
-msgstr ""
+msgstr "Om Parlatype"
 
 #: src/libparlatype/pt-app.c:55
 msgid "Show the application’s version"
-msgstr ""
+msgstr "Visa programmets version"
 
 #. Translators: title of a file dialog which opens files known by Parlatype
 #: src/libparlatype/pt-app.c:132
-#, fuzzy
 msgid "Open Parlatype File"
-msgstr "Öppna en fil"
+msgstr "Öppna Parlatype-fil"
 
 #: src/libparlatype/pt-app.c:338
-#, fuzzy
 msgid "Code From Other Projects"
-msgstr "Med kod från andra projekt:"
+msgstr "Kod från andra projekt"
 
 #: src/libparlatype/pt-app.c:342
 msgid "A basic transcription utility"
@@ -510,26 +469,24 @@ msgstr ""
 
 #. Translators: tooltip for a button
 #: src/libparlatype/pt-audio-controls.c:76
-#, fuzzy, c-format
+#, c-format
 msgid "Skip Back 1 Second"
 msgid_plural "Skip Back %d Seconds"
-msgstr[0] "Spola tillbaka 1 sekund"
-msgstr[1] "Spola tillbaka %d sekunder"
+msgstr[0] "Hoppa bakåt 1 sekund"
+msgstr[1] "Hoppa bakåt %d sekunder"
 
 #. Translators: tooltip for a button
 #: src/libparlatype/pt-audio-controls.c:97
-#, fuzzy, c-format
+#, c-format
 msgid "Skip Forward 1 Second"
 msgid_plural "Skip Forward %d Seconds"
-msgstr[0] "Spola fram 1 sekund"
-msgstr[1] "Spola fram %d sekunder"
+msgstr[0] "Hoppa framåt 1 sekund"
+msgstr[1] "Hoppa framåt %d sekunder"
 
 #. Translators: tooltip for play button
 #: src/libparlatype/pt-audio-controls.c:122
-#, fuzzy
-#| msgid "Start playing"
 msgid "Start Playing"
-msgstr "Spela upp"
+msgstr "Starta uppspelning"
 
 #. Translators: tooltip for pause button
 #: src/libparlatype/pt-audio-controls.c:130
@@ -538,9 +495,7 @@ msgstr "Pausa"
 
 #. Translators: tooltip for pause button
 #: src/libparlatype/pt-audio-controls.c:136
-#, fuzzy, c-format
-#| msgid "Pause and rewind 1 second"
-#| msgid_plural "Pause and rewind %d seconds"
+#, c-format
 msgid "Pause and Rewind 1 Second"
 msgid_plural "Pause and Rewind %d Seconds"
 msgstr[0] "Pausa och spola tillbaka 1 sekund"
@@ -550,95 +505,95 @@ msgstr[1] "Pausa och spola tillbaka %d sekunder"
 #: src/libparlatype/pt-config.c:571
 #, c-format
 msgid "Plugin doesn’t have a parameter “%s”."
-msgstr ""
+msgstr "Insticksmodulen har ingen parameter ”%s”."
 
 #. Translators: %s is replaced with the parameter’s name
 #: src/libparlatype/pt-config.c:581
 #, c-format
 msgid "Parameter “%s” is not writable."
-msgstr ""
+msgstr "Parametern ”%s” är inte skrivbar."
 
 #. Translators: %s is replaced with the parameter’s name
 #: src/libparlatype/pt-config.c:595
 #, c-format
 msgid "Value for parameter “%s” is not valid."
-msgstr ""
+msgstr "Värdet för parametern ”%s” är ogiltigt."
 
 #. Translators: %s is replaced with the plugin’s name
 #: src/libparlatype/pt-config.c:805
 #, c-format
 msgid "The plugin “%s” could not be loaded."
-msgstr ""
+msgstr "Det gick inte att läsa in insticksmodulen ”%s”."
 
 #: src/libparlatype/pt-config.c:1234
 msgid "Multilingual"
-msgstr ""
+msgstr "Flerspråkig"
 
 #. Translators: Fallback label for a download location
 #: src/libparlatype/pt-config-view.c:126
 msgid "Link"
-msgstr ""
+msgstr "Länk"
 
 #. Remaining time to download an item in seconds
 #: src/libparlatype/pt-config-view.c:187
-#, fuzzy, c-format
+#, c-format
 msgid "%d second left"
 msgid_plural "%d seconds left"
-msgstr[0] "sekund"
-msgstr[1] "sekunder"
+msgstr[0] "%d sekund kvar"
+msgstr[1] "%d sekunder kvar"
 
 #. Remaining time to download an item in minutes
 #: src/libparlatype/pt-config-view.c:195
 #, c-format
 msgid "%d minute left"
 msgid_plural "%d minutes left"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%d minut kvar"
+msgstr[1] "%d minuter kvar"
 
 #. Remaining time to download an item in hours
 #: src/libparlatype/pt-config-view.c:203
 #, c-format
 msgid "%d hour left"
 msgid_plural "%d hours left"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%d timme kvar"
+msgstr[1] "%d timmar kvar"
 
 #: src/libparlatype/pt-config-view.c:283
 #: src/libparlatype/pt-prefs-install-row.c:110 src/libparlatype/pt-window.c:104
 msgid "Error"
-msgstr ""
+msgstr "Fel"
 
 #: src/libparlatype/pt-config-view.c:401
 msgid "Publisher"
-msgstr ""
+msgstr "Utgivare"
 
 #: src/libparlatype/pt-config-view.c:406
 msgid "License"
-msgstr ""
+msgstr "Licens"
 
 #: src/libparlatype/pt-config-view.c:415 src/libparlatype/pt-config-view.c:426
 msgid "Download"
-msgstr ""
+msgstr "Hämta"
 
 #: src/libparlatype/pt-file-loader.c:331
 #, c-format
 msgid "Not a regular file"
-msgstr ""
+msgstr "Inte en vanlig fil"
 
 #: src/libparlatype/pt-file-loader.c:343
 #, c-format
 msgid "Error opening file"
-msgstr ""
+msgstr "Fel när filen öppnades"
 
 #: src/libparlatype/pt-file-loader.c:387
 #, c-format
 msgid "Error reading file"
-msgstr ""
+msgstr "Fel när filen lästes"
 
 #. We don’t have meaningful error messages and fail on every error.
 #: src/libparlatype/pt-file-saver.c:53
 msgid "Error saving document."
-msgstr ""
+msgstr "Det gick inte att spara dokumentet."
 
 #. Translators: This is a time format, like "2:05:30" for 2
 #. hours, 5 minutes, and 30 seconds. You may change ":" to
@@ -660,45 +615,47 @@ msgstr[1] "sekunder"
 
 #: src/libparlatype/pt-prefs-install-row.c:69
 msgid "Installed"
-msgstr ""
+msgstr "Installerad"
 
 #: src/libparlatype/pt-prefs-install-row.c:74
 msgid "Not Installed"
-msgstr ""
+msgstr "Inte installerad"
 
 #: src/libparlatype/pt-prefs-install-row.c:75
 msgid "Download files and select model folder."
-msgstr ""
+msgstr "Hämta filer och välj modellmapp."
 
 #: src/libparlatype/pt-prefs-install-row.c:129
 msgid "Model Data Not Found"
-msgstr ""
+msgstr "Modelldata hittades inte"
 
 #: src/libparlatype/pt-prefs-install-row.c:131
 msgid "The chosen folder does not contain data for this configuration."
-msgstr ""
+msgstr "Den valda mappen innehåller inga data för den här konfigurationen."
 
 #: src/libparlatype/pt-prefs-install-row.c:148
 msgid "Select Model Folder"
-msgstr ""
+msgstr "Välj modellmapp"
 
 #: src/libparlatype/pt-save-changes-dialog.c:144
 msgid "Save Changes?"
-msgstr ""
+msgstr "Spara ändringar?"
 
 #: src/libparlatype/pt-save-changes-dialog.c:145
 msgid ""
 "Open documents contain unsaved changes. Changes which are not saved will be "
 "permanently lost."
 msgstr ""
+"Öppna dokument innehåller osparade ändringar. Ändringar som inte sparas går "
+"förlorade permanent."
 
 #: src/libparlatype/pt-save-changes-dialog.c:150
 msgid "_Discard"
-msgstr ""
+msgstr "_Förkasta"
 
 #: src/libparlatype/pt-save-changes-dialog.c:151
 msgid "_Save"
-msgstr ""
+msgstr "_Spara"
 
 #. Translators: This is a time format, like "2:05:30.1" for 2
 #. hours, 5 minutes, 30 seconds, and 1 tenthsecond. You may
@@ -784,42 +741,39 @@ msgstr "%d:%02d.%02d"
 
 #. Translators: label for a file filter showing all files
 #: src/libparlatype/pt-utils.c:54
-#, fuzzy
 msgid "All Files"
 msgstr "Alla filer"
 
 #. Translators: label for a file filter showing only audio files
 #: src/libparlatype/pt-utils.c:59
-#, fuzzy
 msgid "Audio Files"
 msgstr "Ljudfiler"
 
 #. Translators: label for a file filter showing only Parlatype’ own files (extension .pt)
 #: src/libparlatype/pt-utils.c:64
-#, fuzzy
 msgid "Parlatype Files"
-msgstr "Parlatype"
+msgstr "Parlatype-filer"
 
 #. Translators: label for a file filter showing only this kind of documents, available in LibreOffice file dialogs
 #: src/libparlatype/pt-utils.c:69
 msgid "Flat XML ODF Text Documents"
-msgstr ""
+msgstr "Platta XML-ODF-textdokument"
 
 #: src/libparlatype/pt-utils.c:288
 msgid "Save As"
-msgstr ""
+msgstr "Spara som"
 
 #: src/libparlatype/pt-utils.c:296
 msgid "New Document"
-msgstr ""
+msgstr "Nytt dokument"
 
 #: src/libparlatype/pt-waveloader.c:514
 msgid "Waveloader has outstanding operation."
-msgstr ""
+msgstr "Waveloader har en pågående åtgärd."
 
 #: src/libparlatype/pt-waveloader.c:530
 msgid "Failed to setup GStreamer pipeline."
-msgstr ""
+msgstr "Det gick inte att skapa GStreamer-kedjan."
 
 #. Translators: %s is a detailed error message.
 #: src/libparlatype/pt-waveviewer.c:962
@@ -838,23 +792,23 @@ msgstr "Filen hittades inte: %s"
 #: src/libparlatype/pt-window.c:559
 #, c-format
 msgid "“%s” downloaded"
-msgstr ""
+msgstr "”%s” har hämtats"
 
 #. Translators: Title of an error message while downloading an item. %s is replaced with the item’s name.
 #: src/libparlatype/pt-window.c:573
 #, c-format
 msgid "Error Downloading “%s”"
-msgstr ""
+msgstr "Fel vid hämtning av ”%s”"
 
 #: src/plugins/whisper_downloader/whisper_downloader.py:98
 msgid "Checksum doesn’t match"
-msgstr ""
+msgstr "Kontrollsumman stämmer inte"
 
 #. Translators: {} is replaced with a download URL
 #: src/plugins/whisper_downloader/whisper_downloader.py:124
 #, python-brace-format
 msgid "No file name in URL {}."
-msgstr ""
+msgstr "Filnamn saknas i URL:en {}."
 
 #~ msgid "Open a media file"
 #~ msgstr "Öppna mediafil"
