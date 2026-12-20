@@ -73,6 +73,65 @@ static void        pt_speech_recognizer_iface_init (PtSpeechRecognizerInterface 
 
 G_DEFINE_FINAL_TYPE_WITH_CODE (PtpWhisper, ptp_whisper, G_TYPE_OBJECT, G_IMPLEMENT_INTERFACE (PT_TYPE_SPEECH_RECOGNIZER, pt_speech_recognizer_iface_init))
 
+static GMutex   log_lock;
+static GString *log_line = NULL;
+static gboolean log_line_is_error = FALSE;
+
+static void
+log_line_flush (void)
+{
+  if (log_line_is_error)
+    g_warning ("%s", log_line->str);
+  else
+    g_debug ("%s", log_line->str);
+
+  g_string_truncate (log_line, 0);
+}
+
+/* Route whisper.cpp and ggml output to the log: errors as warnings,
+ * everything else as debug messages. Messages may come in several parts
+ * (GGML_LOG_LEVEL_CONT), so collect them until a line is complete. */
+static void
+whisper_log_cb (enum ggml_log_level level,
+                const char         *text,
+                void               *user_data)
+{
+  gsize len;
+
+  if (text == NULL)
+    return;
+
+  g_mutex_lock (&log_lock);
+
+  if (log_line == NULL)
+    log_line = g_string_new (NULL);
+
+  /* Continuations keep the level of the line they continue, a new message
+   * flushes an unfinished line. */
+  if (level != GGML_LOG_LEVEL_CONT || log_line->len == 0)
+    {
+      if (log_line->len > 0)
+        log_line_flush ();
+      log_line_is_error = (level == GGML_LOG_LEVEL_ERROR);
+    }
+
+  if (!log_line_is_error && g_log_writer_default_would_drop (G_LOG_LEVEL_DEBUG, G_LOG_DOMAIN))
+    {
+      g_mutex_unlock (&log_lock);
+      return;
+    }
+
+  g_string_append (log_line, text);
+  len = log_line->len;
+  if (len > 0 && log_line->str[len - 1] == '\n')
+    {
+      g_string_truncate (log_line, len - 1);
+      log_line_flush ();
+    }
+
+  g_mutex_unlock (&log_lock);
+}
+
 static gboolean
 ptp_whisper_load_model (PtpWhisper *self)
 {
@@ -117,7 +176,7 @@ ptp_whisper_get_segment_text (PtpWhisper *self)
           continue;
         }
       t0 = whisper_full_get_segment_t0 (self->whisper_ctx, i);
-      g_print ("%d - %s\n", (int) t0, text);
+      g_debug ("%d - %s", (int) t0, text);
       // pt_text_view_insert_timestamp (self->text_view, (int)t0 * 10);
       data = g_new (TextData, 1);
       data->self = g_object_ref (self);
@@ -417,6 +476,9 @@ ptp_whisper_class_init (PtpWhisperClass *klass)
   G_OBJECT_CLASS (klass)->get_property = ptp_whisper_get_property;
   G_OBJECT_CLASS (klass)->dispose = ptp_whisper_dispose;
   G_OBJECT_CLASS (klass)->finalize = ptp_whisper_finalize;
+
+  whisper_log_set (whisper_log_cb, NULL);
+  ggml_log_set (whisper_log_cb, NULL);
 
   g_object_class_override_property (G_OBJECT_CLASS (klass), PROP_LANGUAGE, "language");
 
