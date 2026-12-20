@@ -40,6 +40,7 @@ struct _PtTextView
   GtkCssProvider       *css_provider;
   int                   font_size;
   PangoFontDescription *font_desc;
+  int                   column_width;
 
   PtPlayer  *player;
   GSettings *settings;
@@ -173,10 +174,32 @@ pt_text_view_update_css (PtTextView *self)
 
   layout = gtk_widget_create_pango_layout (GTK_WIDGET (self), width_string->str);
   pango_layout_get_pixel_extents (layout, &rect, NULL);
+  self->column_width = rect.width;
   gtk_widget_set_size_request (GTK_WIDGET (self), rect.width, -1);
 
   g_string_free (width_string, TRUE);
   g_object_unref (layout);
+}
+
+static void
+pt_text_view_size_allocate (GtkWidget *widget,
+                            int        width,
+                            int        height,
+                            int        baseline)
+{
+  PtTextView *self = PT_TEXT_VIEW (widget);
+  int         margin;
+
+  /* Limit the text to the column width with a right margin instead of
+   * aligning the view to the start. A non-filling scrollable child is
+   * measured for the scrolled window's height, which is less than its
+   * minimum height, and GTK warns about that.
+   * See https://gitlab.gnome.org/GNOME/gtk/-/work_items/7716 */
+  margin = self->column_width > 0 ? MAX (0, width - self->column_width) : 0;
+  if (gtk_text_view_get_right_margin (GTK_TEXT_VIEW (self)) != margin)
+    gtk_text_view_set_right_margin (GTK_TEXT_VIEW (self), margin);
+
+  GTK_WIDGET_CLASS (pt_text_view_parent_class)->size_allocate (widget, width, height, baseline);
 }
 
 static void
@@ -1001,6 +1024,8 @@ pt_text_view_class_init (PtTextViewClass *klass)
   object_class->get_property = pt_text_view_get_property;
   object_class->set_property = pt_text_view_set_property;
   object_class->dispose = pt_text_view_dispose;
+
+  widget_class->size_allocate = pt_text_view_size_allocate;
 
   text_view_class->copy_clipboard = pt_text_view_copy_clipboard;
   text_view_class->cut_clipboard = pt_text_view_cut_clipboard;
