@@ -87,6 +87,7 @@ struct _PtPlayer
 
   GMutex       lock;
   gboolean     seek_pending;
+  guint32      seek_seqnum;
   GstClockTime last_seek_time;
   GSource     *seek_source;
   GstClockTime seek_position;
@@ -177,6 +178,7 @@ pt_player_seek_internal_locked (PtPlayer *self)
   double               speed;
   gint64               stop;
   GstStateChangeReturn state_ret;
+  GstEvent            *seek;
 
   remove_seek_source (self);
 
@@ -203,21 +205,22 @@ pt_player_seek_internal_locked (PtPlayer *self)
   self->seek_pending = TRUE;
   speed = self->speed;
   stop = self->segend;
+
+  seek = gst_event_new_seek (speed,
+                             GST_FORMAT_TIME,
+                             GST_SEEK_FLAG_FLUSH | GST_SEEK_FLAG_ACCURATE,
+                             GST_SEEK_TYPE_SET,
+                             position,
+                             GST_SEEK_TYPE_SET,
+                             stop);
+  self->seek_seqnum = gst_event_get_seqnum (seek);
   g_mutex_unlock (&self->lock);
 
   g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
                     "MESSAGE", "Seek to position %" GST_TIME_FORMAT ", stop at %" GST_TIME_FORMAT,
                     GST_TIME_ARGS (position), GST_TIME_ARGS (stop));
 
-  ret = gst_element_seek (
-      self->play,
-      speed,
-      GST_FORMAT_TIME,
-      GST_SEEK_FLAG_FLUSH | GST_SEEK_FLAG_ACCURATE,
-      GST_SEEK_TYPE_SET,
-      position,
-      GST_SEEK_TYPE_SET,
-      stop);
+  ret = gst_element_send_event (self->play, seek);
 
   if (!ret)
     {
@@ -420,6 +423,24 @@ bus_call (GstBus     *bus,
   switch (GST_MESSAGE_TYPE (msg))
     {
     case GST_MESSAGE_EOS:
+      {
+        gboolean stale;
+
+        /* Bins forward an EOS from their sinks only in PLAYING state. An EOS
+         * reached in PAUSED state (e.g. seeking to the stop position) is
+         * delivered on the next change to PLAYING, even after a flushing seek.
+         * Ignore EOS events created before the last seek. */
+        g_mutex_lock (&self->lock);
+        stale = (self->seek_seqnum != GST_SEQNUM_INVALID &&
+                 (gint32) (gst_message_get_seqnum (msg) - self->seek_seqnum) < 0);
+        g_mutex_unlock (&self->lock);
+        if (stale)
+          {
+            g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG, "MESSAGE",
+                              "Ignoring stale EOS");
+            break;
+          }
+      }
       g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG, "MESSAGE", "EOS");
       /* Sometimes the current position is not exactly at the end which looks like
        * playback stopped too early or makes the cursor disappear.*/
@@ -2348,6 +2369,7 @@ pt_player_init (PtPlayer *self)
   g_mutex_init (&self->lock);
 
   self->seek_pending = FALSE;
+  self->seek_seqnum = GST_SEQNUM_INVALID;
   self->seek_position = GST_CLOCK_TIME_NONE;
   self->last_seek_time = GST_CLOCK_TIME_NONE;
 
