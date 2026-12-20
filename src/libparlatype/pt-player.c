@@ -263,12 +263,11 @@ pt_player_seek (PtPlayer *self,
         }
       else
         {
-          unsigned int delay = 250000 - (now - self->last_seek_time) / 1000;
+          unsigned int delay = (250 * GST_MSECOND - (now - self->last_seek_time)) / GST_MSECOND;
           self->seek_source = g_timeout_source_new (delay);
           g_source_set_callback (self->seek_source, (GSourceFunc) pt_player_seek_internal, self, NULL);
-          g_source_set_callback (self->seek_source, (GSourceFunc) pt_player_seek_internal, self, NULL);
           g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
-                            "MESSAGE", "Delaying seek to position %" GST_TIME_FORMAT "by %u microseconds",
+                            "MESSAGE", "Delaying seek to position %" GST_TIME_FORMAT " by %u milliseconds",
                             GST_TIME_ARGS (position), delay);
           g_source_attach (self->seek_source, NULL);
         }
