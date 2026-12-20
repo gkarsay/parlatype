@@ -217,21 +217,25 @@ player_notify_state_cb (PtPlayer   *player,
   GAction         *play_action;
   GVariant        *action_state;
   PtStateType      state;
+  PtModeType       mode;
+  gboolean         enable;
 
   update_skip_back_tooltip (self);
   update_skip_forward_tooltip (self);
   update_play_button_tooltip (self);
 
   state = pt_player_get_state (self->player);
+  mode = pt_player_get_mode (self->player);
   gtk_widget_set_sensitive (self->volume_button, state >= PT_STATE_PAUSED);
 
-  gtk_widget_action_set_enabled (GTK_WIDGET (self), "audio.skip-back", state >= PT_STATE_PAUSED);
-  gtk_widget_action_set_enabled (GTK_WIDGET (self), "audio.skip-forward", state >= PT_STATE_PAUSED);
+  enable = state >= PT_STATE_PAUSED && mode == PT_MODE_PLAYBACK;
+  gtk_widget_action_set_enabled (GTK_WIDGET (self), "audio.skip-back", enable);
+  gtk_widget_action_set_enabled (GTK_WIDGET (self), "audio.skip-forward", enable);
 
   play_action = g_action_map_lookup_action (G_ACTION_MAP (self->actions), "play");
   g_assert (G_IS_SIMPLE_ACTION (play_action));
-  g_simple_action_set_enabled (G_SIMPLE_ACTION (play_action), state == PT_STATE_PAUSED || state == PT_STATE_PLAYING);
-  action_state = g_variant_new_boolean (state == PT_STATE_PLAYING);
+  g_simple_action_set_enabled (G_SIMPLE_ACTION (play_action), enable);
+  action_state = g_variant_new_boolean (state == PT_STATE_PLAYING && mode == PT_MODE_PLAYBACK);
   g_action_change_state (play_action, action_state);
 }
 
