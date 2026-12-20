@@ -37,6 +37,11 @@ main (int argc, char *argv[])
   bind_textdomain_codeset (PACKAGE_NAME, "UTF-8");
   textdomain (PACKAGE_NAME);
 
+  /* Scrolling a GtkTextView with child widgets (timestamp buttons) is
+   * extremely slow with the GL and Vulkan renderers. Use the cairo renderer
+   * unless the user chose a renderer. */
+  g_setenv ("GSK_RENDERER", "cairo", FALSE);
+
   /* Get option group for girepository, necessary to provide introspection information.
    * Do this early before GSettings schema is loaded because introspection is done
    * in the build phase before gschemas are installed. */
