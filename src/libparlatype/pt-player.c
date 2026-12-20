@@ -695,21 +695,16 @@ pt_player_open_uri (PtPlayer   *self,
 void
 pt_player_pause (PtPlayer *self)
 {
-  GstState previous = self->current_state;
-
   g_return_if_fail (PT_IS_PLAYER (self));
 
   if (pt_player_get_mode (self) == PT_MODE_ASR)
     return;
 
-  if (previous != GST_STATE_PAUSED)
+  if (self->current_state != GST_STATE_PAUSED)
     {
       self->target_state = GST_STATE_PAUSED;
       gst_element_set_state (self->play, GST_STATE_PAUSED);
     }
-
-  if (previous == GST_STATE_PLAYING)
-    g_signal_emit_by_name (self, "play-toggled");
 }
 
 /**
@@ -748,17 +743,6 @@ pt_player_get_pause (PtPlayer *self)
   return self->pause;
 }
 
-static void
-pt_player_play_real (PtPlayer *self)
-{
-  GstState previous;
-
-  previous = self->current_state;
-  gst_element_set_state (self->play, GST_STATE_PLAYING);
-  if (previous == GST_STATE_PAUSED)
-    g_signal_emit_by_name (self, "play-toggled");
-}
-
 /**
  * pt_player_play:
  * @self: a #PtPlayer
@@ -789,7 +773,7 @@ pt_player_play (PtPlayer *self)
     {
       g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
                         "MESSAGE", "pt_player_play: gst_element_query_position failed");
-      pt_player_play_real (self);
+      gst_element_set_state (self->play, GST_STATE_PLAYING);
       return;
     }
 
@@ -828,7 +812,7 @@ pt_player_play (PtPlayer *self)
       /* Change to playing state will be performed on state change in bus_call() */
       return;
     }
-  pt_player_play_real (self);
+  gst_element_set_state (self->play, GST_STATE_PLAYING);
 }
 
 /**
@@ -884,7 +868,7 @@ pt_player_transcribe (PtPlayer *self)
     {
       g_log_structured (G_LOG_DOMAIN, G_LOG_LEVEL_DEBUG,
                         "MESSAGE", "pt_player_play: gst_element_query_position failed");
-      pt_player_play_real (self);
+      gst_element_set_state (self->play, GST_STATE_PLAYING);
       return;
     }
 
@@ -906,7 +890,7 @@ pt_player_transcribe (PtPlayer *self)
       return;
     }
 
-  pt_player_play_real (self);
+  gst_element_set_state (self->play, GST_STATE_PLAYING);
 }
 
 /**
@@ -2409,23 +2393,6 @@ pt_player_class_init (PtPlayerClass *klass)
                 g_cclosure_marshal_VOID__BOXED,
                 G_TYPE_NONE,
                 1, G_TYPE_ERROR);
-
-  /**
-   * PtPlayer::play-toggled:
-   * @self: the player emitting the signal
-   *
-   * The #PtPlayer::play-toggled signal is emitted when the player changed
-   * to pause or play.
-   */
-  g_signal_new ("play-toggled",
-                PT_TYPE_PLAYER,
-                G_SIGNAL_RUN_FIRST,
-                0,
-                NULL,
-                NULL,
-                g_cclosure_marshal_VOID__VOID,
-                G_TYPE_NONE,
-                0);
 
   /**
    * PtPlayer::seek-done:
