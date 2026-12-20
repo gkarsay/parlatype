@@ -97,8 +97,8 @@ pt_asr_manager_start_transcribing (PtAsrManager *self)
   if (!pt_player_set_mode (self->player, PT_MODE_ASR))
     return FALSE;
 
-  pt_player_transcribe (self->player);
   pt_speech_recognizer_start (PT_SPEECH_RECOGNIZER (self->plugin));
+  pt_player_transcribe (self->player);
   return TRUE;
 }
 
