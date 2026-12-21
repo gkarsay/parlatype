@@ -135,7 +135,7 @@ pt_transcription_dialog_constructed (GObject *object)
   adw_combo_row_set_expression (self->model_selector, expression);
   adw_combo_row_set_enable_search (self->model_selector, FALSE);
   adw_combo_row_set_model (self->model_selector, G_LIST_MODEL (self->filtered_list));
-  // gtk_expression_unref (expression);
+  gtk_expression_unref (expression);
 
   /* Select active config */
   n_configs = g_list_model_get_n_items (G_LIST_MODEL (self->filtered_list));
