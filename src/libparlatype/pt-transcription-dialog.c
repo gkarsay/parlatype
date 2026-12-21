@@ -32,6 +32,8 @@
 #include "pt-config-private.h"
 #include "pt-config.h"
 
+#include <glib/gi18n.h>
+
 struct _PtTranscriptionDialog
 {
   AdwWindow parent_instance;
@@ -131,6 +133,16 @@ pt_transcription_dialog_constructed (GObject *object)
   self->filtered_list = gtk_filter_list_model_new (g_object_ref (G_LIST_MODEL (self->config_list)), GTK_FILTER (filter));
   gtk_filter_list_model_set_watch_items (self->filtered_list, FALSE);
 
+  n_configs = g_list_model_get_n_items (G_LIST_MODEL (self->filtered_list));
+  if (n_configs == 0)
+    {
+      /* Actually this shouldn't be possible, just in case ... */
+      g_autoptr (GtkStringList) empty = gtk_string_list_new (NULL);
+      gtk_string_list_append (empty, _ ("No Models Installed"));
+      adw_combo_row_set_model (self->model_selector, G_LIST_MODEL (empty));
+      return;
+    }
+
   expression = gtk_property_expression_new (PT_TYPE_CONFIG, NULL, "name");
   adw_combo_row_set_expression (self->model_selector, expression);
   adw_combo_row_set_enable_search (self->model_selector, FALSE);
@@ -138,9 +150,6 @@ pt_transcription_dialog_constructed (GObject *object)
   gtk_expression_unref (expression);
 
   /* Select active config */
-  n_configs = g_list_model_get_n_items (G_LIST_MODEL (self->filtered_list));
-  // g_return_if_fail (n_configs > 0);
-
   for (unsigned int i = 0; i < n_configs; i++)
     {
       config = g_list_model_get_item (G_LIST_MODEL (self->filtered_list), i);

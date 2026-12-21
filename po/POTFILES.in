@@ -27,6 +27,7 @@ src/libparlatype/pt-preferences.c
 src/libparlatype/pt-prefs-install-row.c
 src/libparlatype/pt-save-changes-dialog.c
 src/libparlatype/pt-timestamp.c
+src/libparlatype/pt-transcription-dialog.c
 src/libparlatype/pt-utils.c
 src/libparlatype/pt-waveloader.c
 src/libparlatype/pt-waveviewer.c
