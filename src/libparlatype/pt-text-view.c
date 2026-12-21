@@ -77,6 +77,19 @@ possible_anchor (gunichar ch,
   return ch == PT_TEXT_UNKNOWN_CHAR;
 }
 
+/* A timestamp button has the focus if the cursor is hidden. Give the focus
+ * back to the text view and show the cursor again. */
+static void
+leave_timestamp_button (PtTextView *self)
+{
+  if (gtk_text_view_get_cursor_visible (GTK_TEXT_VIEW (self)))
+    return;
+
+  gtk_widget_grab_focus (GTK_WIDGET (self));
+  gtk_text_view_set_editable (GTK_TEXT_VIEW (self), TRUE);
+  gtk_text_view_set_cursor_visible (GTK_TEXT_VIEW (self), TRUE);
+}
+
 static gboolean
 key_pressed (GtkEventController *controller,
              unsigned int        keyval,
@@ -106,12 +119,7 @@ key_pressed (GtkEventController *controller,
         }
       else
         {
-          if (!gtk_text_view_get_cursor_visible (GTK_TEXT_VIEW (self)))
-            {
-              gtk_widget_grab_focus (GTK_WIDGET (self));
-              gtk_text_view_set_editable (GTK_TEXT_VIEW (self), TRUE);
-              gtk_text_view_set_cursor_visible (GTK_TEXT_VIEW (self), TRUE);
-            }
+          leave_timestamp_button (self);
         }
       break;
     case GDK_KEY_Right:
@@ -125,13 +133,15 @@ key_pressed (GtkEventController *controller,
         }
       else
         {
-          if (!gtk_text_view_get_cursor_visible (GTK_TEXT_VIEW (self)))
-            {
-              gtk_widget_grab_focus (GTK_WIDGET (self));
-              gtk_text_view_set_editable (GTK_TEXT_VIEW (self), TRUE);
-              gtk_text_view_set_cursor_visible (GTK_TEXT_VIEW (self), TRUE);
-            }
+          leave_timestamp_button (self);
         }
+      break;
+    case GDK_KEY_Up:
+    case GDK_KEY_KP_Up:
+    case GDK_KEY_Down:
+    case GDK_KEY_KP_Down:
+      /* Propagate: the text view moves the cursor up or down */
+      leave_timestamp_button (self);
       break;
 
     default:
