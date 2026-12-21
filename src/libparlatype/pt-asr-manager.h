@@ -24,6 +24,7 @@
 #include <gio/gio.h>
 #include "pt-config.h"
 #include "pt-player.h"
+#include "pt-speech-recognizer.h"
 #include "pt-text-view.h"
 
 G_BEGIN_DECLS
@@ -32,25 +33,27 @@ G_BEGIN_DECLS
 G_DECLARE_FINAL_TYPE (PtAsrManager, pt_asr_manager, PT, ASR_MANAGER, GObject)
 
 
-gboolean      pt_asr_manager_start_transcribing     (PtAsrManager        *self);
+gboolean            pt_asr_manager_start_transcribing    (PtAsrManager        *self);
 
-void          pt_asr_manager_stop_transcribing      (PtAsrManager        *self);
+void                pt_asr_manager_stop_transcribing     (PtAsrManager        *self);
 
-void          pt_asr_manager_unload_plugin          (PtAsrManager        *self);
+void                pt_asr_manager_unload_plugin         (PtAsrManager        *self);
 
-gboolean      pt_asr_manager_load_plugin            (PtAsrManager        *self,
-                                                     PtConfig            *config,
-                                                     AdwPreferencesGroup *options_group,
-                                                     GError             **error);
+gboolean            pt_asr_manager_load_plugin           (PtAsrManager        *self,
+                                                          PtConfig            *config,
+                                                          AdwPreferencesGroup *options_group,
+                                                          GError             **error);
 
-gboolean      pt_asr_manager_plugin_is_available    (PtAsrManager        *self,
-                                                     PtConfig            *config);
+gboolean            pt_asr_manager_plugin_is_available   (PtAsrManager        *self,
+                                                          PtConfig            *config);
 
-gboolean      pt_asr_manager_plugin_loaded          (PtAsrManager        *self);
+gboolean            pt_asr_manager_plugin_loaded         (PtAsrManager        *self);
 
-gboolean      pt_asr_manager_have_asr               (PtAsrManager        *self);
+PtSpeechRecognizer *pt_asr_manager_get_speech_recognizer (PtAsrManager        *self);
 
-PtAsrManager *pt_asr_manager_new                    (PtPlayer            *player,
-                                                     PtTextView          *text_view);
+gboolean            pt_asr_manager_have_asr              (PtAsrManager        *self);
+
+PtAsrManager       *pt_asr_manager_new                   (PtPlayer            *player,
+                                                          PtTextView          *text_view);
 
 G_END_DECLS

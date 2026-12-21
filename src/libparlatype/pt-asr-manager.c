@@ -305,6 +305,23 @@ pt_asr_manager_plugin_loaded (PtAsrManager *self)
   return PT_IS_SPEECH_RECOGNIZER (self->plugin);
 }
 
+/**
+ * pt_asr_manager_get_speech_recognizer:
+ * @self: a `PtAsrManager`
+ *
+ * Gets the currently loaded speech recognizer.
+ *
+ * Returns: (transfer none) (nullable): the speech recognizer or NULL
+ *
+ * Since: 5.0
+ */
+PtSpeechRecognizer *
+pt_asr_manager_get_speech_recognizer (PtAsrManager *self)
+{
+  g_return_val_if_fail (PT_IS_ASR_MANAGER (self), NULL);
+  return self->plugin;
+}
+
 static void
 pt_asr_manager_dispose (GObject *object)
 {
