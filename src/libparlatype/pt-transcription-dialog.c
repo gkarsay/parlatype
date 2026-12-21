@@ -31,8 +31,10 @@
 #include "pt-config-list.h"
 #include "pt-config-private.h"
 #include "pt-config.h"
+#include "pt-transcription-dialog-addin.h"
 
 #include <glib/gi18n.h>
+#include <libpeas.h>
 
 struct _PtTranscriptionDialog
 {
@@ -44,6 +46,8 @@ struct _PtTranscriptionDialog
   PtAsrManager       *asr_manager;
   PtConfigList       *config_list;
   GtkFilterListModel *filtered_list;
+
+  PtTranscriptionDialogAddin *addin; /* addin of the loaded recognizer */
 };
 
 enum
@@ -59,16 +63,56 @@ static GParamSpec *obj_properties[N_PROPERTIES];
 G_DEFINE_FINAL_TYPE (PtTranscriptionDialog, pt_transcription_dialog, ADW_TYPE_WINDOW)
 
 static void
+unload_addin (PtTranscriptionDialog *self)
+{
+  if (self->addin == NULL)
+    return;
+
+  pt_transcription_dialog_addin_unload (self->addin, self);
+  g_clear_object (&self->addin);
+}
+
+static void
+load_addin (PtTranscriptionDialog *self,
+            PtConfig              *config)
+{
+  PeasEngine     *engine = peas_engine_get_default ();
+  PeasPluginInfo *info;
+
+  g_return_if_fail (self->addin == NULL);
+
+  info = peas_engine_get_plugin_info (engine, pt_config_get_plugin (config));
+  if (info == NULL || !peas_engine_provides_extension (engine, info, PT_TYPE_TRANSCRIPTION_DIALOG_ADDIN))
+    return;
+
+  self->addin = PT_TRANSCRIPTION_DIALOG_ADDIN (
+      peas_engine_create_extension (engine, info, PT_TYPE_TRANSCRIPTION_DIALOG_ADDIN, NULL));
+  if (self->addin == NULL)
+    return;
+
+  g_debug ("Added PtTranscriptionDialogAddin for plugin %s", peas_plugin_info_get_module_name (info));
+  pt_transcription_dialog_addin_load (self->addin, self);
+}
+
+static void
 load_plugin (PtTranscriptionDialog *self,
              PtConfig              *config)
 {
   GError *error = NULL;
 
+  /* The addin may refer to the recognizer which is about to be replaced. */
+  unload_addin (self);
+
   if (!pt_asr_manager_load_plugin (self->asr_manager, config, self->options_group, &error))
     {
       g_warning ("%s", error->message);
       g_error_free (error);
+      return;
     }
+
+  /* Addin must be loaded after speech recognizer.
+   * PeasExtensionSet would load it too early. */
+  load_addin (self, config);
 }
 
 static void
@@ -107,6 +151,8 @@ pt_transcription_dialog_dispose (GObject *object)
 {
   PtTranscriptionDialog *self = PT_TRANSCRIPTION_DIALOG (object);
 
+  /* Before disposing the template: the addin removes its rows from options_group. */
+  unload_addin (self);
   gtk_widget_dispose_template (GTK_WIDGET (self), PT_TYPE_TRANSCRIPTION_DIALOG);
   g_clear_object (&self->filtered_list);
   g_clear_object (&self->asr_manager);
@@ -242,6 +288,42 @@ pt_transcription_dialog_class_init (PtTranscriptionDialogClass *klass)
           G_PARAM_WRITABLE | G_PARAM_CONSTRUCT_ONLY | G_PARAM_STATIC_STRINGS);
 
   g_object_class_install_properties (object_class, N_PROPERTIES, obj_properties);
+}
+
+/**
+ * pt_transcription_dialog_get_options_group:
+ * @self: a `PtTranscriptionDialog`
+ *
+ * Gets the group where a [iface@TranscriptionDialogAddin] can add
+ * rows with options for the speech recognizer.
+ *
+ * Returns: (transfer none): the options group
+ *
+ * Since: 5.0
+ */
+AdwPreferencesGroup *
+pt_transcription_dialog_get_options_group (PtTranscriptionDialog *self)
+{
+  g_return_val_if_fail (PT_IS_TRANSCRIPTION_DIALOG (self), NULL);
+  return self->options_group;
+}
+
+/**
+ * pt_transcription_dialog_get_speech_recognizer:
+ * @self: a `PtTranscriptionDialog`
+ *
+ * Gets the currently loaded speech recognizer, e.g. to bind option rows to
+ * its properties.
+ *
+ * Returns: (transfer none) (nullable): the speech recognizer or NULL
+ *
+ * Since: 5.0
+ */
+PtSpeechRecognizer *
+pt_transcription_dialog_get_speech_recognizer (PtTranscriptionDialog *self)
+{
+  g_return_val_if_fail (PT_IS_TRANSCRIPTION_DIALOG (self), NULL);
+  return pt_asr_manager_get_speech_recognizer (self->asr_manager);
 }
 
 /**

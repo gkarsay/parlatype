@@ -29,4 +29,8 @@ G_DECLARE_FINAL_TYPE (PtTranscriptionDialog, pt_transcription_dialog, PT, TRANSC
 PtTranscriptionDialog *pt_transcription_dialog_new             (PtAsrManager *asr_manager,
                                                                 PtConfigList *config_list);
 
+AdwPreferencesGroup   *pt_transcription_dialog_get_options_group     (PtTranscriptionDialog *self);
+
+PtSpeechRecognizer    *pt_transcription_dialog_get_speech_recognizer (PtTranscriptionDialog *self);
+
 G_END_DECLS
