@@ -58,7 +58,15 @@ enum
   LAST_SIGNAL
 };
 
+enum
+{
+  PROP_0,
+  PROP_N_INSTALLED,
+  N_PROPERTIES
+};
+
 static unsigned int signals[LAST_SIGNAL];
+static GParamSpec  *obj_properties[N_PROPERTIES];
 
 static void pt_config_list_iface_init (GListModelInterface *iface);
 
@@ -267,6 +275,16 @@ download_finished_cb (PtConfig *config,
 }
 
 static void
+config_installed_cb (PtConfig   *config,
+                     GParamSpec *pspec,
+                     gpointer    user_data)
+{
+  PtConfigList *self = PT_CONFIG_LIST (user_data);
+
+  g_object_notify_by_pspec (G_OBJECT (self), obj_properties[PROP_N_INSTALLED]);
+}
+
+static void
 file_list_loading_cb (GObject    *object,
                       GParamSpec *pspec,
                       gpointer    user_data)
@@ -296,6 +314,7 @@ file_list_loading_cb (GObject    *object,
             {
               pt_config_list_set_downloadable (self, config);
               g_signal_connect_object (config, "download-finished", G_CALLBACK (download_finished_cb), self, G_CONNECT_DEFAULT);
+              g_signal_connect_object (config, "notify::is-installed", G_CALLBACK (config_installed_cb), self, G_CONNECT_DEFAULT);
               if (pt_config_equal (config, self->active))
                 {
                   _pt_config_set_active (config, TRUE);
@@ -317,6 +336,9 @@ file_list_loading_cb (GObject    *object,
   g_list_store_sort (self->store, sort_configs, self);
 
   g_list_model_items_changed (G_LIST_MODEL (self), 0, 0, n_added);
+
+  if (n_added > 0)
+    g_object_notify_by_pspec (G_OBJECT (self), obj_properties[PROP_N_INSTALLED]);
 }
 
 static void
@@ -575,6 +597,25 @@ pt_config_list_constructed (GObject *object)
 }
 
 static void
+pt_config_list_get_property (GObject     *object,
+                             unsigned int property_id,
+                             GValue      *value,
+                             GParamSpec  *pspec)
+{
+  PtConfigList *self = PT_CONFIG_LIST (object);
+
+  switch (property_id)
+    {
+    case PROP_N_INSTALLED:
+      g_value_set_uint (value, pt_config_list_get_n_installed (self));
+      break;
+    default:
+      G_OBJECT_WARN_INVALID_PROPERTY_ID (object, property_id, pspec);
+      break;
+    }
+}
+
+static void
 pt_config_list_init (PtConfigList *self)
 {
   const char *const *env_langs;
@@ -613,6 +654,7 @@ pt_config_list_class_init (PtConfigListClass *klass)
   object_class->constructed = pt_config_list_constructed;
   object_class->dispose = pt_config_list_dispose;
   object_class->finalize = pt_config_list_finalize;
+  object_class->get_property = pt_config_list_get_property;
 
   /**
    * PtConfigList::error:
@@ -649,6 +691,20 @@ pt_config_list_class_init (PtConfigListClass *klass)
                                                     _pt_cclosure_marshal_VOID__BOXED_STRING,
                                                     G_TYPE_NONE,
                                                     2, G_TYPE_ERROR, G_TYPE_STRING);
+
+  /**
+   * PtConfigList:n-installed:
+   *
+   * The number of installed models. Notified whenever a config is
+   * installed or uninstalled and after the list has been loaded.
+   */
+  obj_properties[PROP_N_INSTALLED] =
+      g_param_spec_uint (
+          "n-installed", NULL, NULL,
+          0, G_MAXUINT, 0,
+          G_PARAM_READABLE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
+
+  g_object_class_install_properties (object_class, N_PROPERTIES, obj_properties);
 }
 
 /**
