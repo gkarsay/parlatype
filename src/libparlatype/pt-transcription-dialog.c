@@ -52,14 +52,7 @@ enum
   N_PROPERTIES
 };
 
-enum
-{
-  START_TRANSCRIPTION,
-  LAST_SIGNAL
-};
-
-static GParamSpec  *obj_properties[N_PROPERTIES];
-static unsigned int signals[LAST_SIGNAL] = { 0 };
+static GParamSpec *obj_properties[N_PROPERTIES];
 
 G_DEFINE_FINAL_TYPE (PtTranscriptionDialog, pt_transcription_dialog, ADW_TYPE_WINDOW)
 
@@ -104,10 +97,7 @@ static void
 transcribe_button_clicked (GtkButton *button,
                            gpointer   user_data)
 {
-  PtTranscriptionDialog *self = PT_TRANSCRIPTION_DIALOG (user_data);
-
-  g_signal_emit_by_name (self, "start-transcription");
-  gtk_window_close (GTK_WINDOW (self));
+  gtk_window_close (GTK_WINDOW (user_data));
 }
 
 static void
@@ -219,23 +209,6 @@ pt_transcription_dialog_class_init (PtTranscriptionDialogClass *klass)
   gtk_widget_class_bind_template_child (widget_class, PtTranscriptionDialog, model_selector);
   gtk_widget_class_bind_template_callback (widget_class, transcribe_button_clicked);
   gtk_widget_class_add_binding_action (widget_class, GDK_KEY_Escape, GDK_NO_MODIFIER_MASK, "window.close", NULL);
-
-  /**
-   * PtTranscriptionDialog::start-transcription:
-   * @self: the dialog emitting the signal
-   *
-   * Signals that the transcribe button was clicked.
-   */
-  signals[START_TRANSCRIPTION] =
-      g_signal_new ("start-transcription",
-                    PT_TYPE_TRANSCRIPTION_DIALOG,
-                    G_SIGNAL_RUN_FIRST,
-                    0,
-                    NULL,
-                    NULL,
-                    g_cclosure_marshal_VOID__VOID,
-                    G_TYPE_NONE,
-                    0);
 
   /**
    * PtTranscriptionDialog:asr-manager:
