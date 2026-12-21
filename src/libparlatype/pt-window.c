@@ -276,7 +276,8 @@ update_transcribe_actions (PtWindow *self)
   set_action_enabled (self, "start-transcription", can_start);
   set_action_enabled (self, "stop-transcription", asr_mode);
 
-  gtk_widget_action_set_enabled (GTK_WIDGET (self), "win.transcribe-dialog", !asr_mode);
+  gtk_widget_action_set_enabled (GTK_WIDGET (self), "win.transcribe-dialog",
+                                 !asr_mode && pt_config_list_get_n_installed (self->config_list) > 0);
 }
 
 static void
@@ -526,14 +527,6 @@ update_goto_cursor_action_sensitivity (GObject    *gobject,
 }
 
 static void
-config_list_error_cb (GObject  *source,
-                      GError   *error,
-                      PtWindow *self)
-{
-  pt_error_message (self, error->message);
-}
-
-static void
 player_error_cb (PtPlayer *player,
                  GError   *error,
                  PtWindow *self)
@@ -548,10 +541,18 @@ player_error_cb (PtPlayer *player,
 }
 
 static void
-download_finished_cb (PtConfigList *config_list,
-                      GError       *error,
-                      char         *config_name,
-                      gpointer      user_data)
+config_list_error_cb (GObject  *source,
+                      GError   *error,
+                      PtWindow *self)
+{
+  pt_error_message (self, error->message);
+}
+
+static void
+config_list_download_finished_cb (PtConfigList *config_list,
+                                  GError       *error,
+                                  char         *config_name,
+                                  gpointer      user_data)
 {
   PtWindow  *self = PT_WINDOW (user_data);
   GtkWindow *parent = GTK_WINDOW (self);
@@ -584,6 +585,14 @@ download_finished_cb (PtConfigList *config_list,
   dialog = gtk_alert_dialog_new (_ ("Error Downloading “%s”"), config_name);
   gtk_alert_dialog_set_detail (dialog, error->message);
   gtk_alert_dialog_show (dialog, parent);
+}
+
+static void
+config_list_n_installed_cb (GObject    *object,
+                            GParamSpec *pspec,
+                            gpointer    user_data)
+{
+  update_transcribe_actions (PT_WINDOW (user_data));
 }
 
 static void
@@ -1044,7 +1053,12 @@ pt_window_dispose (GObject *object)
   g_clear_object (&self->editor);
   g_clear_object (&self->player);
   g_clear_object (&self->asr_manager);
-  g_clear_object (&self->config_list);
+
+  if (self->config_list)
+    {
+      g_signal_handlers_disconnect_by_data (self->config_list, self);
+      g_clear_object (&self->config_list);
+    }
 
   gtk_widget_dispose_template (GTK_WIDGET (self), PT_TYPE_WINDOW);
 
@@ -1147,7 +1161,8 @@ pt_window_init (PtWindow *self)
 
   self->config_list = pt_config_list_new ();
   g_signal_connect (self->config_list, "error", G_CALLBACK (config_list_error_cb), self);
-  g_signal_connect (self->config_list, "download-finished", G_CALLBACK (download_finished_cb), self);
+  g_signal_connect (self->config_list, "download-finished", G_CALLBACK (config_list_download_finished_cb), self);
+  g_signal_connect (self->config_list, "notify::n-installed", G_CALLBACK (config_list_n_installed_cb), self);
 
   self->recent = gtk_recent_manager_get_default ();
 
