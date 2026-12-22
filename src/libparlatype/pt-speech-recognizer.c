@@ -24,8 +24,6 @@
 
 #include "pt-speech-recognizer.h"
 
-#include <adwaita.h>
-
 G_DEFINE_INTERFACE (PtSpeechRecognizer, pt_speech_recognizer, G_TYPE_OBJECT)
 
 static void
@@ -59,16 +57,14 @@ pt_speech_recognizer_default_init (PtSpeechRecognizerInterface *iface)
  * @self: an #PtSpeechRecognizer
  * @player: the player for audio input
  * @text_view: the text view for textual output
- * @asr_controls: widget area
  *
- * Plugins should load here. They may add widgets for their
- * options but should not do expensive model loading.
+ * Plugins should load here but should not do expensive model loading.
+ * To add widgets for options implement [iface@TranscriptionDialogAddin].
  */
 void
-pt_speech_recognizer_load (PtSpeechRecognizer  *self,
-                           PtPlayer            *player,
-                           PtTextView          *text_view,
-                           AdwPreferencesGroup *asr_controls)
+pt_speech_recognizer_load (PtSpeechRecognizer *self,
+                           PtPlayer           *player,
+                           PtTextView         *text_view)
 {
   PtSpeechRecognizerInterface *iface;
 
@@ -77,7 +73,7 @@ pt_speech_recognizer_load (PtSpeechRecognizer  *self,
   iface = PT_SPEECH_RECOGNIZER_GET_IFACE (self);
   g_return_if_fail (iface->load != NULL);
 
-  iface->load (self, player, text_view, asr_controls);
+  iface->load (self, player, text_view);
 }
 /**
  * pt_speech_recognizer_start:

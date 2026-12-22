@@ -32,7 +32,6 @@
 
 #include "pt-speech-recognizer.h"
 
-#include <adwaita.h>
 #include <gio/gio.h>
 #include <libpeas.h>
 
@@ -129,7 +128,6 @@ pt_asr_manager_unload_plugin (PtAsrManager *self)
  * pt_asr_manager_load_plugin:
  * @self: a `PtAsrManager`
  * @config: a config to load
- * @options_group: a place for plugins to put options in
  * @error: error location
  *
  * Loads the plugin referenced by name in PtConfig. Then it creates the actual extension,
@@ -149,10 +147,9 @@ pt_asr_manager_unload_plugin (PtAsrManager *self)
  * Returns: true on success
  */
 gboolean
-pt_asr_manager_load_plugin (PtAsrManager        *self,
-                            PtConfig            *config,
-                            AdwPreferencesGroup *options_group,
-                            GError             **error)
+pt_asr_manager_load_plugin (PtAsrManager *self,
+                            PtConfig     *config,
+                            GError      **error)
 {
   char           *plugin_name;
   PeasPluginInfo *plugin_info;
@@ -162,7 +159,6 @@ pt_asr_manager_load_plugin (PtAsrManager        *self,
 
   g_return_val_if_fail (PT_IS_ASR_MANAGER (self), FALSE);
   g_return_val_if_fail (PT_IS_CONFIG (config), FALSE);
-  g_return_val_if_fail (ADW_IS_PREFERENCES_GROUP (options_group), FALSE);
   g_return_val_if_fail (self->engine != NULL, FALSE);
   g_return_val_if_fail (self->player != NULL, FALSE);
   g_return_val_if_fail (self->text_view != NULL, FALSE);
@@ -219,7 +215,7 @@ pt_asr_manager_load_plugin (PtAsrManager        *self,
   self->plugin_info = plugin_info;
   self->plugin = PT_SPEECH_RECOGNIZER (extension);
 
-  pt_speech_recognizer_load (self->plugin, self->player, self->text_view, options_group);
+  pt_speech_recognizer_load (self->plugin, self->player, self->text_view);
 
   if (!old_state)
     g_object_notify_by_pspec (G_OBJECT (self), obj_properties[PROP_PLUGIN_LOADED]);

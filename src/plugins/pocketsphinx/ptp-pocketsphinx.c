@@ -291,10 +291,9 @@ ptp_pocketsphinx_start (PtSpeechRecognizer *recognizer)
 }
 
 static void
-ptp_pocketsphinx_load (PtSpeechRecognizer  *recognizer,
-                       PtPlayer            *player,
-                       PtTextView          *text_view,
-                       AdwPreferencesGroup *options_group)
+ptp_pocketsphinx_load (PtSpeechRecognizer *recognizer,
+                       PtPlayer           *player,
+                       PtTextView         *text_view)
 {
   PtpPocketsphinx *self;
   GstCaps         *caps;
@@ -303,7 +302,6 @@ ptp_pocketsphinx_load (PtSpeechRecognizer  *recognizer,
   g_return_if_fail (PT_IS_PLAYER (player));
   g_return_if_fail (PT_IS_TEXT_VIEW (text_view));
 
-  /* Options are added by PtpPocketsphinxOptions, options_group is not used. */
   self = PTP_POCKETSPHINX (recognizer);
   self->text_view = text_view;
   self->appsink = pt_player_get_appsink (player);

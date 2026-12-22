@@ -103,7 +103,7 @@ load_plugin (PtTranscriptionDialog *self,
   /* The addin may refer to the recognizer which is about to be replaced. */
   unload_addin (self);
 
-  if (!pt_asr_manager_load_plugin (self->asr_manager, config, self->options_group, &error))
+  if (!pt_asr_manager_load_plugin (self->asr_manager, config, &error))
     {
       g_warning ("%s", error->message);
       g_error_free (error);

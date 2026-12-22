@@ -370,10 +370,9 @@ ptp_whisper_start (PtSpeechRecognizer *recognizer)
 }
 
 static void
-ptp_whisper_load (PtSpeechRecognizer  *recognizer,
-                  PtPlayer            *player,
-                  PtTextView          *text_view,
-                  AdwPreferencesGroup *options_group)
+ptp_whisper_load (PtSpeechRecognizer *recognizer,
+                  PtPlayer           *player,
+                  PtTextView         *text_view)
 {
   PtpWhisper *self = PTP_WHISPER (recognizer);
   GstCaps    *caps;
@@ -382,7 +381,6 @@ ptp_whisper_load (PtSpeechRecognizer  *recognizer,
   g_return_if_fail (PT_IS_PLAYER (player));
   g_return_if_fail (PT_IS_TEXT_VIEW (text_view));
 
-  /* Options are added by PtpWhisperOptions, options_group is not used. */
   self->text_view = text_view;
   self->appsink = pt_player_get_appsink (player);
   caps = gst_caps_new_simple ("audio/x-raw",

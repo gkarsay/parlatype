@@ -20,7 +20,6 @@
 #error "Only <parlatype.h> can be included directly."
 #endif
 
-#include <adwaita.h>
 #include <gio/gio.h>
 #include "pt-config.h"
 #include "pt-player.h"
@@ -41,7 +40,6 @@ void                pt_asr_manager_unload_plugin         (PtAsrManager        *s
 
 gboolean            pt_asr_manager_load_plugin           (PtAsrManager        *self,
                                                           PtConfig            *config,
-                                                          AdwPreferencesGroup *options_group,
                                                           GError             **error);
 
 gboolean            pt_asr_manager_plugin_is_available   (PtAsrManager        *self,
