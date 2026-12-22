@@ -45,10 +45,8 @@
 
 #include "ptp-pocketsphinx.h"
 
-#include "contrib/gnome-languages.h"
 #include "parlatype.h"
 
-#include <glib/gi18n.h>
 #include <gst/app/gstappsink.h>
 #include <gst/audio/audio.h>
 #include <pocketsphinx.h>
@@ -58,12 +56,10 @@ struct _PtpPocketsphinx
 {
   GObject parent_instance;
 
-  PtTextView          *text_view;
-  GstElement          *appsink;
-  GstAdapter          *adapter;
-  AdwPreferencesGroup *options_group;
-  GtkWidget           *lang_switcher;
-  char                *language;
+  PtTextView *text_view;
+  GstElement *appsink;
+  GstAdapter *adapter;
+  char       *language;
 
   ps_decoder_t    *ps;
   ps_endpointer_t *ep;
@@ -302,17 +298,14 @@ ptp_pocketsphinx_load (PtSpeechRecognizer  *recognizer,
 {
   PtpPocketsphinx *self;
   GstCaps         *caps;
-  GtkStringList   *lang_list;
-  char            *lang;
 
   g_return_if_fail (PT_IS_SPEECH_RECOGNIZER (recognizer));
   g_return_if_fail (PT_IS_PLAYER (player));
   g_return_if_fail (PT_IS_TEXT_VIEW (text_view));
-  g_return_if_fail (ADW_IS_PREFERENCES_GROUP (options_group));
 
+  /* Options are added by PtpPocketsphinxOptions, options_group is not used. */
   self = PTP_POCKETSPHINX (recognizer);
   self->text_view = text_view;
-  self->options_group = g_object_ref (options_group);
   self->appsink = pt_player_get_appsink (player);
   caps = gst_caps_new_simple ("audio/x-raw",
                               "format", G_TYPE_STRING, GST_AUDIO_NE (S16),
@@ -321,38 +314,13 @@ ptp_pocketsphinx_load (PtSpeechRecognizer  *recognizer,
   g_object_set (self->appsink, "caps", caps, NULL);
   gst_caps_unref (caps);
 
-  /* Set Language list with a single element */
-  self->lang_switcher = adw_combo_row_new ();
-  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->lang_switcher), _ ("Language"));
-  adw_preferences_group_add (self->options_group, self->lang_switcher);
-
-  lang_list = gtk_string_list_new (NULL);
-  lang = gnome_get_language_from_locale (self->language, NULL);
-  if (lang == NULL)
-    lang = g_strdup (self->language);
-
-  gtk_string_list_take (lang_list, lang);
-
-  adw_combo_row_set_model (ADW_COMBO_ROW (self->lang_switcher), G_LIST_MODEL (lang_list));
-  g_object_unref (lang_list);
-
   g_debug ("plugin pocketsphinx loaded");
 }
 
 static void
 ptp_pocketsphinx_unload (PtSpeechRecognizer *recognizer)
 {
-  PtpPocketsphinx *self = PTP_POCKETSPHINX (recognizer);
-
   g_return_if_fail (PT_IS_SPEECH_RECOGNIZER (recognizer));
-
-  if (self->options_group != NULL && self->lang_switcher != NULL)
-    {
-      adw_preferences_group_remove (self->options_group, self->lang_switcher);
-      self->lang_switcher = NULL;
-    }
-
-  g_clear_object (&self->options_group);
 
   g_debug ("plugin pocketsphinx unloaded");
 }

@@ -6,6 +6,7 @@ plugins_deps += pocketsphinx
 plugins_sources += files([
   'pocketsphinx-plugin.c',
   'ptp-pocketsphinx.c',
+  'ptp-pocketsphinx-options.c',
 ])
 
 plugin_pocketsphinx_resources = gnome.compile_resources(
