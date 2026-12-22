@@ -20,11 +20,8 @@
 
 #include "ptp-whisper.h"
 
-#include "contrib/gnome-languages.h"
 #include "parlatype.h"
-#include "pt-window-addin.h"
 
-#include <glib/gi18n.h>
 #include <gst/app/gstappsink.h>
 #include <gst/audio/audio.h>
 #include <gst/base/gstadapter.h>
@@ -40,12 +37,11 @@ struct _PtpWhisper
 {
   GObject parent_instance;
 
-  PtTextView          *text_view;
-  GstElement          *appsink;
-  AdwPreferencesGroup *options_group;
-  GtkWidget           *lang_switcher;
-  char                *language;
-  gboolean             multilingual_model;
+  PtTextView *text_view;
+  GstElement *appsink;
+  char       *language;               /* model language, "*" if multilingual */
+  const char *transcription_language; /* static string from whisper */
+  gboolean    multilingual_model;
 
   /* Whisper */
   struct whisper_context    *whisper_ctx;
@@ -72,6 +68,7 @@ enum
   PROP_0,
   PROP_SPEECH_MODEL,
   PROP_BUSY,
+  PROP_TRANSCRIPTION_LANGUAGE,
   N_PROPERTIES,
   PROP_LANGUAGE /* overridden property */
 };
@@ -361,7 +358,7 @@ ptp_whisper_start (PtSpeechRecognizer *recognizer)
     }
 
   if (self->multilingual_model)
-    self->wparams.language = whisper_lang_str (adw_combo_row_get_selected (ADW_COMBO_ROW (self->lang_switcher)));
+    self->wparams.language = self->transcription_language;
 
   ptp_whisper_reset (self);
   self->sample_handler = g_signal_connect (self->appsink, "new-sample", G_CALLBACK (new_sample_cb), self);
@@ -378,17 +375,15 @@ ptp_whisper_load (PtSpeechRecognizer  *recognizer,
                   PtTextView          *text_view,
                   AdwPreferencesGroup *options_group)
 {
-  PtpWhisper    *self = PTP_WHISPER (recognizer);
-  GstCaps       *caps;
-  GtkStringList *lang_list;
+  PtpWhisper *self = PTP_WHISPER (recognizer);
+  GstCaps    *caps;
 
   g_return_if_fail (PT_IS_SPEECH_RECOGNIZER (recognizer));
   g_return_if_fail (PT_IS_PLAYER (player));
   g_return_if_fail (PT_IS_TEXT_VIEW (text_view));
-  g_return_if_fail (ADW_IS_PREFERENCES_GROUP (options_group));
 
+  /* Options are added by PtpWhisperOptions, options_group is not used. */
   self->text_view = text_view;
-  self->options_group = g_object_ref (options_group);
   self->appsink = pt_player_get_appsink (player);
   caps = gst_caps_new_simple ("audio/x-raw",
                               "format", G_TYPE_STRING, GST_AUDIO_NE (F32),
@@ -397,55 +392,13 @@ ptp_whisper_load (PtSpeechRecognizer  *recognizer,
   g_object_set (self->appsink, "caps", caps, NULL);
   gst_caps_unref (caps);
 
-  self->lang_switcher = adw_combo_row_new ();
-  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->lang_switcher), _ ("Language"));
-  adw_preferences_group_add (self->options_group, self->lang_switcher);
-
-  lang_list = gtk_string_list_new (NULL);
-
-  if (self->multilingual_model)
-    {
-      for (int i = 0; i <= whisper_lang_max_id (); i++)
-        {
-          char *lang = gnome_get_language_from_locale (whisper_lang_str (i), NULL);
-          if (lang == NULL)
-            {
-              /* Get english string if there is no translation available */
-              lang = g_strdup (whisper_lang_str_full (i));
-            }
-          gtk_string_list_take (lang_list, lang);
-        }
-    }
-  else
-    {
-      char *lang = gnome_get_language_from_locale (self->language, NULL);
-      if (lang == NULL)
-        {
-          lang = g_strdup (self->language);
-        }
-      gtk_string_list_take (lang_list, lang);
-    }
-
-  adw_combo_row_set_model (ADW_COMBO_ROW (self->lang_switcher), G_LIST_MODEL (lang_list));
-  g_object_unref (lang_list);
-
   g_debug ("plugin whisper loaded");
 }
 
 static void
 ptp_whisper_unload (PtSpeechRecognizer *recognizer)
 {
-  PtpWhisper *self = PTP_WHISPER (recognizer);
-
   g_return_if_fail (PT_IS_SPEECH_RECOGNIZER (recognizer));
-
-  if (self->options_group != NULL && self->lang_switcher != NULL)
-    {
-      adw_preferences_group_remove (self->options_group, self->lang_switcher);
-      self->lang_switcher = NULL;
-    }
-
-  g_clear_object (&self->options_group);
 
   g_debug ("plugin whisper unloaded");
 }
@@ -502,6 +455,24 @@ ptp_whisper_set_property (GObject      *object,
       self->language = g_value_dup_string (value);
       self->multilingual_model = g_strcmp0 (self->language, "*") == 0;
       break;
+    case PROP_TRANSCRIPTION_LANGUAGE:
+      {
+        /* Store whisper's static string: wparams.language keeps the pointer */
+        int         id = g_value_get_string (value) ? whisper_lang_id (g_value_get_string (value)) : -1;
+        const char *lang = id < 0 ? NULL : whisper_lang_str (id);
+
+        if (lang == NULL)
+          {
+            g_warning ("Unknown language: %s", g_value_get_string (value));
+            break;
+          }
+        if (lang != self->transcription_language)
+          {
+            self->transcription_language = lang;
+            g_object_notify_by_pspec (object, pspec);
+          }
+      }
+      break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, property_id, pspec);
       break;
@@ -524,6 +495,9 @@ ptp_whisper_get_property (GObject     *object,
     case PROP_BUSY:
       g_value_set_boolean (value, self->busy);
       break;
+    case PROP_TRANSCRIPTION_LANGUAGE:
+      g_value_set_string (value, self->transcription_language);
+      break;
     case PROP_LANGUAGE:
       g_value_set_string (value, self->language);
       break;
@@ -539,6 +513,7 @@ ptp_whisper_init (PtpWhisper *self)
   self->model_loaded = FALSE;
   self->busy = FALSE;
   self->adapter = gst_adapter_new ();
+  self->transcription_language = whisper_lang_str (0); /* "en" */
   gst_segment_init (&self->segment, GST_FORMAT_TIME);
   ggml_backend_load_all ();
 }
@@ -565,6 +540,12 @@ ptp_whisper_class_init (PtpWhisperClass *klass)
       g_param_spec_boolean (
           "busy", NULL, NULL, FALSE,
           G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
+
+  /* Language to transcribe with a multilingual model, a whisper language code. */
+  obj_properties[PROP_TRANSCRIPTION_LANGUAGE] =
+      g_param_spec_string (
+          "transcription-language", NULL, NULL, "en",
+          G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
 
   g_object_class_install_properties (
       G_OBJECT_CLASS (klass),

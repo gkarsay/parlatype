@@ -6,6 +6,7 @@ plugins_deps += whisper
 plugins_sources += files([
   'whisper-plugin.c',
   'ptp-whisper.c',
+  'ptp-whisper-options.c',
 ])
 
 plugin_whisper_resources = gnome.compile_resources(
