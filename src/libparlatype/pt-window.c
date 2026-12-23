@@ -56,6 +56,7 @@ struct _PtWindow
   GtkLabel            *is_modified;
   GtkWidget           *primary_menu_button;
   GCancellable        *cancellable;
+  GFile               *pending_document; /* waiting for the "Save Changes?" dialog */
 
   PeasExtensionSet      *addins;
   PtConfigList          *config_list;
@@ -379,25 +380,77 @@ pt_window_save_as (PtWindow *self)
   pt_utils_save_as (GTK_WINDOW (self), NULL, dialog_save_as_cb, self);
 }
 
+static void
+load_document (PtWindow *self,
+               GFile    *file)
+{
+  g_autoptr (GError) error = NULL;
+
+  if (!pt_text_view_load (PT_TEXT_VIEW (self->text_view), file, &error))
+    pt_error_message (self, error->message);
+}
+
+static void
+load_document_confirm_cb (GObject      *object,
+                          GAsyncResult *result,
+                          gpointer      user_data)
+{
+  PtWindow *self = PT_WINDOW (user_data);
+  g_autoptr (GFile) file = g_steal_pointer (&self->pending_document);
+  g_autoptr (GError) error = NULL;
+
+  if (pt_save_changes_dialog_run_finish (result, &error))
+    {
+      /* file is NULL if the window was disposed in the meantime */
+      if (file != NULL)
+        load_document (self, file);
+      return;
+    }
+
+  /* show error messages except user cancelled operation */
+  if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED) &&           /* from Save changes dialog */
+      !g_error_matches (error, GTK_DIALOG_ERROR, GTK_DIALOG_ERROR_DISMISSED)) /* from GtkFileDialog */
+    {
+      pt_error_message (self, error->message);
+    }
+}
+
 /**
  * pt_window_load_document:
  * @self: a `PtWindow`
  * @file: a Parlatype document
  *
- * Loads a Parlatype text document.
+ * Loads a Parlatype text document. If the current document has unsaved
+ * changes, the user is asked first whether to save or discard them, or to
+ * cancel loading. In that case the function returns before @file is loaded.
  */
 
 void
 pt_window_load_document (PtWindow *self,
                          GFile    *file)
 {
-  g_autoptr (GError) error = NULL;
+  gboolean dialog_open;
 
   g_return_if_fail (PT_IS_WINDOW (self));
   g_return_if_fail (G_IS_FILE (file));
 
-  if (!pt_text_view_load (PT_TEXT_VIEW (self->text_view), file, &error))
-    pt_error_message (self, error->message);
+  if (!pt_text_view_get_is_modified (PT_TEXT_VIEW (self->text_view)))
+    {
+      load_document (self, file);
+      return;
+    }
+
+  /* If the user is already being asked, just remember the latest file */
+  dialog_open = (self->pending_document != NULL);
+  g_set_object (&self->pending_document, file);
+  if (dialog_open)
+    return;
+
+  pt_save_changes_dialog_run_async (GTK_WINDOW (self),
+                                    PT_TEXT_VIEW (self->text_view),
+                                    NULL,
+                                    load_document_confirm_cb,
+                                    self);
 }
 
 static void
@@ -1038,6 +1091,7 @@ pt_window_dispose (GObject *object)
 
   g_cancellable_cancel (self->cancellable);
   g_clear_object (&self->cancellable);
+  g_clear_object (&self->pending_document);
   g_signal_handlers_disconnect_by_data (self->waveviewer, self->progress);
 
   g_clear_object (&self->addins);
