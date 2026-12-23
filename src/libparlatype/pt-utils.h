@@ -42,6 +42,8 @@ void        pt_utils_copy_configs_async   (const char         *source_folder,
                                            GAsyncReadyCallback callback,
                                            gpointer            user_data);
 
+gboolean    pt_utils_is_document          (GFile              *file);
+
 void        pt_utils_save_as              (GtkWindow           *parent,
                                            GCancellable        *cancellable,
                                            GAsyncReadyCallback  callback,

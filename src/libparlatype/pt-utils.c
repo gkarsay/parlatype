@@ -20,6 +20,9 @@
 
 #include <glib/gi18n.h>
 
+/* File name extension of Parlatype documents */
+#define DOCUMENT_EXTENSION ".ptdx"
+
 static gboolean PT_UTILS_UPGRADED;
 
 /**
@@ -60,9 +63,9 @@ pt_file_filters_new (int first_filter_type, ...)
           gtk_file_filter_add_mime_type (filter, "audio/*");
           break;
         case PT_FILTER_TEXT:
-          /* Translators: label for a file filter showing only Parlatype’ own files (extension .pt) */
+          /* Translators: label for a file filter showing only Parlatype’s own files (extension .ptdx) */
           gtk_file_filter_set_name (filter, _ ("Parlatype Files"));
-          gtk_file_filter_add_pattern (filter, "*.pt");
+          gtk_file_filter_add_pattern (filter, "*" DOCUMENT_EXTENSION);
           break;
         case PT_FILTER_OPEN_DOCUMENT:
           /* Translators: label for a file filter showing only this kind of documents, available in LibreOffice file dialogs */
@@ -258,6 +261,31 @@ pt_utils_copy_configs_async (const char         *source_folder,
 }
 
 /**
+ * pt_utils_is_document:
+ * @file: a file
+ *
+ * Checks whether @file is a Parlatype document, judging by its extension
+ * (.ptdx, case-insensitive). The file is not accessed and doesn't have to exist.
+ *
+ * Returns: TRUE if @file is a Parlatype document
+ */
+gboolean
+pt_utils_is_document (GFile *file)
+{
+  g_autofree char *basename = NULL;
+  g_autofree char *lower = NULL;
+
+  g_return_val_if_fail (G_IS_FILE (file), FALSE);
+
+  basename = g_file_get_basename (file);
+  if (basename == NULL)
+    return FALSE;
+
+  lower = g_ascii_strdown (basename, -1);
+  return g_str_has_suffix (lower, DOCUMENT_EXTENSION);
+}
+
+/**
  * pt_utils_save_as:
  * @parent: (transfer none): parent window for dialog
  * @cancellable: (nullable): a #GCancellable or NULL
@@ -294,7 +322,7 @@ pt_utils_save_as (GtkWindow          *parent,
   initial_folder = g_file_new_for_path (home_path);
   gtk_file_dialog_set_initial_folder (dialog, initial_folder);
   basename = _ ("New Document");
-  filename = g_strdup_printf ("%s.pt", basename);
+  filename = g_strconcat (basename, DOCUMENT_EXTENSION, NULL);
   gtk_file_dialog_set_initial_name (dialog, filename);
 
   gtk_file_dialog_save (dialog, parent,
