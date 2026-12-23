@@ -18,9 +18,27 @@
 
 #include "pt-window-dnd.h"
 
+#include "pt-utils.h"
 #include "pt-window.h"
 
 #include <gtk/gtk.h>
+
+static void
+open_file (PtWindow *win,
+           GFile    *file)
+{
+  g_autofree char *uri = NULL;
+
+  if (pt_utils_is_document (file))
+    {
+      pt_window_load_document (win, file);
+      return;
+    }
+
+  /* Assume audio file */
+  uri = g_file_get_uri (file);
+  pt_window_open_file (win, uri);
+}
 
 static gboolean
 handle_uri (PtWindow *win,
@@ -28,7 +46,6 @@ handle_uri (PtWindow *win,
 {
   GFile   *file;
   char   **split = NULL;
-  char    *uri;
   gboolean success = FALSE;
 
   if (g_regex_match_simple ("^file:///.*", data, 0, 0))
@@ -40,7 +57,7 @@ handle_uri (PtWindow *win,
 
       if (g_file_query_exists (file, NULL))
         {
-          pt_window_open_file (win, split[0]);
+          open_file (win, file);
           success = TRUE;
         }
 
@@ -57,9 +74,7 @@ handle_uri (PtWindow *win,
 
       if (g_file_query_exists (file, NULL))
         {
-          uri = g_file_get_uri (file);
-          pt_window_open_file (win, uri);
-          g_free (uri);
+          open_file (win, file);
           success = TRUE;
         }
 
