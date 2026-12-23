@@ -63,6 +63,10 @@ pt_window_setup_dnd (PtWindow *win)
 
   GtkDropTarget *target;
   target = gtk_drop_target_new (GDK_TYPE_FILE_LIST, GDK_ACTION_COPY);
+
+  /* Handle files before the text view does. */
+  gtk_event_controller_set_propagation_phase (GTK_EVENT_CONTROLLER (target), GTK_PHASE_CAPTURE);
+
   gtk_widget_add_controller (GTK_WIDGET (win), GTK_EVENT_CONTROLLER (target));
   g_signal_connect (target, "drop", G_CALLBACK (drop_cb), win);
 }
