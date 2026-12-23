@@ -73,56 +73,12 @@ handle_uri (PtWindow *win,
 }
 
 static gboolean
-handle_filename (PtWindow *win,
-                 char     *data)
-{
-  gboolean          success;
-  GList            *list;
-  GtkRecentManager *recent;
-  GtkRecentInfo    *info;
-  char             *uri;
-
-  success = FALSE;
-
-  recent = _pt_window_get_recent_manager (win);
-  list = gtk_recent_manager_get_items (recent);
-  for (list = g_list_first (list); list; list = g_list_next (list))
-    {
-      info = (GtkRecentInfo *) list->data;
-      if (g_strcmp0 (gtk_recent_info_get_display_name (info), data) == 0)
-        {
-          uri = g_strdup (gtk_recent_info_get_uri (info));
-          success = TRUE;
-          break;
-        }
-    }
-  g_list_free_full (list, (GDestroyNotify) gtk_recent_info_unref);
-
-  if (success)
-    {
-      /* GStreamer has problems with uris from recent chooser,
-         as a workaround use GFile magic */
-      GFile *file = g_file_new_for_uri (uri);
-      char  *tmp = g_file_get_uri (file);
-      pt_window_open_file (PT_WINDOW (win), tmp);
-      g_free (tmp);
-      g_free (uri);
-      g_object_unref (file);
-    }
-
-  return success;
-}
-
-static gboolean
 handle_dnd_data (PtWindow *win,
                  char     *data)
 {
   g_debug ("Received drag and drop: '%s'", data);
 
   if (handle_uri (win, data))
-    return TRUE;
-
-  if (handle_filename (win, data))
     return TRUE;
 
   return FALSE;
