@@ -117,14 +117,7 @@ static gboolean
 handle_dnd_data (PtWindow *win,
                  char     *data)
 {
-  PtPlayer *player = pt_window_get_player (win);
-  int       timestamp;
-
   g_debug ("Received drag and drop: '%s'", data);
-
-  timestamp = pt_timestamp_from_string (data);
-  if (timestamp > 0 && pt_player_goto_timestamp (player, timestamp))
-    return TRUE;
 
   if (handle_uri (win, data))
     return TRUE;
