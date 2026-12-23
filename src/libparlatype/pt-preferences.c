@@ -25,7 +25,6 @@
 #include "pt-preferences.h"
 
 #include "pt-app.h"
-#include "pt-window-private.h"
 #include "pt-window.h"
 
 #include <glib/gi18n.h>

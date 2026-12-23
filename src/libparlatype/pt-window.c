@@ -41,7 +41,6 @@
 #include "pt-utils.h"
 #include "pt-window-addin.h"
 #include "pt-window-dnd.h"
-#include "pt-window-private.h"
 
 #include <glib/gi18n.h>
 #include <gtk/gtk.h>
@@ -61,7 +60,6 @@ struct _PtWindow
   PeasExtensionSet      *addins;
   PtConfigList          *config_list;
   PtAsrManager          *asr_manager;
-  GtkRecentManager      *recent;
   PtModelDialog         *model_dialog;
   PtTranscriptionDialog *transcription_dialog;
 
@@ -734,7 +732,7 @@ player_uri_changed_cb (PtPlayer   *player,
 
   uri = pt_player_get_uri (self->player);
   if (uri)
-    gtk_recent_manager_add_item (self->recent, uri);
+    gtk_recent_manager_add_item (gtk_recent_manager_get_default (), uri);
 }
 
 static gboolean
@@ -942,13 +940,6 @@ pt_window_get_text_view (PtWindow *self)
 {
   g_return_val_if_fail (PT_IS_WINDOW (self), NULL);
   return PT_TEXT_VIEW (self->text_view);
-}
-
-GtkRecentManager *
-_pt_window_get_recent_manager (PtWindow *self)
-{
-  g_return_val_if_fail (PT_IS_WINDOW (self), NULL);
-  return self->recent;
 }
 
 static gboolean
@@ -1163,8 +1154,6 @@ pt_window_init (PtWindow *self)
   g_signal_connect (self->config_list, "error", G_CALLBACK (config_list_error_cb), self);
   g_signal_connect (self->config_list, "download-finished", G_CALLBACK (config_list_download_finished_cb), self);
   g_signal_connect (self->config_list, "notify::n-installed", G_CALLBACK (config_list_n_installed_cb), self);
-
-  self->recent = gtk_recent_manager_get_default ();
 
   setup_accels_actions_menus (self);
   setup_settings (self);

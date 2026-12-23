@@ -18,7 +18,6 @@
 
 #include "pt-window-dnd.h"
 
-#include "pt-window-private.h"
 #include "pt-window.h"
 
 #include <gtk/gtk.h>

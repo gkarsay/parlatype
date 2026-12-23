@@ -29,7 +29,6 @@
 #include "pt-preferences.h"
 #include "pt-utils-private.h"
 #include "pt-utils.h"
-#include "pt-window-private.h"
 #include "pt-window.h"
 
 #include <adwaita.h>

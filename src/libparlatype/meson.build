@@ -56,7 +56,6 @@ libparlatype_private_headers = [
   'pt-waveviewer-selection.h',
   'pt-waveviewer-waveform.h',
   'pt-window-dnd.h',
-  'pt-window-private.h',
 ]
 
 install_headers(libparlatype_public_headers, subdir: 'parlatype')
