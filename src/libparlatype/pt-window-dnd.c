@@ -23,94 +23,37 @@
 
 #include <gtk/gtk.h>
 
-static void
-open_file (PtWindow *win,
-           GFile    *file)
-{
-  g_autofree char *uri = NULL;
-
-  if (pt_utils_is_document (file))
-    {
-      pt_window_load_document (win, file);
-      return;
-    }
-
-  /* Assume audio file */
-  uri = g_file_get_uri (file);
-  pt_window_open_file (win, uri);
-}
-
-static gboolean
-handle_uri (PtWindow *win,
-            char     *data)
-{
-  GFile   *file;
-  char   **split = NULL;
-  gboolean success = FALSE;
-
-  if (g_regex_match_simple ("^file:///.*", data, 0, 0))
-    {
-
-      /* Nautilus gives us a \r\n separated list */
-      split = g_strsplit (data, "\r", 0);
-      file = g_file_new_for_uri (split[0]);
-
-      if (g_file_query_exists (file, NULL))
-        {
-          open_file (win, file);
-          success = TRUE;
-        }
-
-      g_object_unref (file);
-      g_strfreev (split);
-
-      return success;
-    }
-
-  if (g_regex_match_simple ("^/.*/.*", data, 0, 0))
-    {
-
-      file = g_file_new_for_path (data);
-
-      if (g_file_query_exists (file, NULL))
-        {
-          open_file (win, file);
-          success = TRUE;
-        }
-
-      g_object_unref (file);
-
-      return success;
-    }
-
-  return FALSE;
-}
-
-static gboolean
-handle_dnd_data (PtWindow *win,
-                 char     *data)
-{
-  g_debug ("Received drag and drop: '%s'", data);
-
-  if (handle_uri (win, data))
-    return TRUE;
-
-  return FALSE;
-}
-
 static gboolean
 drop_cb (GtkDropTarget *self,
-         GValue        *value,
+         const GValue  *value,
          double         x,
          double         y,
          gpointer       user_data)
 {
   PtWindow *win = PT_WINDOW (user_data);
+  g_autoptr (GSList) files = NULL;
+  g_autofree char *uri = NULL;
+  GFile           *file;
 
-  if (!G_VALUE_HOLDS_STRING (value))
+  files = gdk_file_list_get_files (g_value_get_boxed (value));
+  if (files == NULL)
     return FALSE;
 
-  return handle_dnd_data (win, (void *) g_value_get_string (value));
+  /* Only one file at a time is supported, any others are ignored */
+  file = files->data;
+  uri = g_file_get_uri (file);
+  g_debug ("Received drag and drop: '%s'", uri);
+
+  /* Files without a local path can't be opened */
+  if (g_file_peek_path (file) == NULL)
+    return FALSE;
+
+  if (pt_utils_is_document (file))
+    pt_window_load_document (win, file);
+  else
+    pt_window_open_file (win, uri);
+
+  return TRUE;
 }
 
 void
@@ -119,7 +62,7 @@ pt_window_setup_dnd (PtWindow *win)
   /* The whole window is a destination for drops */
 
   GtkDropTarget *target;
-  target = gtk_drop_target_new (G_TYPE_STRING, GDK_ACTION_COPY);
+  target = gtk_drop_target_new (GDK_TYPE_FILE_LIST, GDK_ACTION_COPY);
   gtk_widget_add_controller (GTK_WIDGET (win), GTK_EVENT_CONTROLLER (target));
   g_signal_connect (target, "drop", G_CALLBACK (drop_cb), win);
 }
