@@ -479,19 +479,25 @@ pt_app_open (GApplication *app,
              const char   *hint)
 {
   GtkWindow *win;
-  char      *uri;
 
   if (n_files > 1)
     {
       g_print (_ ("Warning: Parlatype handles only one file at a time. The other files are ignored.\n"));
     }
 
-  uri = g_file_get_uri (files[0]);
-
   pt_app_activate (app);
   win = gtk_application_get_active_window (GTK_APPLICATION (app));
-  pt_window_open_file (PT_WINDOW (win), uri);
-  g_free (uri);
+
+  if (pt_utils_is_document (files[0]))
+    {
+      pt_window_load_document (PT_WINDOW (win), files[0]);
+    }
+  else
+    {
+      /* Assume audio file */
+      g_autofree char *uri = g_file_get_uri (files[0]);
+      pt_window_open_file (PT_WINDOW (win), uri);
+    }
 }
 
 static int
