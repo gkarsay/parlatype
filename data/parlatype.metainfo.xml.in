@@ -41,6 +41,20 @@
   <translation type="gettext">parlatype</translation>
 
   <releases>
+    <release version="4.91" date="2026-12-27">
+      <description>
+        <p>This is the second alpha preview of Parlatype 5.0.</p>
+        <ul>
+          <li>New file extension .ptdx, please rename your .pt documents.</li>
+          <li>Open documents with drag and drop or from your file manager.</li>
+          <li>New transcription dialog.</li>
+          <li>Timestamps in transcriptions with whisper.cpp.</li>
+          <li>Cancelled downloads of language models can be resumed.</li>
+          <li>Many fixes, including crashes and speech recognition.</li>
+          <li>Translation updates for several languages.</li>
+        </ul>
+      </description>
+    </release>
     <release version="4.90" date="2026-11-07">
       <description>
         <p>This is an alpha preview of Parlatype 5.0.</p>

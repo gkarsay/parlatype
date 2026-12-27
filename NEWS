@@ -1,3 +1,24 @@
+Overview of Changes in Parlatype 4.91 – 2026-12-27
+==================================================
+
+* New: less bugs, this is the second alpha preview of Parlatype 5.0
+* New: changed file extension from .pt to .ptdx
+* New: MIME type and icon for Parlatype documents
+* New: transcription dialog, replaces transcription bar
+* New: whisper plugin: insert timestamps
+* New: resume cancelled downloads of language models
+* New: raised dependencies on GLib (>= 2.80) and libadwaita (>= 1.8)
+* Fix: ask to save changes before opening another document
+* Fix: slow scrolling with timestamps, use cairo renderer by default
+* Fix: many other fixes, including crashes and memory leaks
+
+* New or updated translations via Weblate:
+  - Basque: Alexander Gabilondo
+  - Croatian: Milo Ivir
+  - German: Gabor Karsay
+  - Swedish: Daniel Nylander
+
+
 Overview of Changes in Parlatype 4.90 – 2026-11-07
 ==================================================
 
