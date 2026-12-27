@@ -4,5 +4,6 @@
     <comment>Parlatype document</comment>
     <sub-class-of type="application/xml"/>
     <glob pattern="*.ptdx"/>
+    <icon name="xyz.parlatype.Parlatype-document"/>
   </mime-type>
 </mime-info>
