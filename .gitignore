@@ -84,3 +84,6 @@ _local_config.yml
 /src/.deps/
 /src/parlatype
 /src/pt-resources.*
+
+/.bundle
+/vendor

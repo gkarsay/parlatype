@@ -9,3 +9,5 @@ plugins:
   - jekyll-feed
 include:
   - .well-known
+exclude:
+  - vendor
