@@ -11,4 +11,4 @@ Type=Application
 DBusActivatable=true
 StartupNotify=true
 Categories=AudioVideo;Audio;Player;GTK;GNOME;
-MimeType=application/x-ogg;application/ogg;audio/x-vorbis+ogg;audio/x-scpls;audio/x-mp3;audio/x-mpeg;audio/mpeg;audio/x-mpegurl;audio/x-flac;audio/mp4;x-scheme-handler/itms;x-scheme-handler/itmss;
+MimeType=application/x-parlatype+xml;audio/mpeg;audio/mp4;audio/flac;audio/vnd.wave;audio/x-wav;audio/ogg;audio/x-vorbis+ogg;audio/x-opus+ogg;

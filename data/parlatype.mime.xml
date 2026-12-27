@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-parlatype+xml">
+    <comment>Parlatype document</comment>
+    <sub-class-of type="application/xml"/>
+    <glob pattern="*.ptdx"/>
+  </mime-type>
+</mime-info>

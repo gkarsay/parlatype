@@ -44,6 +44,11 @@ install_data('parlatype.gschema.xml',
   install_dir: schema_dir
 )
 
+install_data('parlatype.mime.xml',
+       rename: app_id + '.xml',
+  install_dir: join_paths(datadir, 'mime', 'packages')
+)
+
 service_conf = configuration_data()
 service_conf.set ('app_id', app_id)
 service_conf.set ('bindir', bindir)
@@ -57,4 +62,5 @@ configure_file(
 gnome.post_install(
   glib_compile_schemas: true,
   gtk_update_icon_cache: true,
+  update_mime_database: true,
 )

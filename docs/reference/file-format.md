@@ -7,7 +7,8 @@ SPDX-FileCopyrightText: 2026 Gabor Karsay
 ## OpenDocument-like format
 
 Parlatype uses its own file format which is an OpenDocument-like format with the MIME type `application/vnd.oasis.opendocument.text`.
-It consists of a single uncompressed XML file, also known as Flat XML, with the extension `.pt`.
+It consists of a single uncompressed XML file, also known as Flat XML, with the extension `.ptdx`.
+On the desktop it is registered with its own MIME type `application/x-parlatype+xml`.
 
 See the Wikipedia entry on [OpenDocument technical specification](https://en.wikipedia.org/wiki/OpenDocument_technical_specification).
 
