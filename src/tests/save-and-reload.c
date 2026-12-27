@@ -106,55 +106,55 @@ save_and_reload (const char *filename,
 static void
 empty (void)
 {
-  save_and_reload ("test01.pt", "");
+  save_and_reload ("test01.ptdx", "");
 }
 
 static void
 newline (void)
 {
-  save_and_reload ("test02.pt", "\n");
+  save_and_reload ("test02.ptdx", "\n");
 }
 
 static void
 three_newlines (void)
 {
-  save_and_reload ("test03.pt", "\n\n\n");
+  save_and_reload ("test03.ptdx", "\n\n\n");
 }
 
 static void
 one_space (void)
 {
-  save_and_reload ("test04.pt", " ");
+  save_and_reload ("test04.ptdx", " ");
 }
 
 static void
 two_spaces (void)
 {
-  save_and_reload ("test05.pt", "  ");
+  save_and_reload ("test05.ptdx", "  ");
 }
 
 static void
 three_spaces (void)
 {
-  save_and_reload ("test06.pt", "   ");
+  save_and_reload ("test06.ptdx", "   ");
 }
 
 static void
 paragraphs_with_spaces (void)
 {
-  save_and_reload ("test07.pt", "   a   \n     b   c   \n  d ");
+  save_and_reload ("test07.ptdx", "   a   \n     b   c   \n  d ");
 }
 
 static void
 emojis (void)
 {
-  save_and_reload ("test08.pt", "😍\n😎");
+  save_and_reload ("test08.ptdx", "😍\n😎");
 }
 
 static void
 xml_entities (void)
 {
-  save_and_reload ("test09.pt", "&amp; &lt; &gt; &apos; &quot; & < > ' \"");
+  save_and_reload ("test09.ptdx", "&amp; &lt; &gt; &apos; &quot; & < > ' \"");
 }
 
 int
