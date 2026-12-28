@@ -133,11 +133,44 @@ add_indentation (xmlTextWriterPtr writer,
 }
 
 static gboolean
+write_meta (xmlTextWriterPtr writer,
+            PtTextView      *view)
+{
+  GFile *audio;
+
+  CHECK_WRITER (add_indentation (writer, 1));
+  CHECK_WRITER (xmlTextWriterStartElement (writer, BAD_CAST "office:meta"));
+
+  CHECK_WRITER (add_indentation (writer, 2));
+  CHECK_WRITER (xmlTextWriterWriteFormatElement (writer, BAD_CAST "meta:generator",
+                                                 "%s/%s", PACKAGE_NAME, PACKAGE_VERSION));
+
+  audio = pt_text_view_get_audio_file (view);
+  if (audio != NULL)
+    {
+      g_autofree char *audio_uri = g_file_get_uri (audio);
+
+      CHECK_WRITER (add_indentation (writer, 2));
+      CHECK_WRITER (xmlTextWriterStartElement (writer, BAD_CAST "meta:user-defined"));
+      CHECK_WRITER (xmlTextWriterWriteAttribute (writer,
+                                                 BAD_CAST "meta:name",
+                                                 BAD_CAST "Parlatype"));
+      CHECK_WRITER (xmlTextWriterWriteString (writer, BAD_CAST audio_uri));
+      CHECK_WRITER (xmlTextWriterEndElement (writer));
+    }
+
+  CHECK_WRITER (add_indentation (writer, 1));
+  CHECK_WRITER (xmlTextWriterEndElement (writer)); /* office:meta */
+
+  return TRUE;
+}
+
+static gboolean
 write_document (xmlTextWriterPtr writer,
                 PtFileSaver     *self)
 {
   /* xmlWriter */
-  int indent = 0;
+  int indent = 1;
 
   /* Buffer processing */
   GtkTextIter  start, end;
@@ -146,9 +179,6 @@ write_document (xmlTextWriterPtr writer,
   int          num_whitespace = 0;
   gboolean     iterate = TRUE;
   unsigned int out_len;
-
-  const GFile *audio;
-  char        *audio_url;
 
   CHECK_WRITER (xmlTextWriterStartDocument (writer, NULL, "UTF-8", NULL));
 
@@ -169,34 +199,8 @@ write_document (xmlTextWriterPtr writer,
                                              BAD_CAST "office:mimetype",
                                              BAD_CAST "application/vnd.oasis.opendocument.text"));
 
-  CHECK_WRITER (add_indentation (writer, ++indent));
-  CHECK_WRITER (xmlTextWriterStartElement (writer, BAD_CAST "office:meta"));
-
-  CHECK_WRITER (add_indentation (writer, ++indent));
-  CHECK_WRITER (xmlTextWriterWriteFormatElement (writer, BAD_CAST "meta:generator",
-                                                 "%s/%s", PACKAGE_NAME, PACKAGE_VERSION));
-
-  g_assert (PT_IS_TEXT_VIEW (self->view));
-  audio = pt_text_view_get_audio_file (self->view);
-  if (audio != NULL)
-    {
-      g_assert (G_IS_FILE (audio));
-      audio_url = g_file_get_uri ((void *) audio);
-
-      CHECK_WRITER (add_indentation (writer, indent));
-
-      CHECK_WRITER (xmlTextWriterStartElement (writer, BAD_CAST "meta:user-defined"));
-      CHECK_WRITER (xmlTextWriterWriteAttribute (writer,
-                                                 BAD_CAST "meta:name",
-                                                 BAD_CAST "Parlatype"));
-      CHECK_WRITER (xmlTextWriterWriteString (writer, BAD_CAST audio_url));
-
-      CHECK_WRITER (xmlTextWriterEndElement (writer));
-      g_free (audio_url);
-    }
-
-  CHECK_WRITER (add_indentation (writer, --indent));
-  CHECK_WRITER (xmlTextWriterEndElement (writer)); /* office:meta */
+  if (!write_meta (writer, self->view))
+    return FALSE;
 
   CHECK_WRITER (add_indentation (writer, indent));
   CHECK_WRITER (xmlTextWriterStartElement (writer, BAD_CAST "office:body"));
