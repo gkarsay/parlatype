@@ -166,6 +166,28 @@ write_meta (xmlTextWriterPtr writer,
 }
 
 static gboolean
+write_timestamp (xmlTextWriterPtr    writer,
+                 GtkTextChildAnchor *anchor)
+{
+  g_autofree GtkWidget **widgets = NULL;
+  unsigned int           n_widgets;
+  int                    timestamp;
+
+  widgets = gtk_text_child_anchor_get_widgets (anchor, &n_widgets);
+  g_assert (n_widgets > 0);
+  timestamp = pt_timestamp_button_get_timestamp (PT_TIMESTAMP_BUTTON (widgets[0]));
+
+  CHECK_WRITER (xmlTextWriterStartElement (writer, BAD_CAST "text:span"));
+  CHECK_WRITER (xmlTextWriterWriteAttribute (writer,
+                                             BAD_CAST "text:style-name",
+                                             BAD_CAST "pt-timestamp"));
+  CHECK_WRITER (xmlTextWriterWriteFormatString (writer, "%d", timestamp));
+  CHECK_WRITER (xmlTextWriterEndElement (writer));
+
+  return TRUE;
+}
+
+static gboolean
 write_document (xmlTextWriterPtr writer,
                 PtFileSaver     *self)
 {
@@ -173,12 +195,11 @@ write_document (xmlTextWriterPtr writer,
   int indent = 1;
 
   /* Buffer processing */
-  GtkTextIter  start, end;
-  GString     *string;
-  char        *character;
-  int          num_whitespace = 0;
-  gboolean     iterate = TRUE;
-  unsigned int out_len;
+  GtkTextIter start, end;
+  GString    *string;
+  char       *character;
+  int         num_whitespace = 0;
+  gboolean    iterate = TRUE;
 
   CHECK_WRITER (xmlTextWriterStartDocument (writer, NULL, "UTF-8", NULL));
 
@@ -286,27 +307,9 @@ write_document (xmlTextWriterPtr writer,
               anchor = gtk_text_iter_get_child_anchor (&start);
               if (anchor != NULL)
                 {
-                  GtkWidget **widgets;
-                  int         timestamp;
-                  char       *timestamp_string;
-                  widgets = gtk_text_child_anchor_get_widgets (anchor, &out_len);
-                  g_assert (out_len > 0);
-                  timestamp = pt_timestamp_button_get_timestamp (PT_TIMESTAMP_BUTTON (widgets[0]));
-                  timestamp_string = g_strdup_printf ("%d", timestamp);
-
                   CHECK_WRITER (add_text (writer, string));
-
-                  CHECK_WRITER (xmlTextWriterStartElement (writer, BAD_CAST "text:span"));
-
-                  CHECK_WRITER (xmlTextWriterWriteAttribute (writer,
-                                                             BAD_CAST "text:style-name",
-                                                             BAD_CAST "pt-timestamp"));
-
-                  CHECK_WRITER (xmlTextWriterWriteString (writer, BAD_CAST timestamp_string));
-
-                  CHECK_WRITER (xmlTextWriterEndElement (writer));
-                  g_free (timestamp_string);
-                  g_free (widgets);
+                  if (!write_timestamp (writer, anchor))
+                    return FALSE;
                 }
             }
           else
