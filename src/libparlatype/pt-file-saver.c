@@ -187,9 +187,8 @@ write_document (xmlTextWriterPtr writer,
   int indent = 1;
 
   /* Buffer processing */
+  g_autoptr (GString) string = NULL;
   GtkTextIter start, end;
-  GString    *string;
-  char       *character;
   int         num_whitespace = 0;
   gboolean    iterate = TRUE;
 
@@ -231,6 +230,8 @@ write_document (xmlTextWriterPtr writer,
 
   while (iterate)
     {
+      g_autofree char *character = NULL;
+
       iterate = gtk_text_iter_forward_char (&end);
       character = gtk_text_iter_get_slice (&start, &end);
 
@@ -251,15 +252,12 @@ write_document (xmlTextWriterPtr writer,
                 {
                   /* In a space sequence, accumulate their number */
                   start = end;
-                  g_free (character);
                   continue;
                 }
               else
                 {
                   /* This is the last character in the buffer, process it */
                   CHECK_WRITER (add_space_element (writer, string, num_whitespace));
-
-                  g_free (character);
                   break;
                 }
             }
@@ -285,7 +283,6 @@ write_document (xmlTextWriterPtr writer,
 
           CHECK_WRITER (add_indentation (writer, indent));
           CHECK_WRITER (xmlTextWriterStartElement (writer, BAD_CAST "text:p"));
-          g_free (character);
         }
       else
         {
@@ -308,14 +305,11 @@ write_document (xmlTextWriterPtr writer,
             {
               g_string_append (string, character);
             }
-          g_free (character);
         }
       start = end;
     }
 
   CHECK_WRITER (add_text (writer, string));
-
-  g_string_free (string, TRUE);
 
   CHECK_WRITER (xmlTextWriterEndElement (writer)); /* text:p */
 
