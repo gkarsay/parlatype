@@ -46,12 +46,16 @@
 
 /* We don’t have meaningful error messages and fail on every error. */
 
-#define LOG_WRITER_ERROR                            \
-  if (rc < 0)                                       \
-    {                                               \
-      g_critical ("xmlwriter error: %s", G_STRLOC); \
-      return FALSE;                                 \
-    }
+#define CHECK_WRITER(call)                            \
+  G_STMT_START                                        \
+  {                                                   \
+    if ((call) < 0)                                   \
+      {                                               \
+        g_critical ("xmlwriter error: %s", G_STRLOC); \
+        return FALSE;                                 \
+      }                                               \
+  }                                                   \
+  G_STMT_END
 
 struct _PtFileSaver
 {
@@ -133,7 +137,6 @@ write_document (xmlTextWriterPtr writer,
                 PtFileSaver     *self)
 {
   /* xmlWriter */
-  int rc = 0;
   int indent = 0;
 
   /* Buffer processing */
@@ -147,40 +150,31 @@ write_document (xmlTextWriterPtr writer,
   const GFile *audio;
   char        *audio_url;
 
-  rc = xmlTextWriterStartDocument (writer, NULL, "UTF-8", NULL);
-  LOG_WRITER_ERROR
+  CHECK_WRITER (xmlTextWriterStartDocument (writer, NULL, "UTF-8", NULL));
 
-  rc = xmlTextWriterStartElementNS (writer,
-                                    BAD_CAST "office",
-                                    BAD_CAST "document",
-                                    BAD_CAST "urn:oasis:names:tc:opendocument:xmlns:office:1.0");
-  LOG_WRITER_ERROR
+  CHECK_WRITER (xmlTextWriterStartElementNS (writer,
+                                             BAD_CAST "office",
+                                             BAD_CAST "document",
+                                             BAD_CAST "urn:oasis:names:tc:opendocument:xmlns:office:1.0"));
 
-  rc = xmlTextWriterWriteAttribute (writer,
-                                    BAD_CAST "xmlns:text",
-                                    BAD_CAST "urn:oasis:names:tc:opendocument:xmlns:text:1.0");
-  LOG_WRITER_ERROR
+  CHECK_WRITER (xmlTextWriterWriteAttribute (writer,
+                                             BAD_CAST "xmlns:text",
+                                             BAD_CAST "urn:oasis:names:tc:opendocument:xmlns:text:1.0"));
 
-  rc = xmlTextWriterWriteAttribute (writer,
-                                    BAD_CAST "xmlns:meta",
-                                    BAD_CAST "urn:oasis:names:tc:opendocument:xmlns:meta:1.0");
-  LOG_WRITER_ERROR
+  CHECK_WRITER (xmlTextWriterWriteAttribute (writer,
+                                             BAD_CAST "xmlns:meta",
+                                             BAD_CAST "urn:oasis:names:tc:opendocument:xmlns:meta:1.0"));
 
-  rc = xmlTextWriterWriteAttribute (writer,
-                                    BAD_CAST "office:mimetype",
-                                    BAD_CAST "application/vnd.oasis.opendocument.text");
-  LOG_WRITER_ERROR
+  CHECK_WRITER (xmlTextWriterWriteAttribute (writer,
+                                             BAD_CAST "office:mimetype",
+                                             BAD_CAST "application/vnd.oasis.opendocument.text"));
 
-  rc = add_indentation (writer, ++indent);
-  LOG_WRITER_ERROR
-  rc = xmlTextWriterStartElement (writer, BAD_CAST "office:meta");
-  LOG_WRITER_ERROR
+  CHECK_WRITER (add_indentation (writer, ++indent));
+  CHECK_WRITER (xmlTextWriterStartElement (writer, BAD_CAST "office:meta"));
 
-  rc = add_indentation (writer, ++indent);
-  LOG_WRITER_ERROR
-  rc = xmlTextWriterWriteFormatElement (writer, BAD_CAST "meta:generator",
-                                        "%s/%s", PACKAGE_NAME, PACKAGE_VERSION);
-  LOG_WRITER_ERROR
+  CHECK_WRITER (add_indentation (writer, ++indent));
+  CHECK_WRITER (xmlTextWriterWriteFormatElement (writer, BAD_CAST "meta:generator",
+                                                 "%s/%s", PACKAGE_NAME, PACKAGE_VERSION));
 
   g_assert (PT_IS_TEXT_VIEW (self->view));
   audio = pt_text_view_get_audio_file (self->view);
@@ -189,42 +183,29 @@ write_document (xmlTextWriterPtr writer,
       g_assert (G_IS_FILE (audio));
       audio_url = g_file_get_uri ((void *) audio);
 
-      rc = add_indentation (writer, indent);
-      LOG_WRITER_ERROR
+      CHECK_WRITER (add_indentation (writer, indent));
 
-      rc = xmlTextWriterStartElement (writer, BAD_CAST "meta:user-defined");
-      LOG_WRITER_ERROR
-      rc = xmlTextWriterWriteAttribute (writer,
-                                        BAD_CAST "meta:name",
-                                        BAD_CAST "Parlatype");
-      LOG_WRITER_ERROR
-      rc = xmlTextWriterWriteString (writer, BAD_CAST audio_url);
-      LOG_WRITER_ERROR
+      CHECK_WRITER (xmlTextWriterStartElement (writer, BAD_CAST "meta:user-defined"));
+      CHECK_WRITER (xmlTextWriterWriteAttribute (writer,
+                                                 BAD_CAST "meta:name",
+                                                 BAD_CAST "Parlatype"));
+      CHECK_WRITER (xmlTextWriterWriteString (writer, BAD_CAST audio_url));
 
-      rc = xmlTextWriterEndElement (writer);
-      LOG_WRITER_ERROR
+      CHECK_WRITER (xmlTextWriterEndElement (writer));
       g_free (audio_url);
     }
 
-  rc = add_indentation (writer, --indent);
-  LOG_WRITER_ERROR
-  rc = xmlTextWriterEndElement (writer); /* office:meta */
-  LOG_WRITER_ERROR
+  CHECK_WRITER (add_indentation (writer, --indent));
+  CHECK_WRITER (xmlTextWriterEndElement (writer)); /* office:meta */
 
-  rc = add_indentation (writer, indent);
-  LOG_WRITER_ERROR
-  rc = xmlTextWriterStartElement (writer, BAD_CAST "office:body");
-  LOG_WRITER_ERROR
+  CHECK_WRITER (add_indentation (writer, indent));
+  CHECK_WRITER (xmlTextWriterStartElement (writer, BAD_CAST "office:body"));
 
-  rc = add_indentation (writer, ++indent);
-  LOG_WRITER_ERROR
-  rc = xmlTextWriterStartElement (writer, BAD_CAST "office:text");
-  LOG_WRITER_ERROR
+  CHECK_WRITER (add_indentation (writer, ++indent));
+  CHECK_WRITER (xmlTextWriterStartElement (writer, BAD_CAST "office:text"));
 
-  rc = add_indentation (writer, ++indent);
-  LOG_WRITER_ERROR
-  rc = xmlTextWriterStartElement (writer, BAD_CAST "text:p");
-  LOG_WRITER_ERROR
+  CHECK_WRITER (add_indentation (writer, ++indent));
+  CHECK_WRITER (xmlTextWriterStartElement (writer, BAD_CAST "text:p"));
 
   string = g_string_new (NULL);
   gtk_text_buffer_get_start_iter (GTK_TEXT_BUFFER (self->buffer),
@@ -259,8 +240,7 @@ write_document (xmlTextWriterPtr writer,
               else
                 {
                   /* This is the last character in the buffer, process it */
-                  rc = add_space_element (writer, string, num_whitespace);
-                  LOG_WRITER_ERROR
+                  CHECK_WRITER (add_space_element (writer, string, num_whitespace));
 
                   g_free (character);
                   break;
@@ -272,8 +252,7 @@ write_document (xmlTextWriterPtr writer,
           if (num_whitespace > 1)
             {
               /* There is a sequence which ended now */
-              rc = add_space_element (writer, string, num_whitespace);
-              LOG_WRITER_ERROR
+              CHECK_WRITER (add_space_element (writer, string, num_whitespace));
 
               num_whitespace = 0;
             }
@@ -283,16 +262,12 @@ write_document (xmlTextWriterPtr writer,
         {
           /* Add accumulated text, end paragraph and start the next paragraph */
 
-          rc = add_text (writer, string);
-          LOG_WRITER_ERROR
+          CHECK_WRITER (add_text (writer, string));
 
-          rc = xmlTextWriterEndElement (writer); /* text:p */
-          LOG_WRITER_ERROR
+          CHECK_WRITER (xmlTextWriterEndElement (writer)); /* text:p */
 
-          rc = add_indentation (writer, indent);
-          LOG_WRITER_ERROR
-          rc = xmlTextWriterStartElement (writer, BAD_CAST "text:p");
-          LOG_WRITER_ERROR
+          CHECK_WRITER (add_indentation (writer, indent));
+          CHECK_WRITER (xmlTextWriterStartElement (writer, BAD_CAST "text:p"));
           g_free (character);
         }
       else
@@ -315,22 +290,17 @@ write_document (xmlTextWriterPtr writer,
                   timestamp = pt_timestamp_button_get_timestamp (PT_TIMESTAMP_BUTTON (widgets[0]));
                   timestamp_string = g_strdup_printf ("%d", timestamp);
 
-                  rc = add_text (writer, string);
-                  LOG_WRITER_ERROR
+                  CHECK_WRITER (add_text (writer, string));
 
-                  rc = xmlTextWriterStartElement (writer, BAD_CAST "text:span");
-                  LOG_WRITER_ERROR
+                  CHECK_WRITER (xmlTextWriterStartElement (writer, BAD_CAST "text:span"));
 
-                  rc = xmlTextWriterWriteAttribute (writer,
-                                                    BAD_CAST "text:style-name",
-                                                    BAD_CAST "pt-timestamp");
-                  LOG_WRITER_ERROR
+                  CHECK_WRITER (xmlTextWriterWriteAttribute (writer,
+                                                             BAD_CAST "text:style-name",
+                                                             BAD_CAST "pt-timestamp"));
 
-                  rc = xmlTextWriterWriteString (writer, BAD_CAST timestamp_string);
-                  LOG_WRITER_ERROR
+                  CHECK_WRITER (xmlTextWriterWriteString (writer, BAD_CAST timestamp_string));
 
-                  rc = xmlTextWriterEndElement (writer);
-                  LOG_WRITER_ERROR
+                  CHECK_WRITER (xmlTextWriterEndElement (writer));
                   g_free (timestamp_string);
                   g_free (widgets);
                 }
@@ -344,31 +314,22 @@ write_document (xmlTextWriterPtr writer,
       start = end;
     }
 
-  rc = add_text (writer, string);
-  LOG_WRITER_ERROR
+  CHECK_WRITER (add_text (writer, string));
 
   g_string_free (string, TRUE);
 
-  rc = xmlTextWriterEndElement (writer); /* text:p */
-  LOG_WRITER_ERROR
+  CHECK_WRITER (xmlTextWriterEndElement (writer)); /* text:p */
 
-  rc = add_indentation (writer, --indent);
-  LOG_WRITER_ERROR
-  rc = xmlTextWriterEndElement (writer); /* office:text */
-  LOG_WRITER_ERROR
+  CHECK_WRITER (add_indentation (writer, --indent));
+  CHECK_WRITER (xmlTextWriterEndElement (writer)); /* office:text */
 
-  rc = add_indentation (writer, --indent);
-  LOG_WRITER_ERROR
-  rc = xmlTextWriterEndElement (writer); /* office:body */
-  LOG_WRITER_ERROR
+  CHECK_WRITER (add_indentation (writer, --indent));
+  CHECK_WRITER (xmlTextWriterEndElement (writer)); /* office:body */
 
-  rc = add_indentation (writer, --indent);
-  LOG_WRITER_ERROR
-  rc = xmlTextWriterEndElement (writer); /* office:document */
-  LOG_WRITER_ERROR
+  CHECK_WRITER (add_indentation (writer, --indent));
+  CHECK_WRITER (xmlTextWriterEndElement (writer)); /* office:document */
 
-  rc = xmlTextWriterEndDocument (writer);
-  LOG_WRITER_ERROR
+  CHECK_WRITER (xmlTextWriterEndDocument (writer));
 
   return TRUE;
 }
