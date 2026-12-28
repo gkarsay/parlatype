@@ -42,8 +42,6 @@
 #include <glib/gi18n.h>
 #include <libxml/xmlwriter.h>
 
-#define CAST_BAD (char *)
-
 /* We don’t have meaningful error messages and fail on every error. */
 
 #define CHECK_WRITER(call)                            \
@@ -86,7 +84,7 @@ add_text (xmlTextWriterPtr writer,
   if (string->len > 0)
     {
       rc = xmlTextWriterWriteString (writer, BAD_CAST string->str);
-      string = g_string_erase (string, 0, string->len);
+      g_string_truncate (string, 0);
     }
 
   return rc;
@@ -108,14 +106,8 @@ add_space_element (xmlTextWriterPtr writer,
     return rc;
 
   if (num_whitespace > 2)
-    {
-      char *number = g_strdup_printf ("%d", num_whitespace - 1);
-
-      rc = xmlTextWriterWriteAttribute (writer, BAD_CAST "text:c",
-                                        BAD_CAST number);
-
-      g_free (number);
-    }
+    rc = xmlTextWriterWriteFormatAttribute (writer, BAD_CAST "text:c",
+                                            "%d", num_whitespace - 1);
   if (rc < 0)
     return rc;
 
