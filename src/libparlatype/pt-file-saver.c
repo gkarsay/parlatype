@@ -24,6 +24,8 @@
  * The produced file follows OpenDocument standards for "flat files" where all data is in
  * a single document.
  *
+ * The document is built in memory, an existing file is replaced only if that succeeded.
+ *
  * It should be readable with LibreOffice but it doesn't claim or aspire full compliance with
  * the OpenDocument standards.
  */
@@ -44,13 +46,11 @@
 
 /* We don’t have meaningful error messages and fail on every error. */
 
-#define LOG_WRITER_ERROR                                                \
-  if (rc < 0)                                                           \
-    {                                                                   \
-      g_critical ("xmlwriter error: %s", G_STRLOC);                     \
-      g_task_return_new_error (task, G_FILE_ERROR, G_FILE_ERROR_FAILED, \
-                               _ ("Error saving document."));           \
-      return;                                                           \
+#define LOG_WRITER_ERROR                            \
+  if (rc < 0)                                       \
+    {                                               \
+      g_critical ("xmlwriter error: %s", G_STRLOC); \
+      return FALSE;                                 \
     }
 
 struct _PtFileSaver
@@ -128,19 +128,13 @@ add_indentation (xmlTextWriterPtr writer,
   return xmlTextWriterWriteRawLen (writer, BAD_CAST "\n          ", indent + 1);
 }
 
-static void
-pt_file_saver_save_thread (GTask        *task,
-                           gpointer      source_object,
-                           gpointer      task_data,
-                           GCancellable *cancellable)
+static gboolean
+write_document (xmlTextWriterPtr writer,
+                PtFileSaver     *self)
 {
-  PtFileSaver *self = PT_FILE_SAVER (source_object);
-
   /* xmlWriter */
-  xmlTextWriterPtr writer;
-  char            *filename;
-  int              rc = 0;
-  int              indent = 0;
+  int rc = 0;
+  int indent = 0;
 
   /* Buffer processing */
   GtkTextIter  start, end;
@@ -152,14 +146,6 @@ pt_file_saver_save_thread (GTask        *task,
 
   const GFile *audio;
   char        *audio_url;
-
-  filename = g_file_get_path (self->file);
-  writer = xmlNewTextWriterFilename (filename, 0);
-  g_free (filename);
-
-  if (writer == NULL)
-    rc = -1;
-  LOG_WRITER_ERROR
 
   rc = xmlTextWriterStartDocument (writer, NULL, "UTF-8", NULL);
   LOG_WRITER_ERROR
@@ -384,9 +370,55 @@ pt_file_saver_save_thread (GTask        *task,
   rc = xmlTextWriterEndDocument (writer);
   LOG_WRITER_ERROR
 
-  xmlFreeTextWriter (writer);
+  return TRUE;
+}
 
-  g_task_return_boolean (task, TRUE);
+static void
+pt_file_saver_save_thread (GTask        *task,
+                           gpointer      source_object,
+                           gpointer      task_data,
+                           GCancellable *cancellable)
+{
+  PtFileSaver     *self = PT_FILE_SAVER (source_object);
+  xmlBufferPtr     xml;
+  xmlTextWriterPtr writer = NULL;
+  gboolean         success = FALSE;
+  GError          *error = NULL;
+
+  xml = xmlBufferCreate ();
+  if (xml != NULL)
+    writer = xmlNewTextWriterMemory (xml, 0);
+
+  if (writer != NULL)
+    {
+      success = write_document (writer, self);
+      xmlFreeTextWriter (writer);
+    }
+
+  if (!success)
+    {
+      g_task_return_new_error (task, G_FILE_ERROR, G_FILE_ERROR_FAILED,
+                               _ ("Error saving document."));
+    }
+  else if (!g_file_replace_contents (self->file,
+                                     (const char *) xmlBufferContent (xml),
+                                     xmlBufferLength (xml),
+                                     NULL,  /* etag */
+                                     FALSE, /* make backup */
+                                     G_FILE_CREATE_NONE,
+                                     NULL, /* new etag */
+                                     cancellable,
+                                     &error))
+    {
+      g_task_return_error (task, error);
+    }
+  else
+    {
+      g_task_return_boolean (task, TRUE);
+    }
+
+  if (xml != NULL)
+    xmlBufferFree (xml);
 }
 
 /**
