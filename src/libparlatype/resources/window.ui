@@ -156,7 +156,7 @@
                             <property name="margin-start">6</property>
                             <property name="margin-end">6</property>
                             <child>
-                              <object class="GtkBox">
+                              <object class="GtkBox" id="transcription_box">
                                 <property name="orientation">horizontal</property>
                                 <property name="spacing">6</property>
                                 <property name="halign">fill</property>

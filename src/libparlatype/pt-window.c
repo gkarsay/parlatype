@@ -73,6 +73,7 @@ struct _PtWindow
   GtkWidget       *timestamp_switch;
   GtkWidget       *paned;
   GtkWidget       *text_view;
+  GtkWidget       *transcription_box;
   AdwToastOverlay *toast_overlay;
 
   gint64 last_time; // last time to compare if it changed
@@ -1229,6 +1230,11 @@ pt_window_init (PtWindow *self)
       self->is_modified, "visible",
       G_BINDING_DEFAULT);
 
+  g_object_bind_property (
+      self->asr_manager, "have-asr",
+      self->transcription_box, "visible",
+      G_BINDING_DEFAULT | G_BINDING_SYNC_CREATE);
+
   g_signal_connect (self->text_view, "notify::audio", G_CALLBACK (audio_file_cb), self);
 
   /* Used e.g. by Xfce */
@@ -1267,6 +1273,7 @@ pt_window_class_init (PtWindowClass *klass)
   gtk_widget_class_bind_template_child (widget_class, PtWindow, is_modified);
   gtk_widget_class_bind_template_child (widget_class, PtWindow, paned);
   gtk_widget_class_bind_template_child (widget_class, PtWindow, text_view);
+  gtk_widget_class_bind_template_child (widget_class, PtWindow, transcription_box);
   gtk_widget_class_bind_template_child (widget_class, PtWindow, title);
   gtk_widget_class_bind_template_child (widget_class, PtWindow, waveviewer_stack);
   gtk_widget_class_bind_template_child (widget_class, PtWindow, timestamp_switch);
