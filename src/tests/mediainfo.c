@@ -24,7 +24,7 @@
 static void
 media_info_new (void)
 {
-  PtMediaInfo *info = _pt_media_info_new ();
+  g_autoptr (PtMediaInfo) info = _pt_media_info_new ();
 
   g_assert_true (PT_IS_MEDIA_INFO (info));
   g_assert_null (pt_media_info_get_album (info));
@@ -32,16 +32,14 @@ media_info_new (void)
   g_assert_null (pt_media_info_get_title (info));
   g_assert_null (pt_media_info_dump_caps (info));
   g_assert_null (pt_media_info_dump_tags (info));
-
-  g_object_unref (info);
 }
 
 static void
 caps (void)
 {
-  PtMediaInfo *info = _pt_media_info_new ();
-  GstCaps     *caps1, *caps2;
-  char        *caps_dump;
+  g_autofree char *caps_dump = NULL;
+  g_autoptr (PtMediaInfo) info = _pt_media_info_new ();
+  GstCaps *caps1, *caps2;
 
   caps1 = gst_caps_from_string (
       "audio/mpeg, mpegversion=(int)1, mpegaudioversion=(int)1, layer=(int)3, rate=(int)48000,"
@@ -52,26 +50,23 @@ caps (void)
   g_assert_cmpstr (caps_dump, ==,
                    "audio/mpeg\n  mpegversion: 1\n  mpegaudioversion: 1\n  layer: 3\n  rate: 48000\n"
                    "  channels: 2\n  parsed: true\n");
-  g_free (caps_dump);
+  g_clear_pointer (&caps_dump, g_free);
 
   caps2 = gst_caps_from_string ("audio/mpeg, channels=(int)42");
   _pt_media_info_update_caps (info, caps2);
   caps_dump = pt_media_info_dump_caps (info);
   g_assert_cmpstr (caps_dump, ==, "audio/mpeg\n  channels: 42\n");
-  g_free (caps_dump);
 
   _pt_media_info_update_caps (info, NULL);
   g_assert_null (pt_media_info_dump_caps (info));
-
-  g_object_unref (info);
 }
 
 static void
 tags (void)
 {
-  PtMediaInfo *info = _pt_media_info_new ();
-  GstTagList  *tags1, *tags2;
-  char        *tags_dump;
+  g_autofree char *tags_dump = NULL;
+  g_autoptr (PtMediaInfo) info = _pt_media_info_new ();
+  GstTagList *tags1, *tags2;
 
   tags1 = gst_tag_list_new (GST_TAG_TRACK_NUMBER, 1,
                             GST_TAG_ARTIST, "Some Artist",
@@ -91,7 +86,7 @@ tags (void)
   tags_dump = pt_media_info_dump_tags (info);
   g_assert_cmpstr (tags_dump, ==,
                    "track-number: 1\nartist: Some Artist, Some Other Artist\nalbum: Some Album\ntitle: Track 1\n");
-  g_free (tags_dump);
+  g_clear_pointer (&tags_dump, g_free);
 
   tags2 = gst_tag_list_new (GST_TAG_TRACK_NUMBER, 1,
                             GST_TAG_ARTIST, "Some Artist",
@@ -109,15 +104,12 @@ tags (void)
   tags_dump = pt_media_info_dump_tags (info);
   g_assert_cmpstr (tags_dump, ==,
                    "track-number: 1\nartist: Some Artist, Some Other Artist\nalbum: Some Album\ntitle: Some Title\n");
-  g_free (tags_dump);
 
   _pt_media_info_update_tags (info, NULL);
   g_assert_null (pt_media_info_get_album (info));
   g_assert_null (pt_media_info_get_artist (info));
   g_assert_null (pt_media_info_get_title (info));
   g_assert_null (pt_media_info_dump_tags (info));
-
-  g_object_unref (info);
 }
 
 int

@@ -40,11 +40,13 @@ create_sync_data (void)
 }
 
 static void
-free_sync_data (SyncData data)
+sync_data_clear (SyncData *data)
 {
-  g_main_loop_unref (data.loop);
-  g_object_unref (data.res);
+  g_clear_pointer (&data->loop, g_main_loop_unref);
+  g_clear_object (&data->res);
 }
+
+G_DEFINE_AUTO_CLEANUP_CLEAR_FUNC (SyncData, sync_data_clear)
 
 static void
 quit_loop_cb (PtWaveloader *wl,
@@ -61,21 +63,15 @@ quit_loop_cb (PtWaveloader *wl,
 static PtWaveloader *
 wl_with_test_uri (const char *name)
 {
-  PtWaveloader *wl;
-  char         *path;
-  char         *uri;
-  GFile        *file;
+  g_autofree char *path = NULL;
+  g_autofree char *uri = NULL;
+  g_autoptr (GFile) file = NULL;
 
   path = g_test_build_filename (G_TEST_DIST, "data", name, NULL);
   file = g_file_new_for_path (path);
   uri = g_file_get_uri (file);
-  wl = pt_waveloader_new (uri);
 
-  g_free (uri);
-  g_free (path);
-  g_object_unref (file);
-
-  return wl;
+  return pt_waveloader_new (uri);
 }
 
 /* Tests -------------------------------------------------------------------- */
@@ -85,27 +81,24 @@ waveloader_new (void)
 {
   /* Test construction and setting/getting properties */
 
-  PtWaveloader *wl;
-  char         *uri;
+  g_autofree char *uri = NULL;
+  g_autoptr (PtWaveloader) wl = NULL;
 
   wl = pt_waveloader_new (NULL);
   g_assert_true (PT_IS_WAVELOADER (wl));
   g_object_get (wl, "uri", &uri, NULL);
   g_assert_null (uri);
-  g_object_unref (wl);
+  g_clear_object (&wl);
 
   wl = pt_waveloader_new ("file");
   g_assert_true (PT_IS_WAVELOADER (wl));
   g_object_get (wl, "uri", &uri, NULL);
   g_assert_cmpstr (uri, ==, "file");
-  g_free (uri);
+  g_clear_pointer (&uri, g_free);
 
   g_object_set (wl, "uri", "some-other-file", NULL);
   g_object_get (wl, "uri", &uri, NULL);
   g_assert_cmpstr (uri, ==, "some-other-file");
-  g_free (uri);
-
-  g_object_unref (wl);
 }
 
 static void
@@ -113,12 +106,11 @@ waveloader_load_fail (void)
 {
   /* Test loading not existent file: should fail and return error */
 
-  PtWaveloader *wl;
-  SyncData      data;
-  GError       *error = NULL;
-  gboolean      success;
+  g_autoptr (PtWaveloader) wl = NULL;
+  g_autoptr (GError) error = NULL;
+  g_auto (SyncData) data = create_sync_data ();
+  gboolean success;
 
-  data = create_sync_data ();
   wl = pt_waveloader_new ("file:///some-file-that-does-not-exist");
   pt_waveloader_load_async (wl, 100,
                             NULL,
@@ -129,10 +121,6 @@ waveloader_load_fail (void)
   success = pt_waveloader_load_finish (wl, data.res, &error);
   g_assert_false (success);
   g_assert_error (error, GST_RESOURCE_ERROR, GST_RESOURCE_ERROR_NOT_FOUND);
-
-  g_clear_error (&error);
-  free_sync_data (data);
-  g_object_unref (wl);
 }
 
 static void
@@ -140,13 +128,12 @@ waveloader_load_cancel (void)
 {
   /* Test cancelling load operation: should cancel and return error */
 
-  PtWaveloader *wl;
-  GCancellable *cancel;
-  SyncData      data;
-  GError       *error = NULL;
-  gboolean      success;
+  g_autoptr (PtWaveloader) wl = NULL;
+  g_autoptr (GCancellable) cancel = NULL;
+  g_autoptr (GError) error = NULL;
+  g_auto (SyncData) data = create_sync_data ();
+  gboolean success;
 
-  data = create_sync_data ();
   wl = wl_with_test_uri ("tick-10sec.ogg");
   cancel = g_cancellable_new ();
   pt_waveloader_load_async (wl, 100,
@@ -159,11 +146,6 @@ waveloader_load_cancel (void)
   success = pt_waveloader_load_finish (wl, data.res, &error);
   g_assert_false (success);
   g_assert_error (error, G_IO_ERROR, G_IO_ERROR_CANCELLED);
-
-  g_clear_error (&error);
-  free_sync_data (data);
-  g_object_unref (cancel);
-  g_object_unref (wl);
 }
 
 static void
@@ -171,13 +153,12 @@ waveloader_resize_cancel (void)
 {
   /* Test cancelling resize operation: should fail and return error */
 
-  PtWaveloader *wl;
-  GCancellable *cancel;
-  SyncData      data;
-  GError       *error = NULL;
-  gboolean      success;
+  g_autoptr (PtWaveloader) wl = NULL;
+  g_autoptr (GCancellable) cancel = NULL;
+  g_autoptr (GError) error = NULL;
+  g_auto (SyncData) data = create_sync_data ();
+  gboolean success;
 
-  data = create_sync_data ();
   wl = wl_with_test_uri ("tick-10sec.ogg");
   cancel = g_cancellable_new ();
   pt_waveloader_load_async (wl, 100,
@@ -189,7 +170,7 @@ waveloader_resize_cancel (void)
   success = pt_waveloader_load_finish (wl, data.res, &error);
   g_assert_true (success);
   g_assert_no_error (error);
-  g_object_unref (data.res);
+  g_clear_object (&data.res);
 
   pt_waveloader_resize_async (wl, 100, cancel,
                               (GAsyncReadyCallback) quit_loop_cb,
@@ -200,11 +181,6 @@ waveloader_resize_cancel (void)
   success = pt_waveloader_resize_finish (wl, data.res, &error);
   g_assert_false (success);
   g_assert_error (error, G_IO_ERROR, G_IO_ERROR_CANCELLED);
-
-  g_clear_error (&error);
-  free_sync_data (data);
-  g_object_unref (cancel);
-  g_object_unref (wl);
 }
 
 static void
@@ -212,12 +188,11 @@ waveloader_resize_without_load (void)
 {
   /* Test resize operation without loading before: should fail and return error */
 
-  PtWaveloader *wl;
-  SyncData      data;
-  GError       *error = NULL;
-  gboolean      success;
+  g_autoptr (PtWaveloader) wl = NULL;
+  g_autoptr (GError) error = NULL;
+  g_auto (SyncData) data = create_sync_data ();
+  gboolean success;
 
-  data = create_sync_data ();
   wl = wl_with_test_uri ("tick-10sec.ogg");
   pt_waveloader_resize_async (wl, 100, NULL,
                               (GAsyncReadyCallback) quit_loop_cb,
@@ -227,10 +202,6 @@ waveloader_resize_without_load (void)
   success = pt_waveloader_load_finish (wl, data.res, &error);
   g_assert_false (success);
   g_assert_error (error, GST_CORE_ERROR, GST_CORE_ERROR_FAILED);
-
-  g_clear_error (&error);
-  free_sync_data (data);
-  g_object_unref (wl);
 }
 
 static void
@@ -239,12 +210,11 @@ waveloader_load_pending (void)
   /* Test load operation without waiting for or cancelling previous load
    * operation: should fail and return error */
 
-  PtWaveloader *wl;
-  SyncData      data;
-  GError       *error = NULL;
-  gboolean      success;
+  g_autoptr (PtWaveloader) wl = NULL;
+  g_autoptr (GError) error = NULL;
+  g_auto (SyncData) data = create_sync_data ();
+  gboolean success;
 
-  data = create_sync_data ();
   wl = wl_with_test_uri ("tick-10sec.ogg");
   pt_waveloader_load_async (wl, 100,
                             NULL,
@@ -259,10 +229,6 @@ waveloader_load_pending (void)
   success = pt_waveloader_load_finish (wl, data.res, &error);
   g_assert_false (success);
   g_assert_error (error, GST_CORE_ERROR, GST_CORE_ERROR_FAILED);
-
-  g_clear_error (&error);
-  free_sync_data (data);
-  g_object_unref (wl);
 }
 
 static void
@@ -308,13 +274,12 @@ waveloader_load_success (void)
    * Results for the loaded file should be as in previous runs: check
    * array length and an arbitrary index value. */
 
-  PtWaveloader *wl;
-  SyncData      data;
-  GError       *error = NULL;
-  gboolean      success;
-  GArray       *array;
+  g_autoptr (PtWaveloader) wl = NULL;
+  g_autoptr (GError) error = NULL;
+  g_auto (SyncData) data = create_sync_data ();
+  gboolean success;
+  GArray  *array;
 
-  data = create_sync_data ();
   wl = wl_with_test_uri ("tick-60sec.ogg");
   array = pt_waveloader_get_data (wl);
   g_signal_connect (wl, "progress",
@@ -344,7 +309,7 @@ waveloader_load_success (void)
   g_assert_cmpfloat_with_epsilon (g_array_index (array, float, 0), -0.796143, 0.001);
   g_assert_cmpfloat_with_epsilon (g_array_index (array, float, 42), 0.0, 0.001);
 
-  g_object_unref (data.res);
+  g_clear_object (&data.res);
 
   /* Resize operation: should return success, no error. Should emit
    * a array-size-changed signal. The new array size should be different. */
@@ -358,9 +323,6 @@ waveloader_load_success (void)
   g_assert_true (success);
   g_assert_cmpint (array_emit_count, >=, 2);
   g_assert_cmpint (array->len, <, 11982);
-
-  free_sync_data (data);
-  g_object_unref (wl);
 }
 
 static void
@@ -368,12 +330,11 @@ waveloader_resize_sync (void)
 {
   /* Test the sync version of resize: should succeed, no error */
 
-  PtWaveloader *wl;
-  SyncData      data;
-  GError       *error = NULL;
-  gboolean      success;
+  g_autoptr (PtWaveloader) wl = NULL;
+  g_autoptr (GError) error = NULL;
+  g_auto (SyncData) data = create_sync_data ();
+  gboolean success;
 
-  data = create_sync_data ();
   wl = wl_with_test_uri ("tick-10sec.ogg");
   pt_waveloader_load_async (wl, 100,
                             NULL,
@@ -388,9 +349,6 @@ waveloader_resize_sync (void)
   success = pt_waveloader_resize (wl, 200, &error);
   g_assert_true (success);
   g_assert_no_error (error);
-
-  free_sync_data (data);
-  g_object_unref (wl);
 }
 
 static void
@@ -400,15 +358,14 @@ waveloader_compare_load_resize (void)
    * resize back: array length should be the same, an arbitrary index
    * value should be the same. */
 
-  PtWaveloader *wl;
-  SyncData      data;
-  GError       *error = NULL;
-  gboolean      success;
-  GArray       *array;
-  int           len;
-  float         value;
+  g_autoptr (PtWaveloader) wl = NULL;
+  g_autoptr (GError) error = NULL;
+  g_auto (SyncData) data = create_sync_data ();
+  gboolean success;
+  GArray  *array;
+  int      len;
+  float    value;
 
-  data = create_sync_data ();
   wl = wl_with_test_uri ("tick-10sec.ogg");
   array = pt_waveloader_get_data (wl);
   pt_waveloader_load_async (wl, 100,
@@ -424,7 +381,7 @@ waveloader_compare_load_resize (void)
   len = array->len;
   value = g_array_index (array, float, 42);
 
-  g_object_unref (data.res);
+  g_clear_object (&data.res);
   pt_waveloader_resize_async (wl, 150, NULL,
                               (GAsyncReadyCallback) quit_loop_cb,
                               &data);
@@ -433,7 +390,7 @@ waveloader_compare_load_resize (void)
   g_assert_no_error (error);
   g_assert_true (success);
 
-  g_object_unref (data.res);
+  g_clear_object (&data.res);
   pt_waveloader_resize_async (wl, 100, NULL,
                               (GAsyncReadyCallback) quit_loop_cb,
                               &data);
@@ -444,9 +401,6 @@ waveloader_compare_load_resize (void)
 
   g_assert_cmpint (len, ==, array->len);
   g_assert_cmpfloat (value, ==, g_array_index (array, float, 42));
-
-  free_sync_data (data);
-  g_object_unref (wl);
 }
 
 int

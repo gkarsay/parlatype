@@ -32,8 +32,8 @@ static void
 pt_player_fixture_set_up (PtPlayerFixture *fixture,
                           gconstpointer    user_data)
 {
-  char    *path;
-  GError  *error = NULL;
+  g_autofree char *path = NULL;
+  g_autoptr (GError) error = NULL;
   gboolean success;
 
   fixture->testplayer = pt_player_new ();
@@ -44,8 +44,6 @@ pt_player_fixture_set_up (PtPlayerFixture *fixture,
 
   success = pt_player_open_uri (fixture->testplayer, fixture->testuri);
   g_assert_true (success);
-
-  g_free (path);
 }
 
 static void
@@ -63,15 +61,12 @@ player_new (void)
 {
   /* create new PtPlayer and test initial properties */
 
-  PtPlayer *testplayer;
-
-  /* Construction properties */
+  g_autofree char *t_delimiter = NULL;
+  g_autofree char *t_separator = NULL;
+  g_autoptr (PtPlayer) testplayer = NULL;
   double   speed, volume;
   gboolean t_fixed;
   int      precision;
-  char    *t_delimiter, *t_separator;
-
-  /* Read/write properties TODO why not construction? */
   gboolean repeat_all, repeat_selection;
   int      pause, back, forward;
 
@@ -112,10 +107,6 @@ player_new (void)
   g_assert_cmpint (pt_player_get_pause (testplayer), ==, pause);
   g_assert_cmpint (pt_player_get_back (testplayer), ==, back);
   g_assert_cmpint (pt_player_get_forward (testplayer), ==, forward);
-
-  g_free (t_delimiter);
-  g_free (t_separator);
-  g_object_unref (testplayer);
 }
 
 typedef struct
@@ -138,12 +129,9 @@ error_cb (PtPlayer *player,
 static void
 player_open_fail (void)
 {
-  PtPlayer   *player;
+  g_autoptr (PtPlayer) player = NULL;
   ErrorCBData data;
   gboolean    success;
-  char       *path;
-  GFile      *file;
-  char       *uri;
 
   player = pt_player_new ();
 
@@ -151,8 +139,14 @@ player_open_fail (void)
    * Therefore using g_test_subprocess() which captures stderr. */
   if (g_test_subprocess ())
     {
+      g_autofree char *path = NULL;
+      g_autofree char *uri = NULL;
+      g_autoptr (GMainLoop) loop = NULL;
+      g_autoptr (GFile) file = NULL;
+
       /* Fails to open "foo" */
-      data.loop = g_main_loop_new (g_main_context_default (), FALSE);
+      loop = g_main_loop_new (g_main_context_default (), FALSE);
+      data.loop = loop;
       data.domain = GST_RESOURCE_ERROR;
       data.code = GST_RESOURCE_ERROR_NOT_FOUND;
       g_signal_connect (player, "error", G_CALLBACK (error_cb), &data);
@@ -169,9 +163,9 @@ player_open_fail (void)
       g_main_loop_run (data.loop);
       g_assert_false (success);
 
-      g_object_unref (file);
-      g_free (path);
-      g_free (uri);
+      g_clear_object (&file);
+      g_clear_pointer (&path, g_free);
+      g_clear_pointer (&uri, g_free);
 
       /* Fails to open an existing file of wrong type */
       data.domain = GST_STREAM_ERROR;
@@ -182,17 +176,10 @@ player_open_fail (void)
       success = pt_player_open_uri (player, uri);
       g_main_loop_run (data.loop);
       g_assert_false (success);
-
-      g_object_unref (file);
-      g_free (path);
-      g_free (uri);
-      g_main_loop_unref (data.loop);
     }
 
   g_test_trap_subprocess (NULL, 0, G_TEST_SUBPROCESS_DEFAULT);
   g_test_trap_assert_stderr ("*CRITICAL*");
-
-  g_object_unref (player);
 }
 
 static void
@@ -201,15 +188,14 @@ player_open_ogg (PtPlayerFixture *fixture,
 {
   /* open test file, get and check uri and filename */
 
-  char *getchar;
+  g_autofree char *getchar = NULL;
 
   getchar = pt_player_get_uri (fixture->testplayer);
   g_assert_cmpstr (getchar, ==, fixture->testuri);
-  g_free (getchar);
+  g_clear_pointer (&getchar, g_free);
 
   getchar = pt_player_get_filename (fixture->testplayer);
   g_assert_cmpstr (getchar, ==, "tick-10sec.ogg");
-  g_free (getchar);
 }
 
 static void
@@ -249,93 +235,94 @@ static void
 player_timestamps (PtPlayerFixture *fixture,
                    gconstpointer    user_data)
 {
-  char    *timestamp = NULL;
+  g_autofree char *timestamp = NULL;
+  g_autoptr (GMainLoop) loop = NULL;
   int      time;
   LoopData data;
 
-  data.loop = g_main_loop_new (g_main_context_default (), FALSE);
+  loop = g_main_loop_new (g_main_context_default (), FALSE);
+  data.loop = loop;
   g_signal_connect (fixture->testplayer, "seek-done", G_CALLBACK (seek_done_cb), &data);
 
   /* test for delimiters */
   g_object_set (fixture->testplayer, "timestamp-delimiter", "#", NULL);
   timestamp = pt_player_export_timestamp (fixture->testplayer, 0, 1);
   g_assert_cmpstr (timestamp, ==, "#0:00.0#");
-  g_free (timestamp);
+  g_clear_pointer (&timestamp, g_free);
   g_object_set (fixture->testplayer, "timestamp-delimiter", "(", NULL);
   timestamp = pt_player_export_timestamp (fixture->testplayer, 0, 1);
   g_assert_cmpstr (timestamp, ==, "(0:00.0)");
-  g_free (timestamp);
+  g_clear_pointer (&timestamp, g_free);
   g_object_set (fixture->testplayer, "timestamp-delimiter", "[", NULL);
   timestamp = pt_player_export_timestamp (fixture->testplayer, 0, 1);
   g_assert_cmpstr (timestamp, ==, "[0:00.0]");
-  g_free (timestamp);
+  g_clear_pointer (&timestamp, g_free);
   g_object_set (fixture->testplayer, "timestamp-delimiter", "None", NULL);
   timestamp = pt_player_export_timestamp (fixture->testplayer, 0, 1);
   g_assert_cmpstr (timestamp, ==, "0:00.0");
-  g_free (timestamp);
+  g_clear_pointer (&timestamp, g_free);
   g_object_set (fixture->testplayer, "timestamp-delimiter", "something-else", NULL);
   timestamp = pt_player_export_timestamp (fixture->testplayer, 0, 1);
   g_assert_cmpstr (timestamp, ==, "#0:00.0#");
-  g_free (timestamp);
+  g_clear_pointer (&timestamp, g_free);
   g_object_set (fixture->testplayer, "timestamp-delimiter", NULL, NULL);
   timestamp = pt_player_export_timestamp (fixture->testplayer, 0, 1);
   g_assert_cmpstr (timestamp, ==, "#0:00.0#");
-  g_free (timestamp);
+  g_clear_pointer (&timestamp, g_free);
 
   /* test for fraction separator */
   g_object_set (fixture->testplayer, "timestamp-fraction-sep", ".", NULL);
   timestamp = pt_player_export_timestamp (fixture->testplayer, 0, 1);
   g_assert_cmpstr (timestamp, ==, "#0:00.0#");
-  g_free (timestamp);
+  g_clear_pointer (&timestamp, g_free);
   g_object_set (fixture->testplayer, "timestamp-fraction-sep", "-", NULL);
   timestamp = pt_player_export_timestamp (fixture->testplayer, 0, 1);
   g_assert_cmpstr (timestamp, ==, "#0:00-0#");
-  g_free (timestamp);
+  g_clear_pointer (&timestamp, g_free);
   g_object_set (fixture->testplayer, "timestamp-fraction-sep", "something-else", NULL);
   timestamp = pt_player_export_timestamp (fixture->testplayer, 0, 1);
   g_assert_cmpstr (timestamp, ==, "#0:00.0#");
-  g_free (timestamp);
+  g_clear_pointer (&timestamp, g_free);
   g_object_set (fixture->testplayer, "timestamp-fraction-sep", NULL, NULL);
   timestamp = pt_player_export_timestamp (fixture->testplayer, 0, 1);
   g_assert_cmpstr (timestamp, ==, "#0:00.0#");
-  g_free (timestamp);
+  g_clear_pointer (&timestamp, g_free);
 
   /* Test all code paths of pt_player_export_timestamp */
   g_object_set (fixture->testplayer, "timestamp-fixed", TRUE, "timestamp-fraction-sep", ".", NULL);
   g_object_set (fixture->testplayer, "timestamp-precision", PT_PRECISION_SECOND, NULL);
   timestamp = pt_player_export_timestamp (fixture->testplayer, 0, 1);
   g_assert_cmpstr (timestamp, ==, "#00:00:00#");
-  g_free (timestamp);
+  g_clear_pointer (&timestamp, g_free);
   g_object_set (fixture->testplayer, "timestamp-precision", PT_PRECISION_SECOND_10TH, NULL);
   timestamp = pt_player_export_timestamp (fixture->testplayer, 0, 1);
   g_assert_cmpstr (timestamp, ==, "#00:00:00.0#");
-  g_free (timestamp);
+  g_clear_pointer (&timestamp, g_free);
   g_object_set (fixture->testplayer, "timestamp-precision", PT_PRECISION_SECOND_100TH, NULL);
   timestamp = pt_player_export_timestamp (fixture->testplayer, 0, 1);
   g_assert_cmpstr (timestamp, ==, "#00:00:00.00#");
-  g_free (timestamp);
+  g_clear_pointer (&timestamp, g_free);
   g_object_set (fixture->testplayer, "timestamp-fixed", FALSE, NULL);
   g_object_set (fixture->testplayer, "timestamp-precision", PT_PRECISION_SECOND, NULL);
   timestamp = pt_player_export_timestamp (fixture->testplayer, 0, 1);
   g_assert_cmpstr (timestamp, ==, "#0:00#");
-  g_free (timestamp);
+  g_clear_pointer (&timestamp, g_free);
   timestamp = pt_player_export_timestamp (fixture->testplayer, 0, 3600000);
   g_assert_cmpstr (timestamp, ==, "#0:00:00#");
-  g_free (timestamp);
+  g_clear_pointer (&timestamp, g_free);
   g_object_set (fixture->testplayer, "timestamp-precision", PT_PRECISION_SECOND_10TH, NULL);
   timestamp = pt_player_export_timestamp (fixture->testplayer, 0, 1);
   g_assert_cmpstr (timestamp, ==, "#0:00.0#");
-  g_free (timestamp);
+  g_clear_pointer (&timestamp, g_free);
   timestamp = pt_player_export_timestamp (fixture->testplayer, 0, 3600000);
   g_assert_cmpstr (timestamp, ==, "#0:00:00.0#");
-  g_free (timestamp);
+  g_clear_pointer (&timestamp, g_free);
   g_object_set (fixture->testplayer, "timestamp-precision", PT_PRECISION_SECOND_100TH, NULL);
   timestamp = pt_player_export_timestamp (fixture->testplayer, 0, 1);
   g_assert_cmpstr (timestamp, ==, "#0:00.00#");
-  g_free (timestamp);
+  g_clear_pointer (&timestamp, g_free);
   timestamp = pt_player_export_timestamp (fixture->testplayer, 0, 3600000);
   g_assert_cmpstr (timestamp, ==, "#0:00:00.00#");
-  g_free (timestamp);
 
   /* valid timestamps */
   g_assert_true (pt_player_string_is_timestamp (fixture->testplayer, "#0:01.2#", FALSE));
@@ -388,8 +375,6 @@ player_timestamps (PtPlayerFixture *fixture,
 
   time = pt_player_get_timestamp (fixture->testplayer);
   g_assert_cmpint (time, ==, 0);
-
-  g_main_loop_unref (data.loop);
 }
 
 static void
@@ -419,6 +404,7 @@ player_speed (PtPlayerFixture *fixture,
 {
   /* set speed properties */
 
+  g_autoptr (GMainLoop) loop = NULL;
   LoopData data;
   double   speed;
 
@@ -427,12 +413,11 @@ player_speed (PtPlayerFixture *fixture,
   g_assert_cmpfloat (speed, ==, 0.7);
 
   /* check notify */
-  data.loop = g_main_loop_new (g_main_context_default (), FALSE);
+  loop = g_main_loop_new (g_main_context_default (), FALSE);
+  data.loop = loop;
   g_signal_connect (fixture->testplayer, "notify::speed", G_CALLBACK (notify_speed_cb), &data);
   g_timeout_add (10, (GSourceFunc) change_speed, fixture->testplayer);
   g_main_loop_run (data.loop);
-
-  g_main_loop_unref (data.loop);
 }
 
 /*static void
@@ -499,10 +484,12 @@ static void
 player_timestrings (PtPlayerFixture *fixture,
                     gconstpointer    user_data)
 {
+  g_autofree char *timestring = NULL;
+  g_autoptr (GMainLoop) loop = NULL;
   LoopData data;
-  char    *timestring;
 
-  data.loop = g_main_loop_new (g_main_context_default (), FALSE);
+  loop = g_main_loop_new (g_main_context_default (), FALSE);
+  data.loop = loop;
   g_signal_connect (fixture->testplayer, "seek-done", G_CALLBACK (seek_done_cb), &data);
 
   /* check time strings at current position */
@@ -511,40 +498,38 @@ player_timestrings (PtPlayerFixture *fixture,
 
   timestring = pt_player_get_current_time_string (fixture->testplayer, PT_PRECISION_SECOND);
   g_assert_cmpstr (timestring, ==, "0:01");
-  g_free (timestring);
+  g_clear_pointer (&timestring, g_free);
 
   timestring = pt_player_get_current_time_string (fixture->testplayer, PT_PRECISION_SECOND_10TH);
   g_assert_cmpstr (timestring, ==, "0:01.0");
-  g_free (timestring);
+  g_clear_pointer (&timestring, g_free);
 
   timestring = pt_player_get_current_time_string (fixture->testplayer, PT_PRECISION_SECOND_100TH);
   g_assert_cmpstr (timestring, ==, "0:01.00");
-  g_free (timestring);
+  g_clear_pointer (&timestring, g_free);
 
   /* check duration time strings for given test file */
   timestring = pt_player_get_duration_time_string (fixture->testplayer, PT_PRECISION_SECOND);
   g_assert_cmpstr (timestring, ==, "0:09");
-  g_free (timestring);
+  g_clear_pointer (&timestring, g_free);
 
   timestring = pt_player_get_duration_time_string (fixture->testplayer, PT_PRECISION_SECOND_10TH);
   g_assert_cmpstr (timestring, ==, "0:09.9");
-  g_free (timestring);
+  g_clear_pointer (&timestring, g_free);
 
   timestring = pt_player_get_duration_time_string (fixture->testplayer, PT_PRECISION_SECOND_100TH);
   g_assert_cmpstr (timestring, ==, "0:09.98");
-  g_free (timestring);
-
-  g_main_loop_unref (data.loop);
 }
 
 #if 0
 static void
 player_config_loadable (void)
 {
-  PtPlayer *testplayer;
-  PtConfig *good, *bad;
-  GFile    *testfile;
-  char    *testpath;
+  g_autofree char *testpath = NULL;
+  g_autoptr (PtPlayer) testplayer = NULL;
+  g_autoptr (PtConfig) good = NULL;
+  g_autoptr (PtConfig) bad = NULL;
+  g_autoptr (GFile) testfile = NULL;
   gboolean  success;
 
   /* Create player */
@@ -557,26 +542,20 @@ player_config_loadable (void)
   testfile = g_file_new_for_path (testpath);
   good = pt_config_new (testfile);
   g_assert_true (pt_config_is_valid (good));
-  g_object_unref (testfile);
-  g_free (testpath);
+  g_clear_object (&testfile);
+  g_clear_pointer (&testpath, g_free);
 
   /* Create config with missing plugin*/
   testpath = g_test_build_filename (G_TEST_DIST, "data", "config-test.asr", NULL);
   testfile = g_file_new_for_path (testpath);
   bad = pt_config_new (testfile);
   g_assert_true (pt_config_is_valid (bad));
-  g_object_unref (testfile);
-  g_free (testpath);
 
   success = pt_player_config_is_loadable (testplayer, good);
   g_assert_true (success);
 
   success = pt_player_config_is_loadable (testplayer, bad);
   g_assert_false (success);
-
-  g_object_unref (good);
-  g_object_unref (bad);
-  g_object_unref (testplayer);
 }
 #endif
 

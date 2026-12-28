@@ -24,11 +24,11 @@ test_convert_one_second (void)
   /* Resize a couple of input sizes to all possible zoom levels (pps from 25 to 200).
    * Values are zero, we are testing output size, not content. */
 
-  GArray *in = g_array_new (FALSE, /* zero terminated */
-                            TRUE,  /* clear to zero   */
-                            sizeof (gint16));
+  g_autoptr (GArray) in = g_array_new (FALSE, /* zero terminated */
+                                       TRUE,  /* clear to zero   */
+                                       sizeof (gint16));
 
-  GArray *out = g_array_new (FALSE, TRUE, sizeof (float));
+  g_autoptr (GArray) out = g_array_new (FALSE, TRUE, sizeof (float));
 
   unsigned int index_in;
   unsigned int index_out;
@@ -62,9 +62,6 @@ test_convert_one_second (void)
           g_assert_cmpint (index_out, ==, out_size);
         }
     }
-
-  g_array_unref (in);
-  g_array_unref (out);
 }
 
 int

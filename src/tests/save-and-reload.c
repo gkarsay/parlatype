@@ -32,17 +32,27 @@ typedef struct
 } TestData;
 
 static void
+test_data_free (TestData *test_data)
+{
+  g_object_unref (test_data->view);
+  g_object_unref (test_data->file);
+  g_main_loop_unref (test_data->loop);
+  g_free (test_data);
+}
+
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (TestData, test_data_free)
+
+static void
 compare_buffer_content_with_string (GtkTextBuffer *buffer,
                                     const char    *string)
 {
-  GtkTextIter start, end;
-  char       *content;
+  g_autofree char *content = NULL;
+  GtkTextIter      start, end;
 
   gtk_text_buffer_get_start_iter (buffer, &start);
   gtk_text_buffer_get_end_iter (buffer, &end);
   content = gtk_text_buffer_get_text (buffer, &start, &end, TRUE);
   g_assert_cmpstr (content, ==, string);
-  g_free (content);
 }
 
 static void
@@ -50,9 +60,9 @@ save_cb (GObject      *source_object,
          GAsyncResult *res,
          gpointer      user_data)
 {
+  g_autoptr (GError) error = NULL;
   PtTextView *view = PT_TEXT_VIEW (source_object);
   TestData   *test_data = user_data;
-  GError     *error = NULL;
   gboolean    success;
 
   success = pt_text_view_save_finish (view, res, &error);
@@ -75,9 +85,9 @@ static void
 save_and_reload (const char *filename,
                  const char *text)
 {
-  TestData     *test_data;
+  g_autofree char *path = NULL;
+  g_autoptr (TestData) test_data = NULL;
   GMainContext *context;
-  char         *path;
 
   path = g_test_build_filename (G_TEST_BUILT, filename, NULL);
   context = g_main_context_default ();
@@ -95,12 +105,6 @@ save_and_reload (const char *filename,
   pt_text_view_save_async (test_data->view, test_data->file, NULL, save_cb, test_data);
 
   g_main_loop_run (test_data->loop);
-
-  g_free (path);
-  g_object_unref (test_data->view);
-  g_object_unref (test_data->file);
-  g_main_loop_unref (test_data->loop);
-  g_free (test_data);
 }
 
 static void

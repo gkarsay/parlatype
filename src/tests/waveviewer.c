@@ -43,11 +43,13 @@ create_sync_data (void)
 }
 
 static void
-free_sync_data (SyncData data)
+sync_data_clear (SyncData *data)
 {
-  g_main_loop_unref (data.loop);
-  g_object_unref (data.res);
+  g_clear_pointer (&data->loop, g_main_loop_unref);
+  g_clear_object (&data->res);
 }
+
+G_DEFINE_AUTO_CLEANUP_CLEAR_FUNC (SyncData, sync_data_clear)
 
 static void
 quit_loop_cb (PtWaveviewer *wl,
@@ -64,11 +66,11 @@ quit_loop_cb (PtWaveviewer *wl,
 static void
 waveviewer_empty (void)
 {
-  GtkWidget *testviewer;
-  gboolean   fixed_cursor, follow_cursor, has_selection, show_ruler;
-  gint64     selection_end, selection_start;
+  g_autoptr (GtkWidget) testviewer = NULL;
+  gboolean fixed_cursor, follow_cursor, has_selection, show_ruler;
+  gint64   selection_end, selection_start;
 
-  testviewer = pt_waveviewer_new ();
+  testviewer = g_object_ref_sink (pt_waveviewer_new ());
   g_assert_true (PT_IS_WAVEVIEWER (testviewer));
   g_object_get (testviewer,
                 "fixed-cursor", &fixed_cursor,
@@ -87,23 +89,20 @@ waveviewer_empty (void)
 
   pt_waveviewer_set_follow_cursor (PT_WAVEVIEWER (testviewer), FALSE);
   g_assert_false (pt_waveviewer_get_follow_cursor (PT_WAVEVIEWER (testviewer)));
-
-  g_object_ref_sink (testviewer);
-  g_object_unref (testviewer);
 }
 
 static void
 waveviewer_loaded (void)
 {
-  GError    *error = NULL;
-  PtPlayer  *player;
+  g_autofree char *testpath = NULL;
+  g_autofree char *testuri = NULL;
+  g_autoptr (GError) error = NULL;
+  g_autoptr (PtPlayer) player = NULL;
+  g_autoptr (GFile) testfile = NULL;
+  g_auto (SyncData) data = create_sync_data ();
   GtkWidget *window;
   GtkWidget *viewer;
-  GFile     *testfile;
-  char      *testpath;
-  char      *testuri;
   gboolean   success;
-  SyncData   data;
 
   player = pt_player_new ();
 
@@ -113,7 +112,6 @@ waveviewer_loaded (void)
   success = pt_player_open_uri (player, testuri);
   g_assert_true (success);
 
-  data = create_sync_data ();
   viewer = pt_waveviewer_new ();
   window = gtk_window_new ();
   gtk_window_set_default_size (GTK_WINDOW (window), 300, 100);
@@ -126,11 +124,6 @@ waveviewer_loaded (void)
   g_assert_true (success);
   g_assert_no_error (error);
 
-  g_free (testpath);
-  g_free (testuri);
-  g_object_unref (testfile);
-  free_sync_data (data);
-  g_object_unref (player);
   gtk_window_destroy (GTK_WINDOW (window));
 }
 

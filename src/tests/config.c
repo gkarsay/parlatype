@@ -25,13 +25,13 @@
 static void
 construct (void)
 {
-  PtConfig *config;
-  GFile    *testfile;
-  GFile    *file;
-  char     *testpath;
-  char     *name;
-  gboolean  is_valid;
-  gboolean  is_installed;
+  g_autofree char *testpath = NULL;
+  g_autofree char *name = NULL;
+  g_autoptr (PtConfig) config = NULL;
+  g_autoptr (GFile) testfile = NULL;
+  g_autoptr (GFile) file = NULL;
+  gboolean is_valid;
+  gboolean is_installed;
 
   testpath = g_test_build_filename (G_TEST_BUILT, "config-test.asr", NULL);
   testfile = g_file_new_for_path (testpath);
@@ -49,22 +49,17 @@ construct (void)
   g_assert_true (is_valid);
   g_assert_false (is_installed);
   g_assert_cmpstr (name, ==, "Test Model");
-
-  g_object_unref (config);
-  g_object_unref (file);
-  g_free (name);
-  g_object_unref (testfile);
-  g_free (testpath);
 }
 
 static void
 main_methods (void)
 {
-  PtConfig   *config;
-  GFile      *testfile, *cmpfile;
-  char       *testpath;
+  g_autofree char *testpath = NULL;
+  g_autofree char *other = NULL;
+  g_autoptr (PtConfig) config = NULL;
+  g_autoptr (GFile) testfile = NULL;
+  GFile      *cmpfile;
   const char *id, *name, *plugin, *base, *lang_code, *lang_name;
-  char       *other;
   gboolean    installed, success;
 
   testpath = g_test_build_filename (G_TEST_BUILT, "config-test.asr", NULL);
@@ -112,11 +107,6 @@ main_methods (void)
 
   other = pt_config_get_key (config, "Language");
   g_assert_cmpstr (other, ==, "de");
-  g_free (other);
-
-  g_object_unref (config);
-  g_object_unref (testfile);
-  g_free (testpath);
 }
 
 static void
@@ -198,9 +188,9 @@ base_folder (void)
 static void
 unknown_language (void)
 {
-  PtConfig   *config;
-  GFile      *testfile;
-  char       *testpath;
+  g_autofree char *testpath = NULL;
+  g_autoptr (PtConfig) config = NULL;
+  g_autoptr (GFile) testfile = NULL;
   const char *lang_code, *lang_name;
 
   testpath = g_test_build_filename (G_TEST_BUILT, "unknown-language.asr", NULL);
@@ -212,21 +202,16 @@ unknown_language (void)
 
   lang_name = pt_config_get_lang_name (config);
   g_assert_cmpstr (lang_name, ==, "xxx");
-
-  g_object_unref (config);
-  g_object_unref (testfile);
-  g_free (testpath);
 }
 
 static int
 check_folder_for_configs (GFile *folder)
 {
-  GFileEnumerator *files;
-  GFile           *file;
-  PtConfig        *config;
-  GError          *error = NULL;
-  int              num_tested = 0;
-  const char      *name;
+  g_autoptr (GFileEnumerator) files = NULL;
+  g_autoptr (GError) error = NULL;
+  GFile      *file;
+  int         num_tested = 0;
+  const char *name;
 
   files = g_file_enumerate_children (folder,
                                      G_FILE_ATTRIBUTE_STANDARD_NAME,
@@ -247,79 +232,72 @@ check_folder_for_configs (GFile *folder)
       name = g_file_info_get_name (info);
       if (g_str_has_suffix (name, ".asr"))
         {
+          g_autoptr (PtConfig) config = pt_config_new (file);
           num_tested++;
-          config = pt_config_new (file);
           g_print ("Testing %s ", name);
           if (g_str_has_prefix (name, "invalid"))
             g_assert_false (pt_config_is_valid (config));
           else
             g_assert_true (pt_config_is_valid (config));
           g_print ("OK\n");
-          g_object_unref (config);
         }
     }
 
-  g_object_unref (files);
   return num_tested;
 }
 
 static void
 crafted_valid (void)
 {
-  char  *path;
-  GFile *folder;
-  int    num_tested;
+  g_autofree char *path = NULL;
+  g_autoptr (GFile) folder = NULL;
+  int num_tested;
 
   path = g_test_build_filename (G_TEST_BUILT, G_DIR_SEPARATOR_S, NULL);
   folder = g_file_new_for_path (path);
   num_tested = check_folder_for_configs (folder);
   g_assert_cmpint (num_tested, >=, 13);
-
-  g_object_unref (folder);
-  g_free (path);
 }
 
 static void
 dist_valid (void)
 {
-  char  *path;
-  GFile *folder;
+  g_autofree char *path = NULL;
+  g_autoptr (GFile) folder = NULL;
 
   path = g_test_build_filename (G_TEST_DIST, "..", "plugins", "whisper", "asr", NULL);
   folder = g_file_new_for_path (path);
   check_folder_for_configs (folder);
 
-  g_object_unref (folder);
-  g_free (path);
+  g_clear_object (&folder);
+  g_clear_pointer (&path, g_free);
 
   path = g_test_build_filename (G_TEST_DIST, "..", "plugins", "pocketsphinx", "asr", NULL);
   folder = g_file_new_for_path (path);
   check_folder_for_configs (folder);
-
-  g_object_unref (folder);
-  g_free (path);
 }
 
 static void
 apply (void)
 {
-  PtConfig     *config;
-  GFile        *testfile;
-  char         *testpath;
-  PtMockPlugin *plugin;
-  char         *prop_file, *prop_string;
-  int           prop_int;
-  float         prop_float;
-  double        prop_double;
-  gboolean      prop_bool;
-  GError       *error = NULL;
-  gboolean      success;
+  g_autofree char *testpath = NULL;
+  g_autofree char *prop_file = NULL;
+  g_autofree char *prop_string = NULL;
+  g_autoptr (PtConfig) config = NULL;
+  g_autoptr (GFile) testfile = NULL;
+  g_autoptr (PtMockPlugin) plugin = NULL;
+  g_autoptr (GError) error = NULL;
+  int      prop_int;
+  float    prop_float;
+  double   prop_double;
+  gboolean prop_bool;
+  gboolean success;
 
   testpath = g_test_build_filename (G_TEST_DIST, "data", "config-apply.asr", NULL);
   testfile = g_file_new_for_path (testpath);
   config = pt_config_new (testfile);
-  g_object_unref (testfile);
-  g_free (testpath);
+  g_clear_object (&testfile);
+  g_clear_pointer (&testpath, g_free);
 
   plugin = pt_mock_plugin_new ();
   success = pt_config_configure_plugin (config, G_OBJECT (plugin), &error);
@@ -341,59 +319,51 @@ apply (void)
   g_assert_cmpfloat_with_epsilon (prop_double, 0.42, 0.00001);
   g_assert_true (prop_bool);
 
-  g_free (prop_file);
-  g_free (prop_string);
-  g_object_unref (config);
+  g_clear_object (&config);
 
   /* Test for error 1 */
   testpath = g_test_build_filename (G_TEST_DIST, "data", "config-apply-error1.asr", NULL);
   testfile = g_file_new_for_path (testpath);
   config = pt_config_new (testfile);
-  g_object_unref (testfile);
-  g_free (testpath);
+  g_clear_object (&testfile);
+  g_clear_pointer (&testpath, g_free);
 
   success = pt_config_configure_plugin (config, G_OBJECT (plugin), &error);
   g_assert_false (success);
   g_assert_error (error, PT_ERROR, PT_ERROR_PLUGIN_MISSING_PROPERTY);
   g_clear_error (&error);
-  g_object_unref (config);
+  g_clear_object (&config);
 
   /* Test for error 2 */
   testpath = g_test_build_filename (G_TEST_DIST, "data", "config-apply-error2.asr", NULL);
   testfile = g_file_new_for_path (testpath);
   config = pt_config_new (testfile);
-  g_object_unref (testfile);
-  g_free (testpath);
+  g_clear_object (&testfile);
+  g_clear_pointer (&testpath, g_free);
 
   success = pt_config_configure_plugin (config, G_OBJECT (plugin), &error);
   g_assert_false (success);
   g_assert_error (error, PT_ERROR, PT_ERROR_PLUGIN_NOT_WRITABLE);
   g_clear_error (&error);
-  g_object_unref (config);
+  g_clear_object (&config);
 
   /* Test for error 3 */
   testpath = g_test_build_filename (G_TEST_DIST, "data", "config-apply-error3.asr", NULL);
   testfile = g_file_new_for_path (testpath);
   config = pt_config_new (testfile);
-  g_object_unref (testfile);
-  g_free (testpath);
 
   success = pt_config_configure_plugin (config, G_OBJECT (plugin), &error);
   g_assert_false (success);
   g_assert_error (error, PT_ERROR, PT_ERROR_PLUGIN_WRONG_VALUE);
-  g_clear_error (&error);
-  g_object_unref (config);
-
-  g_object_unref (plugin);
 }
 
 static void
 get_download_size (void)
 {
-  PtConfig *config;
-  GFile    *testfile;
-  char     *testpath;
-  guint64   size;
+  g_autofree char *testpath = NULL;
+  g_autoptr (PtConfig) config = NULL;
+  g_autoptr (GFile) testfile = NULL;
+  guint64 size;
 
   testpath = g_test_build_filename (G_TEST_DIST, "data", "config-with-download-size.asr", NULL);
   testfile = g_file_new_for_path (testpath);
@@ -402,9 +372,9 @@ get_download_size (void)
   size = pt_config_get_download_size (config);
   g_assert_cmpuint (size, ==, 42);
 
-  g_object_unref (config);
-  g_object_unref (testfile);
-  g_free (testpath);
+  g_clear_object (&config);
+  g_clear_object (&testfile);
+  g_clear_pointer (&testpath, g_free);
 
   testpath = g_test_build_filename (G_TEST_DIST, "data", "config-with-big-download-size.asr", NULL);
   testfile = g_file_new_for_path (testpath);
@@ -412,19 +382,15 @@ get_download_size (void)
 
   size = pt_config_get_download_size (config);
   g_assert_cmpuint (size, ==, 42000000000);
-
-  g_object_unref (config);
-  g_object_unref (testfile);
-  g_free (testpath);
 }
 
 static void
 no_download_size (void)
 {
-  PtConfig *config;
-  GFile    *testfile;
-  char     *testpath;
-  guint64   size;
+  g_autofree char *testpath = NULL;
+  g_autoptr (PtConfig) config = NULL;
+  g_autoptr (GFile) testfile = NULL;
+  guint64 size;
 
   testpath = g_test_build_filename (G_TEST_DIST, "data", "config-test.asr", NULL);
   testfile = g_file_new_for_path (testpath);
@@ -432,10 +398,6 @@ no_download_size (void)
 
   size = pt_config_get_download_size (config);
   g_assert_cmpuint (size, ==, 0);
-
-  g_object_unref (config);
-  g_object_unref (testfile);
-  g_free (testpath);
 }
 
 int

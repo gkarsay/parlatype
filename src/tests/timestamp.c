@@ -19,46 +19,45 @@
 static void
 timestamp_from_time (void)
 {
-  char *timestring;
+  g_autofree char *timestring = NULL;
 
   /* check arbitrary time strings, duration < 10 min, no rounding */
   timestring = pt_timestamp_to_string (1560, 10000, PT_PRECISION_SECOND);
   g_assert_cmpstr (timestring, ==, "0:01");
-  g_free (timestring);
+  g_clear_pointer (&timestring, g_free);
 
   timestring = pt_timestamp_to_string (1560, 10000, PT_PRECISION_SECOND_10TH);
   g_assert_cmpstr (timestring, ==, "0:01.5");
-  g_free (timestring);
+  g_clear_pointer (&timestring, g_free);
 
   timestring = pt_timestamp_to_string (1560, 10000, PT_PRECISION_SECOND_100TH);
   g_assert_cmpstr (timestring, ==, "0:01.56");
-  g_free (timestring);
+  g_clear_pointer (&timestring, g_free);
 
   /* duration >= 10 min */
   timestring = pt_timestamp_to_string (1560, 600000, PT_PRECISION_SECOND);
   g_assert_cmpstr (timestring, ==, "00:01");
-  g_free (timestring);
+  g_clear_pointer (&timestring, g_free);
 
   timestring = pt_timestamp_to_string (1560, 600000, PT_PRECISION_SECOND_10TH);
   g_assert_cmpstr (timestring, ==, "00:01.5");
-  g_free (timestring);
+  g_clear_pointer (&timestring, g_free);
 
   timestring = pt_timestamp_to_string (1560, 600000, PT_PRECISION_SECOND_100TH);
   g_assert_cmpstr (timestring, ==, "00:01.56");
-  g_free (timestring);
+  g_clear_pointer (&timestring, g_free);
 
   /* duration >= 1 hour */
   timestring = pt_timestamp_to_string (1560, 3600000, PT_PRECISION_SECOND);
   g_assert_cmpstr (timestring, ==, "0:00:01");
-  g_free (timestring);
+  g_clear_pointer (&timestring, g_free);
 
   timestring = pt_timestamp_to_string (1560, 3600000, PT_PRECISION_SECOND_10TH);
   g_assert_cmpstr (timestring, ==, "0:00:01.5");
-  g_free (timestring);
+  g_clear_pointer (&timestring, g_free);
 
   timestring = pt_timestamp_to_string (1560, 3600000, PT_PRECISION_SECOND_100TH);
   g_assert_cmpstr (timestring, ==, "0:00:01.56");
-  g_free (timestring);
 }
 
 int

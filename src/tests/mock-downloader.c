@@ -79,11 +79,10 @@ pt_mock_downloader_download_async (PtDownloader       *self,
                                    GAsyncReadyCallback callback,
                                    gpointer            user_data)
 {
-  GTask *task;
+  g_autoptr (GTask) task = NULL;
 
   task = g_task_new (self, cancellable, callback, user_data);
   g_task_run_in_thread (task, pt_mock_downloader_download);
-  g_object_unref (task);
 }
 
 static void
