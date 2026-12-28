@@ -423,7 +423,7 @@ pt_file_saver_save_async (PtFileSaver        *self,
                           GAsyncReadyCallback callback,
                           gpointer            user_data)
 {
-  GTask *task;
+  g_autoptr (GTask) task = NULL;
 
   g_return_if_fail (PT_IS_FILE_SAVER (self));
   g_return_if_fail (cancellable == NULL || G_IS_CANCELLABLE (cancellable));
@@ -434,7 +434,6 @@ pt_file_saver_save_async (PtFileSaver        *self,
   g_task_set_task_data (task, NULL, NULL);
   g_task_set_priority (task, io_priority);
   g_task_run_in_thread (task, pt_file_saver_save_thread);
-  g_object_unref (task);
 }
 
 static void
