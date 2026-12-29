@@ -22,17 +22,6 @@
 #define PT_TYPE_FILE_LOADER (pt_file_loader_get_type ())
 G_DECLARE_FINAL_TYPE (PtFileLoader, pt_file_loader, PT, FILE_LOADER, GObject)
 
-/*
-gboolean        pt_file_loader_load_finish (PtFileLoader         *self,
-                                            GAsyncResult        *result,
-                                            GError             **error);
-
-void            pt_file_loader_load_async  (PtFileLoader        *self,
-                                            int                  io_priority,
-                                            GCancellable        *cancellable,
-                                            GAsyncReadyCallback  callback,
-                                            gpointer             user_data);
-*/
 gboolean        pt_file_loader_load        (PtFileLoader         *self,
                                             GError              **error);
 
