@@ -417,9 +417,7 @@ pt_file_loader_set_property (GObject      *object,
 
     case PROP_FILE:
       g_assert (self->file == NULL);
-      self->file = g_value_get_object (value);
-      g_object_add_weak_pointer (G_OBJECT (self->file),
-                                 (gpointer *) &self->file);
+      self->file = g_value_dup_object (value);
       break;
 
     default:
@@ -473,13 +471,7 @@ pt_file_loader_dispose (GObject *object)
       self->buffer = NULL;
     }
 
-  if (self->file != NULL)
-    {
-      g_object_remove_weak_pointer (G_OBJECT (self->file),
-                                    (gpointer *) &self->file);
-
-      self->file = NULL;
-    }
+  g_clear_object (&self->file);
 
   G_OBJECT_CLASS (pt_file_loader_parent_class)->dispose (object);
 }
