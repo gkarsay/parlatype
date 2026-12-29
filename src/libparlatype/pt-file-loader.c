@@ -316,27 +316,31 @@ gboolean
 pt_file_loader_load (PtFileLoader *self,
                      GError      **error)
 {
-  xmlTextReaderPtr reader;
+  xmlTextReaderPtr reader = NULL;
   xmlChar         *name;
   int              rc;
-  char            *file;
+  g_autofree char *contents = NULL;
+  g_autofree char *uri = NULL;
+  gsize            length;
   GtkTextIter      begin;
 
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
-  file = g_file_get_path (self->file);
-  if (!g_file_test (file, G_FILE_TEST_IS_REGULAR))
-    {
-      g_free (file);
-      g_set_error (error, G_IO_ERROR, G_IO_ERROR_FAILED, _ ("Not a regular file"));
-      return FALSE;
-    }
+  if (!g_file_load_contents (self->file,
+                             NULL, /* cancellable */
+                             &contents,
+                             &length,
+                             NULL, /* etag */
+                             error))
+    return FALSE;
 
   self->office_body = FALSE;
   self->first_paragraph = TRUE;
-  reader = xmlNewTextReaderFilename (file);
 
-  g_free (file);
+  /* libxml takes the size as int */
+  uri = g_file_get_uri (self->file);
+  if (length <= G_MAXINT)
+    reader = xmlReaderForMemory (contents, (int) length, uri, NULL, 0);
 
   if (reader == NULL)
     {
