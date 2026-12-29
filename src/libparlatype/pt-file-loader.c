@@ -176,6 +176,7 @@ process_element_node (xmlTextReaderPtr reader,
   /* timestamp */
   if (xmlStrEqual (name, BAD_CAST "text:span") &&
       self->element == TEXT_P &&
+      !xmlTextReaderIsEmptyElement (reader) &&
       xmlTextReaderMoveToAttribute (reader, BAD_CAST "text:style-name") == 1)
     {
       attribute = xmlTextReaderValue (reader);
@@ -220,6 +221,14 @@ process_end_node (xmlTextReaderPtr reader,
   if (xmlStrEqual (name, BAD_CAST "office:body"))
     {
       self->office_body = FALSE;
+      return;
+    }
+
+  /* closing timestamp without content */
+  if (xmlStrEqual (name, BAD_CAST "text:span") &&
+      self->element == SPAN_TIMESTAMP)
+    {
+      self->element = TEXT_P;
       return;
     }
 
