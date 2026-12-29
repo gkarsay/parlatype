@@ -97,10 +97,10 @@ key_pressed (GtkEventController *controller,
              GdkModifierType     modifiers,
              PtTextView         *self)
 {
-  GtkTextIter         iter;
-  GtkTextChildAnchor *anchor;
-  unsigned int        out_len;
-  GtkWidget         **list;
+  GtkTextIter            iter;
+  GtkTextChildAnchor    *anchor;
+  unsigned int           out_len;
+  g_autofree GtkWidget **list = NULL;
 
   gtk_text_buffer_get_iter_at_mark (GTK_TEXT_BUFFER (self->buffer), &iter,
                                     gtk_text_buffer_get_insert (GTK_TEXT_BUFFER (self->buffer)));
@@ -464,7 +464,6 @@ delete_range_cb (GtkTextBuffer     *buffer,
   PtTextView         *self = PT_TEXT_VIEW (user_data);
   GtkTextIter         search = *start;
   GtkTextChildAnchor *anchor;
-  GtkWidget         **widgets;
   unsigned int        out_len;
   gboolean            check_me;
   GList              *link;
@@ -478,6 +477,8 @@ delete_range_cb (GtkTextBuffer     *buffer,
           anchor = gtk_text_iter_get_child_anchor (&search);
           if (anchor != NULL)
             {
+              g_autofree GtkWidget **widgets = NULL;
+
               widgets = gtk_text_child_anchor_get_widgets (anchor, &out_len);
               g_assert (out_len == 1);
               link = g_queue_find (&self->timestamps, widgets[0]);
