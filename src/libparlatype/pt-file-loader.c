@@ -28,7 +28,6 @@
 
 #include "pt-file-loader.h"
 
-#include "pt-marshalers.h"
 #include "pt-text-buffer.h"
 
 #include <glib/gi18n.h>
@@ -502,8 +501,7 @@ pt_file_loader_class_init (PtFileLoaderClass *klass)
                     G_OBJECT_CLASS_TYPE (object_class),
                     G_SIGNAL_RUN_LAST,
                     0,
-                    NULL, NULL,
-                    _pt_cclosure_marshal_VOID__BOXED_STRING,
+                    NULL, NULL, NULL,
                     G_TYPE_NONE,
                     2,
                     GTK_TYPE_TEXT_CHILD_ANCHOR,
