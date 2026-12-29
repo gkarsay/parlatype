@@ -253,9 +253,9 @@ insert_range_untagged (GtkTextBuffer     *buffer,
               else if (anchor)
                 {
                   /* Replace anchored timestamp button with timestamp as text */
-                  GtkWidget **widgets;
-                  int         timestamp;
-                  char       *timestamp_string;
+                  g_autofree GtkWidget **widgets = NULL;
+                  int                    timestamp;
+                  char                  *timestamp_string;
 
                   r = save_range (&range_start,
                                   &range_end,
