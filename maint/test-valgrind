@@ -5,6 +5,7 @@
 
 TESTS="config
        download
+       file-loader
        mediainfo
        player
        save-and-reload

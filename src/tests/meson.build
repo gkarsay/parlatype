@@ -1,6 +1,7 @@
 tests = [
   { 'name': 'config'                             },
   { 'name': 'download'                           },
+  { 'name': 'file-loader'                        },
   { 'name': 'player'                             },
   { 'name': 'save-and-reload'                    },
   { 'name': 'timestamp'                          },
