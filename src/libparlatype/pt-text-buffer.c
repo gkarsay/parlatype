@@ -31,7 +31,6 @@
 
 #include "pt-text-buffer.h"
 
-#include "pt-marshalers.h"
 #include "pt-timestamp-button.h"
 
 struct _PtTextBuffer
@@ -970,8 +969,7 @@ pt_text_buffer_class_init (PtTextBufferClass *klass)
                     G_OBJECT_CLASS_TYPE (object_class),
                     G_SIGNAL_RUN_LAST,
                     0,
-                    NULL, NULL,
-                    _pt_cclosure_marshal_VOID__BOXED_STRING,
+                    NULL, NULL, NULL,
                     G_TYPE_NONE,
                     2,
                     GTK_TYPE_TEXT_CHILD_ANCHOR,
