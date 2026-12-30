@@ -427,7 +427,8 @@ pt_app_startup (GApplication *app)
   PtApp           *self = PT_APP (app);
   AdwStyleManager *style_manager;
   const char      *quit_accels[2] = { "<Primary>Q", NULL };
-  const char      *open_accels[2] = { "<Primary>O", NULL };
+  const char      *open_audio_accels[2] = { "<Primary>O", NULL };
+  const char      *open_text_accels[2] = { "<Primary><Shift>O", NULL };
 
   G_APPLICATION_CLASS (pt_app_parent_class)->startup (app);
 
@@ -439,7 +440,10 @@ pt_app_startup (GApplication *app)
                                          "app.quit", quit_accels);
 
   gtk_application_set_accels_for_action (GTK_APPLICATION (self),
-                                         "app.open-audio", open_accels);
+                                         "app.open-audio", open_audio_accels);
+
+  gtk_application_set_accels_for_action (GTK_APPLICATION (self),
+                                         "app.open-text", open_text_accels);
 
   style_manager = adw_style_manager_get_default ();
   g_settings_bind_with_mapping (self->settings, "style-variant",

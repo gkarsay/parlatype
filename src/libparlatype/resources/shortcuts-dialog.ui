@@ -13,6 +13,12 @@
         </child>
         <child>
           <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes">Open Document</property>
+            <property name="action-name">app.open-text</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
             <property name="title" translatable="yes">Save File</property>
             <property name="accelerator">&lt;Ctrl&gt;s</property>
           </object>
