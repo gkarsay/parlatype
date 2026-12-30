@@ -153,7 +153,7 @@
                   <object class="AdwOverlaySplitView" id="text_split_view">
                     <property name="show-sidebar" bind-source="sidebar_button" bind-property="active" bind-flags="sync-create|bidirectional"/>
                     <property name="sidebar">
-                      <object class="GtkBox">
+                      <object class="GtkBox" id="text_controls">
                         <property name="orientation">vertical</property>
                         <property name="spacing">6</property>
                         <property name="halign">center</property>
@@ -263,6 +263,13 @@
       </object> <!-- AdwToastOverlay -->
     </property> <!-- content -->
   </template>
+  <object class="GtkSizeGroup"> <!-- both sidebars have the same minimum width -->
+    <property name="mode">horizontal</property>
+    <widgets>
+      <widget name="audio_controls"/>
+      <widget name="text_controls"/>
+    </widgets>
+  </object>
   <menu id="primary_menu">
     <section>
       <item>
