@@ -271,12 +271,12 @@
     </section>
     <section>
       <item>
-        <attribute name="label" translatable="yes">Open Document</attribute>
-        <attribute name="action">app.open-text</attribute>
+        <attribute name="label" translatable="yes">Open Audio…</attribute>
+        <attribute name="action">app.open-audio</attribute>
       </item>
       <item>
-        <attribute name="label" translatable="yes">Open Audio</attribute>
-        <attribute name="action">app.open-audio</attribute>
+        <attribute name="label" translatable="yes">Open Document…</attribute>
+        <attribute name="action">app.open-text</attribute>
       </item>
     </section>
     <section>
