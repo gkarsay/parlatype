@@ -103,6 +103,8 @@ gboolean     pt_player_has_selection            (PtPlayer       *self);
 gboolean     pt_player_open_uri                 (PtPlayer       *self,
                                                  const char     *uri);
 
+void         pt_player_close                    (PtPlayer       *self);
+
 void         pt_player_jump_relative            (PtPlayer       *self,
                                                  int             milliseconds);
 

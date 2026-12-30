@@ -81,6 +81,7 @@ struct _PtPlayer
   GObject *asr_plugin;
   gboolean is_configured;
 
+  gboolean    file_open;
   PtStateType app_state;
   GstState    current_state;
   GstState    target_state;
@@ -276,7 +277,7 @@ pt_player_get_file (PtPlayer *self)
   char  *uri = NULL;
   GFile *result = NULL;
 
-  g_object_get (G_OBJECT (self->play), "current-uri", &uri, NULL);
+  uri = pt_player_get_uri (self);
 
   if (uri)
     {
@@ -662,6 +663,7 @@ pt_player_open_uri (PtPlayer   *self,
   /* Reset any open streams */
   pt_player_clear (self);
   self->dur = -1;
+  self->file_open = TRUE;
 
   g_object_set (G_OBJECT (self->play), "uri", uri, NULL);
 
@@ -691,6 +693,49 @@ pt_player_open_uri (PtPlayer   *self,
   return TRUE;
 }
 
+/**
+ * pt_player_close:
+ * @self: a #PtPlayer
+ *
+ * Closes the currently open file and remembers its last position. The player
+ * is set to the stopped state. If there is no open file, this does nothing.
+ *
+ * Don’t call this in #PT_MODE_ASR, stop the transcription first.
+ *
+ * Since: 5.0
+ */
+void
+pt_player_close (PtPlayer *self)
+{
+  g_return_if_fail (PT_IS_PLAYER (self));
+  g_return_if_fail (pt_player_get_mode (self) != PT_MODE_ASR);
+
+  if (!self->file_open)
+    return;
+
+  metadata_save_position (self);
+  pt_player_clear (self);
+
+  g_mutex_lock (&self->lock);
+  remove_seek_source (self);
+  self->seek_pending = FALSE;
+  self->seek_position = GST_CLOCK_TIME_NONE;
+  g_mutex_unlock (&self->lock);
+
+  self->dur = -1;
+  self->segstart = 0;
+  self->segend = GST_CLOCK_TIME_NONE;
+
+  /* Make playbin3 forget the file. This works only in NULL state and with an
+   * empty string, NULL is rejected with a critical. */
+  g_object_set (G_OBJECT (self->play), "uri", "", NULL);
+  self->file_open = FALSE;
+
+  change_app_state (self, PT_STATE_STOPPED);
+  g_object_notify_by_pspec (G_OBJECT (self),
+                            obj_properties[PROP_CURRENT_URI]);
+}
+
 /* ------------------------- Basic controls --------------------------------- */
 
 /**
@@ -706,6 +751,9 @@ void
 pt_player_pause (PtPlayer *self)
 {
   g_return_if_fail (PT_IS_PLAYER (self));
+
+  if (!self->file_open)
+    return;
 
   if (pt_player_get_mode (self) == PT_MODE_ASR)
     return;
@@ -771,6 +819,9 @@ pt_player_play (PtPlayer *self)
   gboolean selection;
 
   g_return_if_fail (PT_IS_PLAYER (self));
+
+  if (!self->file_open)
+    return;
 
   if (pt_player_get_mode (self) == PT_MODE_ASR)
     return;
@@ -1531,6 +1582,9 @@ pt_player_get_uri (PtPlayer *self)
 
   g_return_val_if_fail (PT_IS_PLAYER (self), NULL);
 
+  if (!self->file_open)
+    return NULL;
+
   g_object_get (G_OBJECT (self->play), "current-uri", &uri, NULL);
   return uri;
 }
@@ -2242,7 +2296,7 @@ pt_player_get_property (GObject     *object,
       g_value_set_int (value, self->app_state);
       break;
     case PROP_CURRENT_URI:
-      g_object_get (G_OBJECT (self->play), "current-uri", &uri, NULL);
+      uri = pt_player_get_uri (self);
       g_value_set_string (value, uri);
       g_free (uri);
       break;

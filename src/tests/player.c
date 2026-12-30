@@ -199,6 +199,42 @@ player_open_ogg (PtPlayerFixture *fixture,
 }
 
 static void
+player_close (PtPlayerFixture *fixture,
+              gconstpointer    user_data)
+{
+  /* close the file, check that it stays closed and open it again */
+
+  g_autofree char *uri = NULL;
+  g_autofree char *filename = NULL;
+  gboolean         success;
+
+  pt_player_set_selection (fixture->testplayer, 1000, 2000);
+  pt_player_close (fixture->testplayer);
+
+  uri = pt_player_get_uri (fixture->testplayer);
+  g_assert_null (uri);
+  filename = pt_player_get_filename (fixture->testplayer);
+  g_assert_null (filename);
+  g_assert_cmpint (pt_player_get_state (fixture->testplayer), ==, PT_STATE_STOPPED);
+  g_assert_cmpint (pt_player_get_position (fixture->testplayer), ==, -1);
+  g_assert_false (pt_player_has_selection (fixture->testplayer));
+
+  /* These must not open the previous file again */
+  pt_player_play (fixture->testplayer);
+  g_assert_cmpint (pt_player_get_position (fixture->testplayer), ==, -1);
+  pt_player_pause (fixture->testplayer);
+  g_assert_cmpint (pt_player_get_position (fixture->testplayer), ==, -1);
+
+  /* Closing twice is allowed */
+  pt_player_close (fixture->testplayer);
+
+  success = pt_player_open_uri (fixture->testplayer, fixture->testuri);
+  g_assert_true (success);
+  uri = pt_player_get_uri (fixture->testplayer);
+  g_assert_cmpstr (uri, ==, fixture->testuri);
+}
+
+static void
 player_selections (PtPlayerFixture *fixture,
                    gconstpointer    user_data)
 {
@@ -568,6 +604,9 @@ main (int argc, char *argv[])
   g_test_add_func ("/player/open-fail", player_open_fail);
   g_test_add ("/player/open-ogg", PtPlayerFixture, NULL,
               pt_player_fixture_set_up, player_open_ogg,
+              pt_player_fixture_tear_down);
+  g_test_add ("/player/close", PtPlayerFixture, NULL,
+              pt_player_fixture_set_up, player_close,
               pt_player_fixture_tear_down);
   g_test_add ("/player/selections", PtPlayerFixture, NULL,
               pt_player_fixture_set_up, player_selections,
