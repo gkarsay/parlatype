@@ -89,23 +89,34 @@
                                 <property name="name">empty</property>
                                 <property name="child">
                                   <object class="AdwStatusPage">
-                                    <property name="title" translatable="yes">Audio File</property>
-                                    <property name="description" translatable="yes">Drag in or open an audio file.</property>
-                                      <child>
-                                        <object class="GtkButton">
-                                          <property name="label" translatable="yes">_Open</property>
-                                          <property name="halign">center</property>
-                                          <property name="can_focus">1</property>
-                                          <property name="receives_default">1</property>
-                                          <property name="tooltip_text" translatable="yes">Open a File</property>
-                                          <property name="action_name">app.open-audio</property>
-                                          <property name="use_underline">1</property>
-                                          <style>
-                                            <class name="suggested-action"/>
-                                            <class name="pill"/>
-                                          </style>
-                                        </object>
-                                      </child>
+                                    <property name="title" translatable="yes">Open a File</property>
+                                    <property name="description" translatable="yes">Drag in or open an audio file or a document.</property>
+                                    <child>
+                                      <object class="AdwWrapBox">
+                                        <property name="align">0.5</property>
+                                        <property name="child-spacing">12</property>
+                                        <property name="line-spacing">12</property>
+                                        <child> <!-- first child gets initial focus, Enter activates it -->
+                                          <object class="GtkButton">
+                                            <property name="label" translatable="yes">Open Audio…</property>
+                                            <property name="action_name">app.open-audio</property>
+                                            <style>
+                                              <class name="suggested-action"/>
+                                              <class name="pill"/>
+                                            </style>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkButton">
+                                            <property name="label" translatable="yes">Open Document…</property>
+                                            <property name="action_name">app.open-text</property>
+                                            <style>
+                                              <class name="pill"/>
+                                            </style>
+                                          </object>
+                                        </child>
+                                      </object>
+                                    </child>
                                   </object>  <!-- status page -->
                                 </property>
                               </object> <!-- stack page empty -->
