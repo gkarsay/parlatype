@@ -178,7 +178,7 @@
                                     <property name="halign">fill</property>
                                     <property name="hexpand">true</property>
                                     <property name="action_name">win.transcribe-dialog</property>
-                                    <property name="tooltip-text" translatable="yes">Start Transcription</property>
+                                    <property name="tooltip-text" translatable="yes">Transcribe…</property>
                                   </object>
                                 </child>
                                 <child>
