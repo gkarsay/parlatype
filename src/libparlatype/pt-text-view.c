@@ -867,6 +867,30 @@ pt_text_view_set_text_file (PtTextView *self,
 }
 
 /**
+ * pt_text_view_clear:
+ * @self: a `PtTextView`
+ *
+ * Removes all text and any association with a text or audio file. Unsaved
+ * changes are lost and can’t be restored with undo.
+ */
+void
+pt_text_view_clear (PtTextView *self)
+{
+  GtkTextBuffer *buffer;
+
+  g_return_if_fail (PT_IS_TEXT_VIEW (self));
+
+  buffer = GTK_TEXT_BUFFER (self->buffer);
+  gtk_text_buffer_begin_irreversible_action (buffer);
+  gtk_text_buffer_set_text (buffer, "", 0);
+  gtk_text_buffer_end_irreversible_action (buffer);
+  gtk_text_buffer_set_modified (buffer, FALSE);
+
+  pt_text_view_set_text_file (self, NULL);
+  pt_text_view_set_audio_file (self, NULL);
+}
+
+/**
  * pt_text_view_get_is_modified:
  * @self: a `PtTextView`
  *

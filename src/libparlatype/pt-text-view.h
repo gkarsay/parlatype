@@ -52,6 +52,8 @@ GFile         *pt_text_view_get_audio_file         (PtTextView         *self);
 void           pt_text_view_set_audio_file         (PtTextView         *self,
                                                     GFile              *file);
 
+void           pt_text_view_clear                  (PtTextView         *self);
+
 void           pt_text_view_insert_timestamp       (PtTextView         *self,
                                                     int                 timestamp);
 
