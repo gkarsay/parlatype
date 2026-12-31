@@ -57,6 +57,7 @@ struct _PtWindow
   GtkWidget           *primary_menu_button;
   GCancellable        *cancellable;
   GFile               *pending_document; /* waiting for the "Save Changes?" dialog */
+  gboolean             pending_close;    /* waiting for the "Save Changes?" dialog */
 
   PeasExtensionSet      *addins;
   PtConfigList          *config_list;
@@ -67,6 +68,7 @@ struct _PtWindow
   /* Main window widgets */
   GtkToggleButton *sidebar_button;
   GtkWidget       *waveviewer_stack;
+  GtkWidget       *open_audio_button;
   GtkWidget       *audio_controls;
   GtkWidget       *doc_controls;
   GtkWidget       *progress;
@@ -262,6 +264,16 @@ set_action_enabled (PtWindow   *self,
   g_simple_action_set_enabled (G_SIMPLE_ACTION (action), enabled);
 }
 
+static gboolean
+has_open_document (PtWindow *self)
+{
+  PtTextView *text_view = PT_TEXT_VIEW (self->text_view);
+
+  return pt_text_view_get_text_file (text_view) != NULL ||
+         pt_text_view_get_audio_file (text_view) != NULL ||
+         pt_text_view_get_is_modified (text_view);
+}
+
 static void
 update_transcribe_actions (PtWindow *self)
 {
@@ -441,6 +453,11 @@ pt_window_load_document (PtWindow *self,
       return;
     }
 
+  /* Documents can be opened from outside, e.g. from the file manager, even
+   * if a dialog is shown. Ignore them if the user is asked about closing. */
+  if (self->pending_close)
+    return;
+
   /* If the user is already being asked, just remember the latest file */
   dialog_open = (self->pending_document != NULL);
   g_set_object (&self->pending_document, file);
@@ -451,6 +468,79 @@ pt_window_load_document (PtWindow *self,
                                     PT_TEXT_VIEW (self->text_view),
                                     NULL,
                                     load_document_confirm_cb,
+                                    self);
+}
+
+static void
+close_document (PtWindow *self)
+{
+  GtkStack *stack = GTK_STACK (self->waveviewer_stack);
+
+  /* Stop loading the waveform */
+  g_cancellable_cancel (self->cancellable);
+  g_object_unref (self->cancellable);
+  self->cancellable = g_cancellable_new ();
+
+  pt_player_close (self->player);
+  self->last_time = -1;
+  gtk_stack_set_visible_child_name (stack, "empty");
+
+  pt_text_view_clear (PT_TEXT_VIEW (self->text_view));
+  gtk_widget_grab_focus (self->open_audio_button);
+}
+
+static void
+close_document_confirm_cb (GObject      *object,
+                           GAsyncResult *result,
+                           gpointer      user_data)
+{
+  PtWindow *self = PT_WINDOW (user_data);
+  g_autoptr (GError) error = NULL;
+
+  self->pending_close = FALSE;
+
+  if (pt_save_changes_dialog_run_finish (result, &error))
+    {
+      close_document (self);
+      return;
+    }
+
+  /* show error messages except user cancelled operation */
+  if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED) &&           /* from Save changes dialog */
+      !g_error_matches (error, GTK_DIALOG_ERROR, GTK_DIALOG_ERROR_DISMISSED)) /* from GtkFileDialog */
+    {
+      pt_error_message (self, error->message);
+    }
+}
+
+static void
+pt_window_close_document_or_window (GtkWidget  *widget,
+                                    const char *action_name,
+                                    GVariant   *param)
+{
+  PtWindow *self = PT_WINDOW (widget);
+
+  /* A running transcription has to be stopped first. */
+  if (pt_player_get_mode (self->player) == PT_MODE_ASR)
+    return;
+
+  if (!has_open_document (self))
+    {
+      gtk_window_close (GTK_WINDOW (self));
+      return;
+    }
+
+  if (!pt_text_view_get_is_modified (PT_TEXT_VIEW (self->text_view)))
+    {
+      close_document (self);
+      return;
+    }
+
+  self->pending_close = TRUE;
+  pt_save_changes_dialog_run_async (GTK_WINDOW (self),
+                                    PT_TEXT_VIEW (self->text_view),
+                                    NULL,
+                                    close_document_confirm_cb,
                                     self);
 }
 
@@ -1276,6 +1366,7 @@ pt_window_class_init (PtWindowClass *klass)
   gtk_widget_class_bind_template_child (widget_class, PtWindow, transcription_box);
   gtk_widget_class_bind_template_child (widget_class, PtWindow, title);
   gtk_widget_class_bind_template_child (widget_class, PtWindow, waveviewer_stack);
+  gtk_widget_class_bind_template_child (widget_class, PtWindow, open_audio_button);
   gtk_widget_class_bind_template_child (widget_class, PtWindow, timestamp_switch);
   gtk_widget_class_bind_template_child (widget_class, PtWindow, sidebar_button);
   gtk_widget_class_bind_template_child (widget_class, PtWindow, toast_overlay);
@@ -1285,6 +1376,7 @@ pt_window_class_init (PtWindowClass *klass)
   gtk_widget_class_install_action (widget_class, "win.insert-timestamp", NULL, insert_timestamp);
   gtk_widget_class_install_action (widget_class, "win.save", NULL, pt_window_save_action);
   gtk_widget_class_install_action (widget_class, "win.save-as", NULL, pt_window_save_action);
+  gtk_widget_class_install_action (widget_class, "win.close-document-or-window", NULL, pt_window_close_document_or_window);
   gtk_widget_class_install_action (widget_class, "win.zoom-in", NULL, zoom_in);
   gtk_widget_class_install_action (widget_class, "win.zoom-out", NULL, zoom_out);
   gtk_widget_class_install_action (widget_class, "win.zoom-default", NULL, zoom_default);
@@ -1299,6 +1391,7 @@ pt_window_class_init (PtWindowClass *klass)
   gtk_widget_class_add_binding_action (widget_class, GDK_KEY_s, GDK_CONTROL_MASK, "win.save", NULL);
   gtk_widget_class_add_binding_action (widget_class, GDK_KEY_s, GDK_CONTROL_MASK | GDK_SHIFT_MASK, "win.save-as", NULL);
   gtk_widget_class_add_binding_action (widget_class, GDK_KEY_t, GDK_CONTROL_MASK, "win.insert-timestamp", NULL);
+  gtk_widget_class_add_binding_action (widget_class, GDK_KEY_w, GDK_CONTROL_MASK, "win.close-document-or-window", NULL);
   gtk_widget_class_add_binding_action (widget_class, GDK_KEY_plus, GDK_CONTROL_MASK, "win.zoom-in", NULL);
   gtk_widget_class_add_binding_action (widget_class, GDK_KEY_KP_Add, GDK_CONTROL_MASK, "win.zoom-in", NULL);
   gtk_widget_class_add_binding_action (widget_class, GDK_KEY_minus, GDK_CONTROL_MASK, "win.zoom-out", NULL);

@@ -31,6 +31,12 @@
         </child>
         <child>
           <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes">Close Document or Window</property>
+            <property name="accelerator">&lt;Ctrl&gt;w</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
             <property name="title" translatable="yes">Show/Hide Sidebar</property>
             <property name="accelerator">F9</property>
           </object>

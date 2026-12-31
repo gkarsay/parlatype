@@ -97,7 +97,7 @@
                                         <property name="child-spacing">12</property>
                                         <property name="line-spacing">12</property>
                                         <child> <!-- first child gets initial focus, Enter activates it -->
-                                          <object class="GtkButton">
+                                          <object class="GtkButton" id="open_audio_button">
                                             <property name="label" translatable="yes">Open Audio…</property>
                                             <property name="action_name">app.open-audio</property>
                                             <style>
