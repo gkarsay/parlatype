@@ -244,14 +244,17 @@ player_selections (PtPlayerFixture *fixture,
 
   selection = pt_player_has_selection (fixture->testplayer);
   g_assert_false (selection);
+  g_assert_cmpint (pt_player_get_selection_start (fixture->testplayer), ==, 0);
 
   pt_player_set_selection (fixture->testplayer, 1000, 2000);
   selection = pt_player_has_selection (fixture->testplayer);
   g_assert_true (selection);
+  g_assert_cmpint (pt_player_get_selection_start (fixture->testplayer), ==, 1000);
 
   pt_player_clear_selection (fixture->testplayer);
   selection = pt_player_has_selection (fixture->testplayer);
   g_assert_false (selection);
+  g_assert_cmpint (pt_player_get_selection_start (fixture->testplayer), ==, 0);
 }
 
 typedef struct

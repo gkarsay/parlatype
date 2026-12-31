@@ -86,7 +86,8 @@ int          pt_player_get_pause                (PtPlayer       *self);
 
 void         pt_player_play                     (PtPlayer       *self);
 
-void         pt_player_transcribe               (PtPlayer       *self);
+void         pt_player_transcribe               (PtPlayer       *self,
+                                                 gboolean        from_start);
 
 void         pt_player_stop_transcription       (PtPlayer       *self);
 
@@ -99,6 +100,8 @@ void         pt_player_set_selection            (PtPlayer       *self,
 void         pt_player_clear_selection          (PtPlayer       *self);
 
 gboolean     pt_player_has_selection            (PtPlayer       *self);
+
+gint64       pt_player_get_selection_start      (PtPlayer       *self);
 
 gboolean     pt_player_open_uri                 (PtPlayer       *self,
                                                  const char     *uri);

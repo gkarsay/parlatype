@@ -81,6 +81,8 @@ pt_asr_manager_stop_transcribing (PtAsrManager *self)
 /**
  * pt_asr_manager_start_transcribing:
  * @self: a `PtAsrManager`
+ * @from_start: whether to start from the beginning of the stream (or selection)
+ *              instead of the current position
  *
  * Start transcribing.
  *
@@ -88,7 +90,8 @@ pt_asr_manager_stop_transcribing (PtAsrManager *self)
  * #PT_MODE_ASR
  */
 gboolean
-pt_asr_manager_start_transcribing (PtAsrManager *self)
+pt_asr_manager_start_transcribing (PtAsrManager *self,
+                                   gboolean      from_start)
 {
   g_return_val_if_fail (PT_IS_ASR_MANAGER (self), FALSE);
   g_return_val_if_fail (PT_IS_SPEECH_RECOGNIZER (self->plugin), FALSE);
@@ -97,7 +100,7 @@ pt_asr_manager_start_transcribing (PtAsrManager *self)
     return FALSE;
 
   pt_speech_recognizer_start (PT_SPEECH_RECOGNIZER (self->plugin));
-  pt_player_transcribe (self->player);
+  pt_player_transcribe (self->player, from_start);
   return TRUE;
 }
 

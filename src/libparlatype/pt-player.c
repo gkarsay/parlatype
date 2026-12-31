@@ -903,6 +903,8 @@ pt_player_play_pause (PtPlayer *self)
 /**
  * pt_player_transcribe:
  * @self: a #PtPlayer
+ * @from_start: whether to start from the beginning of the stream (or selection)
+ *              instead of the current position
  *
  * In ASR mode it starts decoding the stream silently at the fastest possible
  * speed and emitting textual results via the #PtPlayer::asr-hypothesis and
@@ -911,7 +913,8 @@ pt_player_play_pause (PtPlayer *self)
  * Since: 5.0
  */
 void
-pt_player_transcribe (PtPlayer *self)
+pt_player_transcribe (PtPlayer *self,
+                      gboolean  from_start)
 {
   gint64 pos;
   gint64 start, end;
@@ -923,6 +926,15 @@ pt_player_transcribe (PtPlayer *self)
     return;
 
   self->target_state = GST_STATE_PLAYING;
+  if (from_start)
+    {
+      /* This replaces a pending seek to the current position from
+       * pt_player_set_mode(). segstart is 0 if there is no selection. */
+      pt_player_seek (self, self->segstart);
+      /* Change to playing state will be performed on state change in bus_call() */
+      return;
+    }
+
   if (!gst_element_query_position (self->play, GST_FORMAT_TIME, &pos))
     {
       g_debug ("pt_player_play: gst_element_query_position failed");
@@ -1066,6 +1078,24 @@ pt_player_has_selection (PtPlayer *self)
   g_return_val_if_fail (PT_IS_PLAYER (self), FALSE);
 
   return (GST_CLOCK_TIME_IS_VALID (self->segend));
+}
+
+/**
+ * pt_player_get_selection_start:
+ * @self: a #PtPlayer
+ *
+ * Returns the start time of the selection.
+ *
+ * Returns: selection start time in milliseconds or 0 if there is no selection
+ *
+ * Since: 5.0
+ */
+gint64
+pt_player_get_selection_start (PtPlayer *self)
+{
+  g_return_val_if_fail (PT_IS_PLAYER (self), 0);
+
+  return GST_TIME_AS_MSECONDS (self->segstart);
 }
 
 /* -------------------- Positioning, speed, volume -------------------------- */

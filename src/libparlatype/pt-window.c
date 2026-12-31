@@ -299,7 +299,7 @@ start_transcription (GSimpleAction *action,
 {
   PtWindow *self = PT_WINDOW (user_data);
 
-  if (!pt_asr_manager_start_transcribing (self->asr_manager))
+  if (!pt_asr_manager_start_transcribing (self->asr_manager, FALSE))
     pt_error_message (self, _ ("Transcription could not be started."));
 
   update_transcribe_actions (self);
