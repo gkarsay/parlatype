@@ -26,7 +26,8 @@ G_BEGIN_DECLS
 #define PT_TYPE_TRANSCRIPTION_DIALOG (pt_transcription_dialog_get_type ())
 G_DECLARE_FINAL_TYPE (PtTranscriptionDialog, pt_transcription_dialog, PT, TRANSCRIPTION_DIALOG, AdwWindow)
 
-PtTranscriptionDialog *pt_transcription_dialog_new             (PtAsrManager *asr_manager,
+PtTranscriptionDialog *pt_transcription_dialog_new             (PtPlayer     *player,
+                                                                PtAsrManager *asr_manager,
                                                                 PtConfigList *config_list);
 
 AdwPreferencesGroup   *pt_transcription_dialog_get_options_group     (PtTranscriptionDialog *self);

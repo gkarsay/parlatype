@@ -42,7 +42,10 @@ struct _PtTranscriptionDialog
 
   AdwPreferencesGroup *options_group;
   AdwComboRow         *model_selector;
+  AdwComboRow         *start_selector;
+  GtkWidget           *transcribe_button;
 
+  PtPlayer           *player;
   PtAsrManager       *asr_manager;
   PtConfigList       *config_list;
   GtkFilterListModel *filtered_list;
@@ -50,9 +53,17 @@ struct _PtTranscriptionDialog
   PtTranscriptionDialogAddin *addin; /* addin of the loaded recognizer */
 };
 
+/* Items of start_selector */
+enum
+{
+  START_FROM_POSITION,
+  START_FROM_BEGINNING
+};
+
 enum
 {
   PROP_0,
+  PROP_PLAYER,
   PROP_ASR_MANAGER,
   PROP_CONFIG_LIST,
   N_PROPERTIES
@@ -140,6 +151,37 @@ model_selector_changed (AdwComboRow *drop_down,
 }
 
 static void
+start_selector_changed (AdwComboRow *start_selector,
+                        GParamSpec  *pspec,
+                        gpointer     user_data)
+{
+  PtTranscriptionDialog *self = PT_TRANSCRIPTION_DIALOG (user_data);
+  gboolean               from_start;
+
+  from_start = adw_combo_row_get_selected (start_selector) == START_FROM_BEGINNING;
+  gtk_actionable_set_action_target (GTK_ACTIONABLE (self->transcribe_button), "b", from_start);
+}
+
+static void
+setup_start_selector (PtTranscriptionDialog *self)
+{
+  g_autoptr (GtkStringList) options = gtk_string_list_new (NULL);
+
+  /* Same order as in the enum */
+  gtk_string_list_append (options, _ ("Current Position"));
+  if (pt_player_has_selection (self->player))
+    gtk_string_list_append (options, _ ("Beginning of Selection"));
+  else
+    gtk_string_list_append (options, _ ("Beginning"));
+
+  adw_combo_row_set_model (self->start_selector, G_LIST_MODEL (options));
+
+  /* Don't ask if both options are the same */
+  gtk_widget_set_visible (GTK_WIDGET (self->start_selector),
+                          pt_player_get_position (self->player) > pt_player_get_selection_start (self->player));
+}
+
+static void
 transcribe_button_clicked (GtkButton *button,
                            gpointer   user_data)
 {
@@ -155,6 +197,7 @@ pt_transcription_dialog_dispose (GObject *object)
   unload_addin (self);
   gtk_widget_dispose_template (GTK_WIDGET (self), PT_TYPE_TRANSCRIPTION_DIALOG);
   g_clear_object (&self->filtered_list);
+  g_clear_object (&self->player);
   g_clear_object (&self->asr_manager);
   g_clear_object (&self->config_list);
 
@@ -172,6 +215,8 @@ pt_transcription_dialog_constructed (GObject *object)
   GtkExpression         *expression;
 
   G_OBJECT_CLASS (pt_transcription_dialog_parent_class)->constructed (object);
+
+  setup_start_selector (self);
 
   /* Create filtered model for installed models only */
   filter_expr = gtk_property_expression_new (PT_TYPE_CONFIG, NULL, "is-installed");
@@ -230,6 +275,9 @@ pt_transcription_dialog_set_property (GObject      *object,
 
   switch (property_id)
     {
+    case PROP_PLAYER:
+      self->player = g_value_dup_object (value);
+      break;
     case PROP_ASR_MANAGER:
       self->asr_manager = g_value_dup_object (value);
       break;
@@ -262,8 +310,22 @@ pt_transcription_dialog_class_init (PtTranscriptionDialogClass *klass)
 
   gtk_widget_class_bind_template_child (widget_class, PtTranscriptionDialog, options_group);
   gtk_widget_class_bind_template_child (widget_class, PtTranscriptionDialog, model_selector);
+  gtk_widget_class_bind_template_child (widget_class, PtTranscriptionDialog, start_selector);
+  gtk_widget_class_bind_template_child (widget_class, PtTranscriptionDialog, transcribe_button);
+  gtk_widget_class_bind_template_callback (widget_class, start_selector_changed);
   gtk_widget_class_bind_template_callback (widget_class, transcribe_button_clicked);
   gtk_widget_class_add_binding_action (widget_class, GDK_KEY_Escape, GDK_NO_MODIFIER_MASK, "window.close", NULL);
+
+  /**
+   * PtTranscriptionDialog:player:
+   *
+   * PtPlayer to get the current position and selection.
+   */
+  obj_properties[PROP_PLAYER] =
+      g_param_spec_object (
+          "player", NULL, NULL,
+          PT_TYPE_PLAYER,
+          G_PARAM_WRITABLE | G_PARAM_CONSTRUCT_ONLY | G_PARAM_STATIC_STRINGS);
 
   /**
    * PtTranscriptionDialog:asr-manager:
@@ -328,6 +390,7 @@ pt_transcription_dialog_get_speech_recognizer (PtTranscriptionDialog *self)
 
 /**
  * pt_transcription_dialog_new:
+ * @player: a PtPlayer
  * @asr_manager: a PtAsrManager
  * @config_list: a PtConfigList
  *
@@ -336,13 +399,16 @@ pt_transcription_dialog_get_speech_recognizer (PtTranscriptionDialog *self)
  * Returns: a new #PtTranscriptionDialog
  */
 PtTranscriptionDialog *
-pt_transcription_dialog_new (PtAsrManager *asr_manager,
+pt_transcription_dialog_new (PtPlayer     *player,
+                             PtAsrManager *asr_manager,
                              PtConfigList *config_list)
 {
+  g_return_val_if_fail (PT_IS_PLAYER (player), NULL);
   g_return_val_if_fail (PT_IS_ASR_MANAGER (asr_manager), NULL);
   g_return_val_if_fail (PT_IS_CONFIG_LIST (config_list), NULL);
 
   return g_object_new (PT_TYPE_TRANSCRIPTION_DIALOG,
+                       "player", player,
                        "asr-manager", asr_manager,
                        "config-list", config_list,
                        NULL);

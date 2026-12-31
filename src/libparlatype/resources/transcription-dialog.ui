@@ -36,6 +36,18 @@
                   </object>
                 </child>
                 <child>
+                  <object class="AdwPreferencesGroup">
+                    <property name="separate-rows">True</property>
+                    <child>
+                      <object class="AdwComboRow" id="start_selector">
+                        <property name="title" translatable="yes">Start From</property>
+                        <property name="visible">False</property>
+                        <signal name="notify::selected" handler="start_selector_changed" swapped="no" />
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
                   <object class="GtkBox">
                     <property name="orientation">horizontal</property>
                     <property name="vexpand">yes</property>
@@ -47,11 +59,12 @@
                       </object>
                     </child>
                     <child>
-                      <object class="GtkButton">
+                      <object class="GtkButton" id="transcribe_button">
                         <property name="label" translatable="yes">Transcribe</property>
                         <property name="hexpand">yes</property>
                         <property name="halign">end</property>
                         <property name="action-name">win.start-transcription</property>
+                        <property name="action-target">false</property>
                         <signal name="clicked" handler="transcribe_button_clicked" swapped="no" />
                       </object>
                     </child>

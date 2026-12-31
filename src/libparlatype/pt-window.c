@@ -184,7 +184,7 @@ pt_window_show_transcription_dialog (GtkWidget  *widget,
 
   if (self->transcription_dialog == NULL)
     {
-      g_set_weak_pointer (&self->transcription_dialog, pt_transcription_dialog_new (self->asr_manager, self->config_list));
+      g_set_weak_pointer (&self->transcription_dialog, pt_transcription_dialog_new (self->player, self->asr_manager, self->config_list));
       gtk_window_set_transient_for (GTK_WINDOW (self->transcription_dialog), GTK_WINDOW (self));
       gtk_window_set_destroy_with_parent (GTK_WINDOW (self->transcription_dialog), TRUE);
       gtk_widget_insert_action_group (GTK_WIDGET (self->transcription_dialog), "win", G_ACTION_GROUP (self));
@@ -299,7 +299,7 @@ start_transcription (GSimpleAction *action,
 {
   PtWindow *self = PT_WINDOW (user_data);
 
-  if (!pt_asr_manager_start_transcribing (self->asr_manager, FALSE))
+  if (!pt_asr_manager_start_transcribing (self->asr_manager, g_variant_get_boolean (param)))
     pt_error_message (self, _ ("Transcription could not be started."));
 
   update_transcribe_actions (self);
@@ -590,7 +590,7 @@ pt_window_save_action (GtkWidget  *widget,
 }
 
 static const GActionEntry win_actions[] = {
-  { "start-transcription", start_transcription, NULL, NULL, NULL },
+  { "start-transcription", start_transcription, "b", NULL, NULL },
   { "stop-transcription", stop_transcription, NULL, NULL, NULL },
 };
 
