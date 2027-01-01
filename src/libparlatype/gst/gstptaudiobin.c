@@ -140,9 +140,8 @@ gst_pt_audio_bin_set_mode (GstPtAudioBin *self,
   /* set to null or ready */
   gst_element_set_state (blocked_element, GST_STATE_NULL);
 
-  /* remove from bin, dereferences removed element, we want to keep it */
+  /* remove from bin, we still hold our own reference */
   GST_DEBUG_OBJECT (blocked_element, "removing");
-  gst_object_ref (blocked_element);
   gst_bin_remove (GST_BIN (self), blocked_element);
 
   GST_DEBUG_OBJECT (new_element, "adding");
@@ -164,24 +163,6 @@ gst_pt_audio_bin_set_mode (GstPtAudioBin *self,
   return TRUE;
 }
 
-static void
-unref_element_without_parent (GstElement *element)
-{
-  GstObject *parent;
-
-  parent = gst_element_get_parent (element);
-  if (!parent)
-    {
-      gst_element_set_state (element, GST_STATE_NULL);
-      gst_object_unref (element);
-    }
-  else
-    {
-      gst_object_unref (parent);
-    }
-  element = NULL;
-}
-
 GstElement *
 gst_pt_audio_bin_get_appsink (GstPtAudioBin *self)
 {
@@ -195,14 +176,10 @@ gst_pt_audio_bin_dispose (GObject *object)
 {
   GstPtAudioBin *self = GST_PT_AUDIO_BIN (object);
 
-  if (self->play_bin)
-    unref_element_without_parent (self->play_bin);
-  if (self->asr_bin)
-    unref_element_without_parent (self->asr_bin);
-  if (self->tee_play_src)
-    gst_object_unref (GST_OBJECT (self->tee_play_src));
-  if (self->tee_asr_src)
-    gst_object_unref (GST_OBJECT (self->tee_asr_src));
+  gst_clear_object (&self->play_bin);
+  gst_clear_object (&self->asr_bin);
+  gst_clear_object (&self->tee_play_src);
+  gst_clear_object (&self->tee_asr_src);
 
   G_OBJECT_CLASS (gst_pt_audio_bin_parent_class)->dispose (object);
 }
@@ -221,6 +198,10 @@ gst_pt_audio_bin_constructed (GObject *object)
   g_object_set (self->tee, "allow-not-linked", TRUE, NULL);
   self->play_bin = _pt_make_element ("ptaudioplaybin", "play-audiobin", NULL);
   self->asr_bin = _pt_make_element ("ptaudioasrbin", "asr-audiobin", NULL);
+
+  /* Keep our own references, only one of them is in the bin at a time */
+  gst_object_ref_sink (self->play_bin);
+  gst_object_ref_sink (self->asr_bin);
 
   gst_bin_add_many (GST_BIN (self), self->tee, self->play_bin, NULL);
 
