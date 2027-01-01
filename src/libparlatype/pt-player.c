@@ -172,6 +172,16 @@ remove_seek_source (PtPlayer *self)
 }
 
 static void
+cancel_seek (PtPlayer *self)
+{
+  g_mutex_lock (&self->lock);
+  remove_seek_source (self);
+  self->seek_pending = FALSE;
+  self->seek_position = GST_CLOCK_TIME_NONE;
+  g_mutex_unlock (&self->lock);
+}
+
+static void
 pt_player_seek_internal_locked (PtPlayer *self)
 {
   gboolean             ret;
@@ -570,6 +580,10 @@ bus_call (GstBus     *bus,
         g_signal_emit_by_name (self, "error", error);
         g_error_free (error);
         pt_player_clear (self);
+        cancel_seek (self);
+
+        /* The bus watch is gone, there won't be a state change message */
+        change_app_state (self, PT_STATE_STOPPED);
         break;
       }
 
@@ -715,12 +729,7 @@ pt_player_close (PtPlayer *self)
 
   metadata_save_position (self);
   pt_player_clear (self);
-
-  g_mutex_lock (&self->lock);
-  remove_seek_source (self);
-  self->seek_pending = FALSE;
-  self->seek_position = GST_CLOCK_TIME_NONE;
-  g_mutex_unlock (&self->lock);
+  cancel_seek (self);
 
   self->dur = -1;
   self->segstart = 0;

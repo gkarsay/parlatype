@@ -183,6 +183,45 @@ player_open_fail (void)
 }
 
 static void
+player_error_state (void)
+{
+  /* An error while a file is open must stop the player */
+
+  if (g_test_subprocess ())
+    {
+      g_autoptr (PtPlayer) player = NULL;
+      g_autoptr (GMainLoop) loop = NULL;
+      g_autofree char *path = NULL;
+      g_autofree char *uri = NULL;
+      ErrorCBData      data;
+
+      /* Don't abort on the expected critical messages */
+      g_log_set_always_fatal (G_LOG_FATAL_MASK);
+
+      player = pt_player_new ();
+      path = g_test_build_filename (G_TEST_DIST, "data", "tick-10sec.ogg", NULL);
+      uri = g_filename_to_uri (path, NULL, NULL);
+      g_assert_true (pt_player_open_uri (player, uri));
+      while (pt_player_get_state (player) != PT_STATE_PAUSED)
+        g_main_context_iteration (NULL, TRUE);
+
+      loop = g_main_loop_new (g_main_context_default (), FALSE);
+      data.loop = loop;
+      data.domain = GST_RESOURCE_ERROR;
+      data.code = GST_RESOURCE_ERROR_NOT_FOUND;
+      g_signal_connect (player, "error", G_CALLBACK (error_cb), &data);
+      g_assert_false (pt_player_open_uri (player, "foo"));
+      g_main_loop_run (loop);
+
+      g_assert_cmpint (pt_player_get_state (player), ==, PT_STATE_STOPPED);
+      return;
+    }
+
+  g_test_trap_subprocess (NULL, 0, G_TEST_SUBPROCESS_DEFAULT);
+  g_test_trap_assert_passed ();
+}
+
+static void
 player_open_ogg (PtPlayerFixture *fixture,
                  gconstpointer    user_data)
 {
@@ -605,6 +644,7 @@ main (int argc, char *argv[])
 
   g_test_add_func ("/player/new", player_new);
   g_test_add_func ("/player/open-fail", player_open_fail);
+  g_test_add_func ("/player/error-state", player_error_state);
   g_test_add ("/player/open-ogg", PtPlayerFixture, NULL,
               pt_player_fixture_set_up, player_open_ogg,
               pt_player_fixture_tear_down);
