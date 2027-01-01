@@ -215,6 +215,10 @@ gst_pt_audio_bin_constructed (GObject *object)
   GstPad        *play_sink;
 
   self->tee = _pt_make_element ("tee", "tee", NULL);
+  /* While switching modes there is a moment without any linked branch. If the
+   * streaming thread pushes data at that moment, drop it instead of stopping
+   * the stream with a not-linked error. */
+  g_object_set (self->tee, "allow-not-linked", TRUE, NULL);
   self->play_bin = _pt_make_element ("ptaudioplaybin", "play-audiobin", NULL);
   self->asr_bin = _pt_make_element ("ptaudioasrbin", "asr-audiobin", NULL);
 
