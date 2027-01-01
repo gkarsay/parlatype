@@ -1,0 +1,8 @@
+[Plugin]
+Authors=Gabor Karsay
+Copyright=
+Description=Downloads models that consist of a single file
+Loader=python
+Module=file_downloader
+Name=File Downloader
+X-Category=downloader

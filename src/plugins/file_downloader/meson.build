@@ -1,6 +1,6 @@
-if get_option('plugin_whisper_downloader')
+if get_option('plugin_file_downloader')
 
-plugin_name = 'whisper_downloader'
+plugin_name = 'file_downloader'
 
 plugin_dir = join_paths(pluginsdir, plugin_name)
 

@@ -35,4 +35,4 @@ src/libparlatype/pt-waveviewer-ruler.c
 src/libparlatype/pt-window.c
 src/plugins/pocketsphinx/ptp-pocketsphinx-options.c
 src/plugins/whisper/ptp-whisper-options.c
-src/plugins/whisper_downloader/whisper_downloader.py
+src/plugins/file_downloader/file_downloader.py

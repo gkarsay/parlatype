@@ -29,7 +29,7 @@ from gi.repository import Pt
 def _(message):
     return GLib.dgettext('parlatype', message)
 
-class WhisperDownloader(GObject.Object, Pt.Downloader):
+class FileDownloader(GObject.Object, Pt.Downloader):
 
     config_id: str = GObject.Property(type=str)
     url: str = GObject.Property(type=str)

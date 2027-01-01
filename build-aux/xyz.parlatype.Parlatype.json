@@ -83,7 +83,7 @@
             "config-opts" : [
                 "-Dgir=true",
                 "-Dplugin_whisper=true",
-                "-Dplugin_whisper_downloader=true",
+                "-Dplugin_file_downloader=true",
                 "-Dplugin_pocketsphinx=true"
             ],
             "sources" : [

@@ -10,7 +10,7 @@ Publisher=ggerganov
 License=
 
 [Download]
-Plugin=whisper_downloader
+Plugin=file_downloader
 url=https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.en-q5_1.bin
 sha256=4baf70dd0d7c4247ba2b81fafd9c01005ac77c2f9ef064e00dcf195d0e2fdd2f
 size=59721011
