@@ -144,6 +144,9 @@ player_open_fail (void)
       g_autoptr (GMainLoop) loop = NULL;
       g_autoptr (GFile) file = NULL;
 
+      /* Don't abort on the expected critical messages */
+      g_log_set_always_fatal (G_LOG_FATAL_MASK);
+
       /* Fails to open "foo" */
       loop = g_main_loop_new (g_main_context_default (), FALSE);
       data.loop = loop;
@@ -176,9 +179,11 @@ player_open_fail (void)
       success = pt_player_open_uri (player, uri);
       g_main_loop_run (data.loop);
       g_assert_false (success);
+      return;
     }
 
   g_test_trap_subprocess (NULL, 0, G_TEST_SUBPROCESS_DEFAULT);
+  g_test_trap_assert_passed ();
   g_test_trap_assert_stderr ("*CRITICAL*");
 }
 
