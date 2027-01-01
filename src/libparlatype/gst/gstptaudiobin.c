@@ -67,16 +67,6 @@ struct _GstPtAudioBin
   GstElement *asr_bin;
   GstPad     *tee_play_src;
   GstPad     *tee_asr_src;
-  GstPad     *queue_src_play;
-  GstPad     *queue_src_asr;
-
-  /* properties */
-  gboolean player;
-  gboolean asr;
-  float    volume;
-  gboolean mute;
-
-  GstElement *audiosink;
 };
 
 G_DEFINE_TYPE (GstPtAudioBin, gst_pt_audio_bin, GST_TYPE_BIN);
@@ -93,8 +83,8 @@ gboolean
 gst_pt_audio_bin_set_mode (GstPtAudioBin *self,
                            PtModeType     mode)
 {
-  GstPad          *blockpad;
-  GstElement      *blocked_element;
+  GstPad          *old_pad;
+  GstElement      *old_element;
   GstPad          *new_pad;
   GstElement      *new_element;
   GstPad          *sinkpad;
@@ -111,15 +101,15 @@ gst_pt_audio_bin_set_mode (GstPtAudioBin *self,
   switch (mode)
     {
     case (PT_MODE_PLAYBACK):
-      blockpad = self->tee_asr_src;
-      blocked_element = self->asr_bin;
+      old_pad = self->tee_asr_src;
+      old_element = self->asr_bin;
       new_pad = self->tee_play_src;
       new_element = self->play_bin;
 
       break;
     case (PT_MODE_ASR):
-      blockpad = self->tee_play_src;
-      blocked_element = self->play_bin;
+      old_pad = self->tee_play_src;
+      old_element = self->play_bin;
       new_pad = self->tee_asr_src;
       new_element = self->asr_bin;
       break;
@@ -128,21 +118,18 @@ gst_pt_audio_bin_set_mode (GstPtAudioBin *self,
     }
 
   /* Unlink upstream, i.e. child's sink pad */
-  GST_DEBUG_OBJECT (blocked_element, "unlinking");
-  sinkpad = gst_element_get_static_pad (blocked_element, "sink");
-  success = gst_pad_unlink (blockpad, sinkpad);
-  g_object_unref (sinkpad);
+  GST_DEBUG_OBJECT (old_element, "unlinking");
+  sinkpad = gst_element_get_static_pad (old_element, "sink");
+  success = gst_pad_unlink (old_pad, sinkpad);
+  gst_object_unref (sinkpad);
   g_assert (success);
 
-  // success = gst_pad_send_event (sinkpad, gst_event_new_eos ());
-  // GST_DEBUG_OBJECT (sinkpad, "eos event %s", success ? "sent" : "not sent");
-
   /* set to null or ready */
-  gst_element_set_state (blocked_element, GST_STATE_NULL);
+  gst_element_set_state (old_element, GST_STATE_NULL);
 
   /* remove from bin, we still hold our own reference */
-  GST_DEBUG_OBJECT (blocked_element, "removing");
-  gst_bin_remove (GST_BIN (self), blocked_element);
+  GST_DEBUG_OBJECT (old_element, "removing");
+  gst_bin_remove (GST_BIN (self), old_element);
 
   GST_DEBUG_OBJECT (new_element, "adding");
   success = gst_bin_add (GST_BIN (self), new_element);
@@ -213,10 +200,6 @@ gst_pt_audio_bin_constructed (GObject *object)
   /* ASR branch */
   self->tee_asr_src = gst_element_request_pad_simple (self->tee, "src_2");
 
-  /*g_object_set (self->tee, "allow-not-linked", TRUE, NULL);
-  gst_pad_add_probe (self->tee_asr_src,
-                     GST_PAD_PROBE_TYPE_BLOCK | GST_PAD_PROBE_TYPE_BUFFER,
-                     block_probe_cb, self, NULL);*/
   self->mode = PT_MODE_PLAYBACK;
 
   /* create ghost pad for audiosink */
