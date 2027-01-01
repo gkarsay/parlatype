@@ -89,6 +89,7 @@ gst_pt_audio_bin_set_mode (GstPtAudioBin *self,
   GstElement      *new_element;
   GstPad          *sinkpad;
   gboolean         success;
+  gboolean         synced;
   GstPadLinkReturn r;
 
   g_return_val_if_fail (GST_IS_PT_AUDIO_BIN (self), FALSE);
@@ -134,10 +135,11 @@ gst_pt_audio_bin_set_mode (GstPtAudioBin *self,
   GST_DEBUG_OBJECT (new_element, "adding");
   success = gst_bin_add (GST_BIN (self), new_element);
   g_assert (success);
-  success = gst_element_sync_state_with_parent (new_element);
-  g_assert (success);
-  success = gst_bin_sync_children_states (GST_BIN (new_element));
-  g_assert (success);
+  /* This fails e.g. if the audio device can't be opened. In that case the
+   * element posts an error message. Complete the switch nevertheless to be in
+   * a consistent state. */
+  synced = gst_element_sync_state_with_parent (new_element) &&
+           gst_bin_sync_children_states (GST_BIN (new_element));
 
   GST_DEBUG_OBJECT (new_element, "linking");
   sinkpad = gst_element_get_static_pad (new_element, "sink");
@@ -147,7 +149,11 @@ gst_pt_audio_bin_set_mode (GstPtAudioBin *self,
 
   GST_DEBUG_OBJECT (self, "switched mode to \"%s\"", pt_mode_get_name (mode));
   self->mode = mode;
-  return TRUE;
+
+  if (!synced)
+    GST_WARNING_OBJECT (new_element, "failed to sync state");
+
+  return synced;
 }
 
 GstElement *
